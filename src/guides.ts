@@ -59,14 +59,14 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
       "hexu-ui-cold-start",
     ],
   },
-  "plugins/paseo-manager/README.md": {
-    path: "plugins/paseo-manager/README.md",
+  "plugins/manager/README.md": {
+    path: "plugins/manager/README.md",
     headings: [
       "action-reference",
     ],
   },
-  "plugins/paseo-visual-ask/README.md": {
-    path: "plugins/paseo-visual-ask/README.md",
+  "plugins/visual-ask/README.md": {
+    path: "plugins/visual-ask/README.md",
     headings: [
       "supported-widgets",
     ],
