@@ -3,7 +3,7 @@
 This repository holds the website <https://hexu.ai>. [README.md](README.md) explains how to build it and which file holds what.
 
 - Run `bun test` and `bun build.ts` before a commit. Look at a changed page in light and dark, at desktop and phone width.
-- Follow the brand guide, `docs/brand/BRAND.md` in the private repository `maci0/hexu-brand`. Change the logo, font and colors there, never here.
+- Follow the brand guide, `docs/brand/BRAND.md` in the private repository `hexuai/hexu-brand`. Change the logo, font and colors there, never here.
 - Keep the home page short. Details belong on the features page or in the guides.
 - Describe a feature as available only when a published release has it.
 - Show the real app with invented projects, people and agents.

@@ -1,6 +1,6 @@
 # hexu.ai
 
-The website of [hexu](https://github.com/maci0/hexu), a fast home for all your coding agents. GitHub Pages serves it at <https://hexu.ai>.
+The website of [hexu](https://github.com/hexuai/hexu), a fast home for all your coding agents. GitHub Pages serves it at <https://hexu.ai>.
 
 ## Build
 
@@ -12,7 +12,7 @@ bun run build       # runs bun build.ts and writes dist/
 bun build.ts serve  # http://127.0.0.1:8080/, set PORT for another port
 ```
 
-The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub limits your requests. It also copies `install.sh` from `main` of `maci0/hexu-cli` to <https://hexu.ai/install.sh>.
+The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub limits your requests. It also copies `install.sh` from `main` of `hexuai/hexu-cli` to <https://hexu.ai/install.sh>.
 
 ## Change something
 
@@ -27,7 +27,7 @@ The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub l
 | Links to guides | `src/guides.ts`. Each path and heading has to exist in the hexu repository. |
 | Download names and release tags | `src/releases.ts` and `DOWNLOADS` in `build.ts` |
 | [Architecture atlas](https://hexu.ai/architecture/) | `public/architecture/`. Check routes and component paths against the product repositories. Use Print all after changing a route and save the result as `architecture.pdf`. |
-| Logo and font | The brand repository, `maci0/hexu-brand`. Run `bun run sync site PATH` there, which also writes `brand-source.json`. Then remake `public/favicon.ico`, `public/apple-touch-icon.png` and `assets/card.png` (from `brand/card.html`) |
+| Logo and font | The brand repository, `hexuai/hexu-brand`. Run `bun run sync site PATH` there, which also writes `brand-source.json`. Then remake `public/favicon.ico`, `public/apple-touch-icon.png` and `assets/card.png` (from `brand/card.html`) |
 
 ## Recordings
 
@@ -50,13 +50,13 @@ Check the poster with reduced motion enabled. Play the recording through the loo
 
 | Part | Repository | Tags |
 | --- | --- | --- |
-| Desktop app | `maci0/hexu-ui` | `hexu-ui-v*` |
-| CLI | `maci0/hexu-cli` | `hexu-v*` |
-| Windows installer | `maci0/hexu` | `hexu-installer-v*` |
-| Background service | `maci0/hexu-server` | `hexu-server-v*` |
+| Desktop app | `hexuai/hexu-ui` | `hexu-ui-v*` |
+| CLI | `hexuai/hexu-cli` | `hexu-v*` |
+| Windows installer | `hexuai/hexu` | `hexu-installer-v*` |
+| Background service | `hexuai/hexu-server` | `hexu-server-v*` |
 
 The build reads each repository separately and ignores drafts, prereleases and releases with only checksums. Each platform gets its newest published CLI. If the installer has no release, the site checks the CLI releases for it. Missing files have no download link.
 
 ## Publish
 
-A push to `main` runs the [Website](.github/workflows/pages.yml) workflow, which tests, builds and deploys. It also runs every six hours to pick up new releases and changes to `install.sh`. Each file address ends with a fingerprint of the file, so browsers load changed files at once. To publish a release or a new `install.sh` at once, run `gh workflow run pages.yml -R maci0/hexu.ai`. GitHub turns the schedule off after 60 days without a commit. Turn it on again under Actions.
+A push to `main` runs the [Website](.github/workflows/pages.yml) workflow, which tests, builds and deploys. It also runs every six hours to pick up new releases and changes to `install.sh`. Each file address ends with a fingerprint of the file, so browsers load changed files at once. To publish a release or a new `install.sh` at once, run `gh workflow run pages.yml -R hexuai/hexu.ai`. GitHub turns the schedule off after 60 days without a commit. Turn it on again under Actions.

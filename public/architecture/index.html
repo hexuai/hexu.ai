@@ -74,10 +74,10 @@ const maps = [
 ["Forward the loopback stream or delegate an invocation",["Backend","Rust trait","PaseoBackend starts and supervises the sibling hexu-paseo-daemon. On Unix, SIGINT and SIGTERM trigger shutdown and SIGHUP requests reload.","hexu-server:docs/architecture.md"]],
 ["Handle protocol and backend operations",["hexu-paseo","Paseo backend fork","Paseo handles pairing, admission, end-to-end encryption and relay. External TCP, Unix socket and named-pipe listeners stay with the backend for compatibility.","hexu-paseo:docs/hexu/architecture.md"],["Future backend","Extension point","A native Rust backend or an alternative harness can implement Backend. The release can keep the same CLI, UI and installer integration.","hexu:docs/cookbook/adding-a-backend.md"]]
 ],"The installer downloads a self-extracting server bundle. It includes the gateway, backend, helpers and precompiled built-in plugins. See Parquet for the current event path and the 1.1+ plan for proposed changes."],
-["repos","Repositories","Independent releases","Where each component lives","The umbrella repository holds shared documentation and first-party plugins. The CLI, UI and server each release from their own repositories. The Windows installer ships from maci0/hexu.",[
-["",["maci0/hexu","hexu-installer-v*","Windows installer, shared documentation, first-party plugins, skills and examples.","hexu:"]],
-["Clients",["maci0/hexu-cli","hexu-v*","The hexu CLI manages installation, configuration and services.","hexu-cli:"],["maci0/hexu-ui","hexu-ui-v*","The native Rust desktop, web and mobile UI, deps/ghostty and UI-specific skills.","hexu-ui:"]],
-["Service and its first backend",["maci0/hexu-server","hexu-server-v*","The self-extracting launcher, Tokio forwarding gateway and Backend trait.","hexu-server:"],["maci0/hexu-paseo","Backend fork","The Paseo fork and its runtime helpers. The server bundle pins a compatible backend build.","hexu-paseo:"]]
+["repos","Repositories","Independent releases","Where each component lives","The umbrella repository holds shared documentation and first-party plugins. The CLI, UI and server each release from their own repositories. The Windows installer ships from hexuai/hexu.",[
+["",["hexuai/hexu","hexu-installer-v*","Windows installer, shared documentation, first-party plugins, skills and examples.","hexu:"]],
+["Clients",["hexuai/hexu-cli","hexu-v*","The hexu CLI manages installation, configuration and services.","hexu-cli:"],["hexuai/hexu-ui","hexu-ui-v*","The native Rust desktop, web and mobile UI, deps/ghostty and UI-specific skills.","hexu-ui:"]],
+["Service and its first backend",["hexuai/hexu-server","hexu-server-v*","The self-extracting launcher, Tokio forwarding gateway and Backend trait.","hexu-server:"],["hexuai/hexu-paseo","Backend fork","The Paseo fork and its runtime helpers. The server bundle pins a compatible backend build.","hexu-paseo:"]]
 ],"The server release tag and backend version advance independently. The CLI selects the server release separately."],
 ["current","Desktop routes","Managed and direct","Connect to a selected host","The desktop connects to the selected host. The managed loopback route goes through the Hexu 1.0 gateway. Other listener types keep their backend path.",[
 ["",["Window","Commands and events","State sends UiCommand and receives DaemonEvent. Local dialogs stay in the client.","hexu-ui:src/client.rs"]],
@@ -97,7 +97,7 @@ const maps = [
 ["Use the service address or execute a staged command",["hexu-server","Daemon path","Keep client traffic on the configured loopback TCP endpoint. Forward responses on the same connection.","hexu-server:docs/architecture.md"],["hexu-server launcher","Command path","After staging the bundle, delegate non-daemon arguments to the sibling backend.","hexu-server:docs/development.md"]],
 ["Handle the operation",["hexu-paseo","First backend","Run the requested operation with its own authentication, state and supported capabilities.","hexu-paseo:docs/hexu/architecture.md"]],
 ["Return the command result",["Caller","Result or error","The service returns protocol replies. A delegated command returns its exit status.","hexu-cli:docs/architecture.md"]]
-],"The CLI uses hexu-v* tags. The Windows installer uses hexu-installer-v* tags in maci0/hexu. The gateway and its bundle use the hexu-server-v* release track."],
+],"The CLI uses hexu-v* tags. The Windows installer uses hexu-installer-v* tags in hexuai/hexu. The gateway and its bundle use the hexu-server-v* release track."],
 ["storage","hexu home","Ownership","Which component owns the data?","Hexu components keep independent stores. The Manager plugin owns its state and handles data migration.",[
 ["",["hexu home","~/.hexu or HEXU_HOME","The CLI, UI and launcher keep their own files under the shared root.","$HEXU_HOME"],["Backend home","PASEO_HOME","The Paseo backend keeps server identity, configuration and runtime state in its configured home. A managed install normally links ~/.hexu/paseo to ~/.paseo.","hexu:docs/guides/daemon.md"]],
 ["Choose an owner",["Manager","Plugin-owned data","Scope Manager data to its server. Keep the store under the plugin's ownership.","hexu:plugins/manager/README.md"],["Other hexu components","Independent lifetimes","Each owner controls its settings, cache and migration. Manager never imports or deletes sibling data.","$HEXU_HOME/"],["Legacy Manager","Migration input","Read prior Manager state and memory through the plugin's migration path.","hexu:plugins/manager/README.md"]],
@@ -183,7 +183,7 @@ function reference(path){
   const split=path.indexOf(':');
   if(split<0) return '<code>'+path+'</code>';
   const repo=path.slice(0,split), file=path.slice(split+1);
-  const base='https://github.com/maci0/'+repo;
+  const base='https://github.com/hexuai/'+repo;
   const branch=repo==='hexu-paseo'?'0.23.2\u002dtp':'main';
   const type=/\.[a-z0-9]+$/i.test(file.split('#')[0])?'blob':'tree';
   const url=file?base+'/'+type+'/'+branch+'/'+file:base;
