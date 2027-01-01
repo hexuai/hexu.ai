@@ -6,6 +6,7 @@ import {
   demo,
   downloads,
   fromFolder,
+  latestDownloadReleases,
   movedSections,
   race,
   renameNote,
@@ -383,7 +384,7 @@ test("the page says which parts are not published yet instead of linking to them
   const cli = [releaseWithTag("hexu-v1.1.7", ["hexu-linux-x64", "hexu-installer-windows-x64.exe"], { repo: "maci0/hexu-cli" })];
   const daemon = [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "maci0/hexu-server" })];
 
-  const none = await latestReleases(answer({ "hexu-cli": cli }));
+  const none = await latestDownloadReleases(answer({ "hexu-cli": cli }));
   expect(unpublishedNote(none)).toContain("The desktop app and the background service are not published yet.");
   expect(unpublishedNote(none)).toContain('href="#source"');
   expect(windowsDownload(none)).toBe("");
@@ -392,7 +393,7 @@ test("the page says which parts are not published yet instead of linking to them
   expect(downloads(none)).toContain("hexu-v1.1.7/hexu-linux-x64");
   expect(downloads(none)).not.toMatch(/releases\/download\/[^"]*(hexu-ui|hexu-server)-/);
 
-  const app = await latestReleases(answer({ "hexu-cli": cli, "hexu-ui": ui }));
+  const app = await latestDownloadReleases(answer({ "hexu-cli": cli, "hexu-ui": ui }));
   expect(unpublishedNote(app)).toContain("The background service is not published yet.");
   expect(unpublishedNote(app)).toContain('href="#direct"');
   expect(windowsDownload(app)).toContain("hexu-installer-windows-x64.exe");
@@ -439,6 +440,40 @@ test("each part comes from its own repository as soon as that has files for it",
   // The old repositories are not needed once every part has its own release.
   expect(tags(await latestReleases(answer(own)))).toEqual(tags(all));
   await expect(latestReleases(answer({ ...own, "hexu-server": 500, hexu: shared }))).rejects.toThrow("500 for the releases of maci0/hexu-server");
+});
+
+test("both Windows links prefer the newest published umbrella installer and fall back to the CLI", async () => {
+  const exe = "hexu-installer-windows-x64.exe";
+  const files = [exe, exe + ".sha256"];
+  const own = {
+    "hexu-ui": [releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-windows-x64.exe"], { repo: "maci0/hexu-ui" })],
+    "hexu-server": [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "maci0/hexu-server" })],
+    "hexu-cli": [
+      releaseWithTag("hexu-v1.2.1", ["hexu-windows-x64.exe"], { repo: "maci0/hexu-cli" }),
+      releaseWithTag("hexu-v1.2.0", ["hexu-windows-x64.exe", ...files], { repo: "maci0/hexu-cli" }),
+    ],
+  };
+  const ignored = [
+    releaseWithTag("hexu-installer-v2.0.0", files, { draft: true }),
+    releaseWithTag("hexu-installer-v2.0.0-rc1", files, { prerelease: true }),
+    releaseWithTag("hexu-installer-v1.9.0", [exe + ".sha256"]),
+    releaseWithTag("hexu-v9.0.0", files),
+  ];
+  const published = [
+    releaseWithTag("hexu-installer-v1.0.9", files),
+    releaseWithTag("hexu-installer-v1.0.10", files),
+  ];
+  for (const [hexu, url] of [
+    [404, `https://github.com/maci0/hexu-cli/releases/download/hexu-v1.2.0/${exe}`],
+    [ignored, `https://github.com/maci0/hexu-cli/releases/download/hexu-v1.2.0/${exe}`],
+    [[...ignored, ...published], `https://github.com/maci0/hexu/releases/download/hexu-installer-v1.0.10/${exe}`],
+  ] as const) {
+    const releases = await latestDownloadReleases(answer({ ...own, hexu: typeof hexu === "number" ? hexu : [...hexu] }));
+    expect(windowsDownload(releases)).toContain(`href="${url}"`);
+    expect(downloads(releases)).toContain(`href="${url}"`);
+    expect(downloads(releases)).toContain(`href="${url}.sha256"`);
+    expect(downloads(releases)).toContain("maci0/hexu-cli/releases/download/hexu-v1.2.1/hexu-windows-x64.exe");
+  }
 });
 
 test("the page still builds after the daemon files were removed from every release", () => {

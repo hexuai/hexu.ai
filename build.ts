@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 import { BLINK, FIRST_FRAME, MEASURED, METRICS, STACKS } from "./src/benchmarks.ts";
 import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
-import { isPublished, isRenamed, latestReleases, oldAssetNames, PART_REPOS, type Release, type Releases } from "./src/releases.ts";
+import { compareReleases, isPublished, isRenamed, latestReleases, oldAssetNames, PART_REPOS, type Release, type Releases } from "./src/releases.ts";
 import { demos, looks, slices, vibe, visualAskWidgets, type Demo } from "./scenes.ts";
 import { tour, type Chapter } from "./tour.ts";
 
@@ -170,6 +170,34 @@ export function renderTour(): string {
 
 const WINDOWS_APP = "hexu-ui-windows-x64.exe";
 const WINDOWS_INSTALLER = "hexu-installer-windows-x64.exe";
+const INSTALLER_REPO = "maci0/hexu";
+
+type DownloadReleases = Releases & { installerRelease?: Release };
+
+/** Select the installer from the same umbrella release list used for legacy downloads. */
+export async function latestDownloadReleases(get: Parameters<typeof latestReleases>[0] = fetch): Promise<DownloadReleases> {
+  let installerRelease: Release | undefined;
+  const releases = await latestReleases(async (url, init) => {
+    const response = await get(url, init);
+    if (url.startsWith(`https://api.github.com/repos/${INSTALLER_REPO}/releases?`) && response.ok) {
+      const umbrella = await response.clone().json() as Release[];
+      const latest = umbrella.filter((release) =>
+        !release.draft && !release.prerelease &&
+        /^hexu-installer-v\d+\.\d+\.\d+$/.test(release.tag_name) &&
+        release.assets.some(({ name }) => name === WINDOWS_INSTALLER)
+      ).sort((a, b) => compareReleases(b, a))[0];
+      if (latest) installerRelease = { ...latest, repo: INSTALLER_REPO };
+    }
+    return response;
+  });
+  return { ...releases, installerRelease };
+}
+
+function windowsInstallerRelease({ installerRelease, cliReleases }: DownloadReleases): Release | undefined {
+  return installerRelease ?? cliReleases.find((release) =>
+    release.repo === PART_REPOS.cli && release.assets.some(({ name }) => name === WINDOWS_INSTALLER)
+  );
+}
 
 const DOWNLOADS = [
   {
@@ -228,11 +256,13 @@ function releaseLinks(release: Release) {
   return `<small><a href="https://github.com/${release.repo}/releases/tag/${tag}">${tag}</a>${sums ? ` · <a href="${sums}">SHA256SUMS</a>` : ""}</small>`;
 }
 
-/** The button for Windows and what to do with the file: the installer, or the app alone while no CLI release has one. */
-export function windowsDownload({ ui, cliReleases }: Releases): string {
+/** The Windows download button and setup instructions for the available file. */
+export function windowsDownload(releases: DownloadReleases): string {
+  const { ui } = releases;
   // The installer gets the app from its release.
   if (!isPublished(ui)) return "";
-  const installer = cliReleases.map((rel) => downloadAsset(rel, WINDOWS_INSTALLER)).find(Boolean);
+  const source = windowsInstallerRelease(releases);
+  const installer = source && downloadAsset(source, WINDOWS_INSTALLER);
   if (installer) {
     return `<a class="button" href="${installer.url}">Download hexu for Windows</a>
             <p>Double-click the downloaded file. It installs the app, the CLI and the background service, and adds hexu to the Start menu.</p>`;
@@ -244,16 +274,20 @@ export function windowsDownload({ ui, cliReleases }: Releases): string {
 }
 
 /** Link each file to its own release and list missing files without a link. */
-export function downloads({ daemon, ui, cliReleases }: Releases): string {
+export function downloads(releases: DownloadReleases): string {
+  const { daemon, ui, cliReleases } = releases;
+  const installer = windowsInstallerRelease(releases);
   const columns = DOWNLOADS.map(({ system, files, note }) => {
     const items = files.map(([file, label]) => {
-      const names = assetNames(file);
+      const isInstaller = file === WINDOWS_INSTALLER;
+      if (isInstaller && !installer) return "";
+      const names = isInstaller ? [file] : assetNames(file);
       // Releases that served every track carry the CLI too.
-      const source = file.startsWith("hexu-ui-") ? ui
+      const source = isInstaller && installer ? installer
+        : file.startsWith("hexu-ui-") ? ui
         : file.startsWith("hexu-server-") ? daemon
         : [...cliReleases, daemon].find((rel) => rel.assets.some((a) => names.includes(a.name))) ?? cliReleases[0] ?? daemon;
       const asset = downloadAsset(source, ...names);
-      if (!asset && file === WINDOWS_INSTALLER) return "";
       if (!asset) return `<li class="missing">${label}<small>${isPublished(source) ? `Unavailable in ${escapeHtml(source.tag_name)}` : "Not published yet"}</small></li>`;
       const sum = downloadAsset(source, asset.name + ".sha256")?.url;
       const chip = file.split("-darwin-")[1];
@@ -426,7 +460,7 @@ async function replaceAsync(text: string, pattern: RegExp, make: (...groups: str
   return text.replace(pattern, () => parts.shift() ?? "");
 }
 
-export async function build(releases: Releases, installer: string): Promise<void> {
+export async function build(releases: DownloadReleases, installer: string): Promise<void> {
   const { daemon, ui, cliReleases } = releases;
   rmSync(OUT, { recursive: true, force: true });
   pictures.clear();
@@ -496,7 +530,7 @@ if (import.meta.main) {
     });
     console.log(`http://127.0.0.1:${server.port}/`);
   } else {
-    await build(await latestReleases(), await installScript());
+    await build(await latestDownloadReleases(), await installScript());
     console.log(`Built ${relative(process.cwd(), OUT)}`);
   }
 }
