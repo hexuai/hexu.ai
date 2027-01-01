@@ -55,7 +55,7 @@
   <div class="pane pitch">
     <img src="assets/hexu.svg" alt="" width="72" height="72">
     <h1 id="hero-title">A blazingly fast home for <em>all</em> your coding agents</h1>
-    <p class="lead">Run several agents, review their changes and test the result in one native window. hexu builds on <a href="https://github.com/getpaseo/paseo">Paseo</a>, without Electron or a WebView.</p>
+    <p class="lead">Run several agents, review their changes and test the result in one native window. No Electron or WebView.</p>
     <div class="actions">
       <a class="button" href="#install">Install hexu</a>
       <a class="button second tour-link" href="#tour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Launch Interactive Tour</a>
@@ -122,7 +122,7 @@
     </article>
   </div>
   <div class="pane more">
-    <p class="small">Recordings use sample data. They predate the rename from TurboPaseo, so window titles and some commands show the old names.</p>
+    <p class="small">Recordings use sample data. They predate the name hexu, so window titles and some commands look different.</p>
     <a class="button" href="features/">See all features</a>
   </div>
 </section>
@@ -195,7 +195,7 @@
         </div>
         <div>
           <h3>Use the daemon you have</h3>
-          <p>Leave Paseo running and open hexu. It connects to port 6767 on this computer. For another host, pass its address.</p>
+          <p>Leave it running and open hexu. It connects to port 6767 on this computer. For another host, pass its address.</p>
           <div class="command"><pre><code>hexu-ui --url ws://192.168.1.20:6767/ws</code></pre></div>
         </div>
       </div>
@@ -216,7 +216,7 @@
           </div>
           <div>
             <h3><code>hexud</code></h3>
-            <p>The native daemon. This Porffor-compiled version of Paseo runs agents and terminals without Node.js.</p>
+            <p>hexu’s background service. It runs agents and terminals without Node.js. Its backend is Paseo, compiled with Porffor.</p>
             {{daemon-release}}
           </div>
         </div>
@@ -250,7 +250,7 @@ make hexu-ui</code></pre></div>
 
 <footer>
   <div class="wrap">
-    <p>hexu builds on <a href="https://github.com/getpaseo/paseo">Paseo</a>. Windows and macOS are trademarks of their owners, who are not involved in this project.</p>
+    <p>hexu supports <a href="https://github.com/getpaseo/paseo">Paseo</a>, a separate project, as its backend today. Windows and macOS are trademarks of their owners, who are not involved in this project.</p>
     <p><a href="https://github.com/maci0/hexu">Source code</a> <a href="https://github.com/maci0/hexu/issues">Report a problem</a></p>
   </div>
 </footer>

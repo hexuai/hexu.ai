@@ -25,7 +25,7 @@ export const demos = {
   "spydr-timeline": "Open Hive, switch from Activity to Execution Timeline and right-click the shipping review to see its task menu",
   sortie: "Follow fleet load, open a Libvirt machine to inspect its hardware and network, then locate Open Sortie Manager",
   triage: "Investigate a crash, review the issue, request a fix and inspect the changes before opening a pull request",
-  resources: "Inspect the starred Paseo row, filter Auto-optimize decisions and restore a workspace process",
+  resources: "Inspect the starred row of the backend, filter Auto-optimize decisions and restore a workspace process",
   reload: "Reload the daemon from a terminal and continue testing in the same shell",
   "frame-timing": "Hover over the frame counter for timing details, then open quick settings, select 360 FPS and toggle Motion",
   themes: "Switch a shipping conversation from Aero to Liquid Glass, Windows 2000, XP Luna, Mac OS 9 Platinum, Light and Dark",

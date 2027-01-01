@@ -117,6 +117,15 @@ test("the home page shows six features and leaves the rest to the features page"
   }
 });
 
+test("the pages name Paseo only as a backend, for migration and in measurements", () => {
+  const words = (html: string) => html.replace(/TurboPaseo/g, "").replace(/<[^>]+>/g, " ").match(/\bPaseo\b/g)?.length ?? 0;
+  // Install: already running it, the backend of hexud. Documentation: moving from it. Footer: the credit.
+  expect(words(page)).toBe(4);
+  // The backend of hexud, the measured version and the footer.
+  expect(words(features)).toBe(3);
+  expect(words(renderTour())).toBe(0);
+});
+
 test("every link within and between the two pages has a target", () => {
   const ids = (html: string) => new Set([...(html + renderTour()).matchAll(/ id="([\w-]+)"/g)].map(match => match[1]));
   const check = (from: string, prefix: string, to: string) => {
@@ -264,7 +273,7 @@ test("the OS selector defaults to Linux and keeps the shell installer on macOS",
   expect(html).toContain("hexu term");
   expect(html).toContain("hexu events");
   expect(html).toContain("<h3><code>hexud</code></h3>");
-  expect(html).toContain("Porffor-compiled version of Paseo");
+  expect(html).toContain("Its backend is Paseo, compiled with Porffor.");
 });
 
 test("platform hints detect desktop systems and leave the default alone when unknown", () => {
