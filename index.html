@@ -71,7 +71,7 @@
 <section class="speed" aria-label="Speed and themes">
   <div class="pane amber" data-slow="5">
     <h2>Starts in {{first-frame}}</h2>
-    <p>The human eye takes <a href="https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706">100 to 400 ms</a> to blink. Here is the race, five times slower.</p>
+    <p>The human eye takes <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12638546/">100 to 400 ms</a> to blink. Here is the race, five times slower.</p>
     {{race}}
     <p class="foot"><button type="button" class="replay" data-needs-script hidden>Race again</button> <a href="features/#benchmarks">See all measurements</a></p>
     <p class="fine">Median from launch to first frame, for a build of main on a <a href="doc:performance.md#hexu-ui-cold-start">Linux desktop</a> with files in memory. Read from disk, it takes 41 ms.</p>
@@ -130,7 +130,7 @@
     </article>
   </div>
   <div class="pane more">
-    <p class="small">Recordings use sample data. A few in the tour still show the app’s old name.</p>
+    <p class="small">Recordings use sample data. Some show features from <a href="#source">main</a> ahead of the latest release.</p>
     <a class="button" href="features/">See all features</a>
   </div>
 </section>
@@ -207,7 +207,6 @@
           <div class="command"><pre><code>hexu-ui --url ws://192.168.1.20:6767/ws</code></pre></div>
         </div>
       </div>
-      {{rename-note}}
       <details class="fold" id="direct">
         <summary>Direct downloads and checksums</summary>
         {{downloads}}
@@ -224,7 +223,7 @@
           </div>
           <div>
             <h3>Background service</h3>
-            <p>Optional and experimental. It runs agents and terminals without Node.js. Its backend is Paseo, compiled with Porffor. The file is called <code>hexu-server</code>.</p>
+            <p>The optional <code>hexu-server</code> bundle includes a Tokio gateway, the Paseo backend and precompiled plugins. <a href="architecture/">Explore the architecture</a>.</p>
             {{daemon-release}}
           </div>
         </div>

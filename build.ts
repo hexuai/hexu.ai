@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 import { BLINK, FIRST_FRAME, MEASURED, METRICS, STACKS } from "./src/benchmarks.ts";
 import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
-import { compareReleases, isPublished, isRenamed, latestReleases, oldAssetNames, PART_REPOS, type Release, type Releases } from "./src/releases.ts";
+import { isPublished, latestReleases, PART_REPOS, unpublished, WINDOWS_INSTALLER, type Release, type Releases } from "./src/releases.ts";
 import { demos, looks, pauses, slices, vibe, visualAskWidgets, type Demo, type Pause } from "./scenes.ts";
 import { tour, type Chapter } from "./tour.ts";
 
@@ -29,12 +29,12 @@ function picture(name: string) {
 }
 
 /** Writes the picture in full and smaller widths and returns what an `<img>` needs to choose one. */
-async function writePicture(name: string): Promise<{ full: string; srcset: string; width: number; height: number }> {
+async function writePicture(name: string, posterOnly = false): Promise<{ full: string; srcset: string; width: number; height: number }> {
   const file = findPicture(name);
   if (!file) throw new Error(`images/ has no ${name}`);
   const data = await Bun.file(file).arrayBuffer();
   const { width, height } = await new Bun.Image(data).metadata();
-  const sizes = [640, 1000, 1800, width].filter((size, i, all) => size <= width && all.indexOf(size) === i);
+  const sizes = posterOnly ? [width] : [640, 1000, 1800, width].filter((size, i, all) => size <= width && all.indexOf(size) === i);
   for (const size of sizes) {
     const output = join(OUT, `images/${name}-${size}.webp`);
     if (size === width && file.endsWith(".webp")) await Bun.write(output, data);
@@ -184,31 +184,7 @@ export function renderTour(): string {
 }
 
 const WINDOWS_APP = "hexu-ui-windows-x64.exe";
-const WINDOWS_INSTALLER = "hexu-installer-windows-x64.exe";
-const INSTALLER_REPO = "maci0/hexu";
-
-type DownloadReleases = Releases & { installerRelease?: Release };
-
-/** Select the installer from the same umbrella release list used for legacy downloads. */
-export async function latestDownloadReleases(get: Parameters<typeof latestReleases>[0] = fetch): Promise<DownloadReleases> {
-  let installerRelease: Release | undefined;
-  const releases = await latestReleases(async (url, init) => {
-    const response = await get(url, init);
-    if (url.startsWith(`https://api.github.com/repos/${INSTALLER_REPO}/releases?`) && response.ok) {
-      const umbrella = await response.clone().json() as Release[];
-      const latest = umbrella.filter((release) =>
-        !release.draft && !release.prerelease &&
-        /^hexu-installer-v\d+\.\d+\.\d+$/.test(release.tag_name) &&
-        release.assets.some(({ name }) => name === WINDOWS_INSTALLER)
-      ).sort((a, b) => compareReleases(b, a))[0];
-      if (latest) installerRelease = { ...latest, repo: INSTALLER_REPO };
-    }
-    return response;
-  });
-  return { ...releases, installerRelease };
-}
-
-function windowsInstallerRelease({ installerRelease, cliReleases }: DownloadReleases): Release | undefined {
+function windowsInstallerRelease({ installerRelease, cliReleases }: Releases): Release | undefined {
   return installerRelease ?? cliReleases.find((release) =>
     release.repo === PART_REPOS.cli && release.assets.some(({ name }) => name === WINDOWS_INSTALLER)
   );
@@ -240,7 +216,7 @@ const DOWNLOADS = [
   {
     system: "windows",
     files: [
-      [WINDOWS_INSTALLER, "Installer for all parts"],
+      [WINDOWS_INSTALLER, "Windows installer"],
       ["hexu-ui-windows-x64.exe", "Desktop app"],
       ["hexu-windows-x64.exe", "CLI"],
       ["hexu-server-windows-x64.exe", "Background service"],
@@ -248,10 +224,6 @@ const DOWNLOADS = [
     note: "",
   },
 ];
-
-/** The names to look for, newest first. TurboPaseo.exe is the old Windows app under a friendlier name. */
-const assetNames = (name: string): string[] =>
-  [name, ...(name === WINDOWS_APP ? ["TurboPaseo.exe"] : []), ...oldAssetNames(name)];
 
 function downloadAsset(release: Release, ...names: string[]) {
   for (const name of names) {
@@ -272,7 +244,7 @@ function releaseLinks(release: Release) {
 }
 
 /** The Windows download button and setup instructions for the available file. */
-export function windowsDownload(releases: DownloadReleases): string {
+export function windowsDownload(releases: Releases): string {
   const { ui } = releases;
   // The installer gets the app from its release.
   if (!isPublished(ui)) return "";
@@ -280,29 +252,27 @@ export function windowsDownload(releases: DownloadReleases): string {
   const installer = source && downloadAsset(source, WINDOWS_INSTALLER);
   if (installer) {
     return `<a class="button" href="${installer.url}">Download hexu for Windows</a>
-            <p>Double-click the downloaded file. It installs the app, the CLI and the background service, and adds hexu to the Start menu.</p>`;
+            <p>Double-click the downloaded file. It installs the app and CLI, adds hexu to the Start menu and checks for the background service.</p>`;
   }
-  const app = downloadAsset(ui, ...assetNames(WINDOWS_APP));
+  const app = downloadAsset(ui, WINDOWS_APP);
   return app ? `<a class="button" href="${app.url}">Download hexu for Windows</a>
             <p>Double-click the downloaded file to run hexu. <strong>Install hexu</strong> under Settings → Updates adds it to the Start menu. Keep the file in a writable folder for updates.</p>`
     : `<a href="https://github.com/${PART_REPOS.ui}/releases">Check releases for the Windows app</a>`;
 }
 
 /** Link each file to its own release and list missing files without a link. */
-export function downloads(releases: DownloadReleases): string {
+export function downloads(releases: Releases): string {
   const { daemon, ui, cliReleases } = releases;
   const installer = windowsInstallerRelease(releases);
   const columns = DOWNLOADS.map(({ system, files, note }) => {
     const items = files.map(([file, label]) => {
       const isInstaller = file === WINDOWS_INSTALLER;
       if (isInstaller && !installer) return "";
-      const names = isInstaller ? [file] : assetNames(file);
-      // Releases that served every track carry the CLI too.
       const source = isInstaller && installer ? installer
         : file.startsWith("hexu-ui-") ? ui
         : file.startsWith("hexu-server-") ? daemon
-        : [...cliReleases, daemon].find((rel) => rel.assets.some((a) => names.includes(a.name))) ?? cliReleases[0] ?? daemon;
-      const asset = downloadAsset(source, ...names);
+        : cliReleases.find(rel => rel.assets.some(a => a.name === file)) ?? cliReleases[0] ?? unpublished(PART_REPOS.cli);
+      const asset = downloadAsset(source, file);
       if (!asset) return `<li class="missing">${label}<small>${isPublished(source) ? `Unavailable in ${escapeHtml(source.tag_name)}` : "Not published yet"}</small></li>`;
       const sum = downloadAsset(source, asset.name + ".sha256")?.url;
       const chip = file.split("-darwin-")[1];
@@ -332,12 +302,11 @@ export function fromFolder(html: string): string {
 
 /**
  * Adds each file's fingerprint to its address. Browsers keep files for hours, so a page would otherwise show old ones after an update.
- * The font keeps its address, because style.css names it too and browsers would load it twice.
  */
 export function addFingerprints(html: string, fingerprint: (path: string) => string): string {
-  return html.replace(/\b(href|src|srcset|poster|data-src)="([^"]*)"/g, (_, name: string, value: string) =>
-    `${name}="${value.replace(/(?<=^|, )(?:assets|images|demos)\/[^\s,?#]+/g, (path) =>
-      path.endsWith(".woff2") ? path : `${path}?v=${fingerprint(path)}`)}"`);
+  return html.replace(/\b(href|src|srcset|poster|data-src|content)="([^"]*)"/g, (_, name, value: string) =>
+    `${name}="${value.replace(/(?<=^|, )(https:\/\/hexu\.ai\/)?((?:assets|images|demos)\/[^\s,?#]+|favicon\.ico|apple-touch-icon\.png)/g,
+      (_, origin, path) => `${origin ?? ""}${path}?v=${fingerprint(path)}`)}"`);
 }
 
 /** Does the same for the scripts that a script imports from its own folder. */
@@ -353,12 +322,6 @@ export function unpublishedNote({ daemon, ui }: Releases): string {
   const until = isPublished(ui) ? 'Until then, the installers add the app and the CLI, for use with <a href="#connect">a daemon you already have</a>. On a Mac, the command then ends with an error about the daemon, but the app is installed.'
     : 'Until then, the installers only add the CLI. You can <a href="#source">build the app from source</a>.';
   return `<p class="notice"><strong>The ${missing.join(" and the ")} ${missing.length > 1 ? "are" : "is"} not published yet.</strong> ${until}</p>`;
-}
-
-/** Gives the old command names while the files on offer are from before the rename. */
-export function renameNote({ daemon, ui, cliReleases }: Releases): string {
-  if ([daemon, ui, ...cliReleases.slice(0, 1)].filter(isPublished).every(isRenamed)) return "";
-  return "<p>The downloads are from before the rename to hexu. In them, <code>hexu-ui</code> is called <code>tpui</code>, <code>hexu</code> is <code>tp</code> and <code>hexu-server</code> is <code>paseo-tp</code>. The macOS app is called TurboPaseo.</p>";
 }
 
 /** The hero: the same window in several themes, each cut to its own strip. The first picture names the window. */
@@ -398,15 +361,15 @@ export function renderVisualAsk(compact = false): string {
         </div>`;
       case "tradeoff":
         return `<div class="va-mini-pad" data-va-tradeoff>
-          <svg class="va-svg va-pad-svg" viewBox="0 0 180 120" role="img" aria-label="2D tradeoff grid with draggable crosshair puck">
+          <svg class="va-svg va-pad-svg" viewBox="0 0 180 120" role="group" aria-label="2D tradeoff grid with draggable crosshair puck">
             <rect x="10" y="10" width="160" height="100" rx="8" class="va-surface"/>
             <line x1="90" y1="10" x2="90" y2="110" class="va-grid-line"/>
             <line x1="10" y1="60" x2="170" y2="60" class="va-grid-line"/>
             <line x1="120" y1="10" x2="120" y2="110" class="va-cross" data-va-cross-x/>
             <line x1="10" y1="36" x2="170" y2="36" class="va-cross" data-va-cross-y/>
-            <circle cx="120" cy="36" r="7" class="va-puck" data-va-puck/>
+            <circle cx="120" cy="36" r="7" tabindex="0" aria-label="Move point with arrow keys" class="va-puck" data-va-puck/>
           </svg>
-          <span class="va-readout" data-va-xy>(0.68, 0.72)</span>
+          <span class="va-readout" data-va-xy aria-live="polite">(0.69, 0.74)</span>
         </div>`;
       case "ab_picker":
         return `<div class="va-mini-swipe" data-va-swipe>
@@ -437,13 +400,13 @@ export function renderVisualAsk(compact = false): string {
         </div>`;
       default:
         return `<div class="va-mini-motion" data-va-motion>
-          <svg class="va-svg" viewBox="0 0 240 100" role="img" aria-label="Cubic bezier easing curve with draggable control handles">
+          <svg class="va-svg" viewBox="0 0 240 100" role="group" aria-label="Cubic bezier easing curve with draggable control handles">
             <rect x="8" y="8" width="224" height="84" rx="8" class="va-surface"/>
-            <path d="M32 78 C68 18, 96 18, 208 22" class="va-wire" data-va-curve/>
-            <line x1="32" y1="78" x2="68" y2="18" class="va-grid-line"/>
-            <line x1="208" y1="22" x2="96" y2="18" class="va-grid-line"/>
-            <circle cx="68" cy="18" r="5" class="va-puck"/>
-            <circle cx="96" cy="18" r="5" class="va-puck"/>
+            <path d="M32 78 C67.2 27.6, 76 22, 208 22" class="va-wire" data-va-curve/>
+            <line x1="32" y1="78" x2="67.2" y2="27.6" class="va-grid-line"/>
+            <line x1="208" y1="22" x2="76" y2="22" class="va-grid-line"/>
+            <circle cx="67.2" cy="27.6" r="5" tabindex="0" aria-label="Start handle, use arrow keys" class="va-puck"/>
+            <circle cx="76" cy="22" r="5" tabindex="0" aria-label="End handle, use arrow keys" class="va-puck"/>
           </svg>
           <div class="va-motion-track"><span class="va-motion-dot" data-va-dot></span></div>
         </div>`;
@@ -490,7 +453,7 @@ async function replaceAsync(text: string, pattern: RegExp, make: (...groups: str
   return text.replace(pattern, () => parts.shift() ?? "");
 }
 
-export async function build(releases: DownloadReleases, installer: string): Promise<void> {
+export async function build(releases: Releases, installer: string): Promise<void> {
   const { daemon, ui, cliReleases } = releases;
   rmSync(OUT, { recursive: true, force: true });
   pictures.clear();
@@ -507,6 +470,9 @@ export async function build(releases: DownloadReleases, installer: string): Prom
     if (!value) fingerprints.set(path, value = Bun.hash(readFileSync(join(OUT, path))).toString(36));
     return value;
   };
+  // Match the font preload to the stylesheet, then hash the finished stylesheet.
+  const style = join(OUT, "assets/style.css");
+  writeFileSync(style, readFileSync(style, "utf8").replace("archivo.woff2", `archivo.woff2?v=${fingerprint("assets/archivo.woff2")}`));
   for (const file of readdirSync(join(OUT, "assets"))) {
     if (!file.endsWith(".js")) continue;
     const path = join(OUT, "assets", file);
@@ -532,7 +498,7 @@ export async function build(releases: DownloadReleases, installer: string): Prom
       .replace(/\{\{pause (memory|disk)\}\}/g, (_, kind: Pause) => renderPause(kind));
     html = await replaceAsync(html, /\{\{(shot|frame|hero) ([^|}]+)\|([^|}]+)\|([^|}]+)\}\}/g,
       (kind, name, alt, sizes) => shot(name, alt, sizes, kind === "shot", kind === "hero"));
-    html = await replaceAsync(html, /\{\{poster ([^}]+)\}\}/g, async name => (await picture(name)).full);
+    html = await replaceAsync(html, /\{\{poster ([^}]+)\}\}/g, async name => (await writePicture(name, true)).full);
     html = await replaceAsync(html, /\{\{demo ([^}]+)\}\}/g, name => demo(name));
     html = await replaceAsync(html, /"doc:([^"]+)"/g, (target) => `"${docUrl(target)}"`);
     html = html
@@ -542,10 +508,9 @@ export async function build(releases: DownloadReleases, installer: string): Prom
       .replaceAll("{{ready-hexu}}", ready(2))
       .replace("{{downloads}}", () => downloads(releases))
       .replace("{{unpublished-note}}", () => unpublishedNote(releases))
-      .replace("{{rename-note}}", () => renameNote(releases))
       .replace("{{windows-download}}", () => windowsDownload(releases))
       .replace("{{ui-release}}", () => releaseLinks(ui))
-      .replace("{{cli-release}}", () => releaseLinks(cliReleases[0] ?? daemon))
+      .replace("{{cli-release}}", () => releaseLinks(cliReleases[0] ?? unpublished(PART_REPOS.cli)))
       .replace("{{daemon-release}}", () => releaseLinks(daemon))
       .replaceAll("{{measured-paseo}}", MEASURED.paseo)
       .replaceAll("{{measured-hexu}}", MEASURED.hexu);
@@ -573,7 +538,7 @@ if (import.meta.main) {
     });
     console.log(`http://127.0.0.1:${server.port}/`);
   } else {
-    await build(await latestDownloadReleases(), await installScript());
+    await build(await latestReleases(), await installScript());
     console.log(`Built ${relative(process.cwd(), OUT)}`);
   }
 }
