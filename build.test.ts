@@ -2,6 +2,8 @@ import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  addFingerprints,
+  addImportFingerprints,
   benchmarks,
   demo,
   downloads,
@@ -156,6 +158,26 @@ test("a page in a folder finds the files at the root", () => {
     .toBe('<img src="../images/a-640.webp" srcset="../images/a-640.webp 640w, ../images/a-1000.webp 1000w">');
   expect(fromFolder('<video poster="demos/a.webp" data-src="demos/a.webm">')).toBe('<video poster="../demos/a.webp" data-src="../demos/a.webm">');
   for (const same of ['href="#hive"', 'href="../#install"', 'href="https://hexu.ai/assets/card.png"']) expect(fromFolder(same)).toBe(same);
+});
+
+test("a changed file gets a new address", () => {
+  const add = (html: string) => addFingerprints(html, path => path.length.toString());
+  expect(add('<link href="assets/style.css"><video poster="demos/a.webp" data-src="demos/a.webm">'))
+    .toBe('<link href="assets/style.css?v=16"><video poster="demos/a.webp?v=12" data-src="demos/a.webm?v=12">');
+  const picture = add('<img src="images/a-640.webp" srcset="images/a-640.webp 640w, images/a-1000.webp 1000w">');
+  expect(picture).toBe('<img src="images/a-640.webp?v=17" srcset="images/a-640.webp?v=17 640w, images/a-1000.webp?v=18 1000w">');
+  expect(fromFolder(picture)).toContain('srcset="../images/a-640.webp?v=17 640w, ../images/a-1000.webp?v=18 1000w"');
+  for (const same of ['href="assets/archivo.woff2"', 'href="features/"', 'href="https://hexu.ai/assets/card.png"', "the assets/ folder"]) {
+    expect(add(same)).toBe(same);
+  }
+  // Every import has to match, or a new script would run with an old one.
+  const dir = join(import.meta.dir, "assets");
+  for (const file of readdirSync(dir).filter(name => name.endsWith(".js"))) {
+    const script = readFileSync(join(dir, file), "utf8");
+    const marked = addImportFingerprints(script, () => "1");
+    expect(marked.match(/\.js\?v=1"/g)?.length ?? 0, file).toBe(script.match(/^import /gm)?.length ?? 0);
+    expect(marked.replaceAll("?v=1", ""), file).toBe(script);
+  }
 });
 
 test("the tour has 63 stops on one stage and no recording loads by itself", () => {
