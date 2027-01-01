@@ -186,7 +186,7 @@ test("the filter covers every feature, and controls that need a script start hid
 
 test("bad tour references and empty stops fail before publishing", () => {
   const chapter = tour[0];
-  expect(() => validateTour([{ ...chapter, guide: "tpui.md#missing-tour-section" }])).toThrow("no heading");
+  expect(() => validateTour([{ ...chapter, guide: "hexu-ui.md#missing-tour-section" }])).toThrow("no heading");
   expect(() => validateTour([{ ...chapter, steps: [] }])).toThrow("Empty chapter");
   const step = { label: "Preview", seconds: 4, shot: "missing", alt: "Missing screenshot" };
   expect(() => validateTour([{ ...chapter, steps: [step] }])).toThrow("Missing screenshot");
@@ -346,7 +346,7 @@ test("a guide or heading that is not listed fails", () => {
   expect(docUrl("README.md#quickstart")).toBe("https://github.com/maci0/hexu/blob/main/README.md#quickstart");
   expect(docUrl("docs/README.md")).toEndWith("/blob/main/docs/README.md");
   for (const [, target] of page.matchAll(/"doc:([^"]+)"/g)) expect(docUrl(target)).toStartWith("https://github.com/maci0/hexu/");
-  expect(() => docUrl("tpui.md#no-such-heading")).toThrow("no heading");
+  expect(() => docUrl("hexu-ui.md#no-such-heading")).toThrow("no heading");
   expect(() => docUrl("no-such-guide.md")).toThrow("has no no-such-guide.md");
 });
 
@@ -359,9 +359,9 @@ test("the page carries the hexu name, address and icons", () => {
     const file = Bun.file(join(import.meta.dir, path.startsWith("assets/") ? path : `public/${path}`));
     expect(file.size, path).toBeGreaterThan(0);
   }
-  // Only the notes about the recordings and the older files may name the old brand. Guides keep their file names.
-  const sources = ["index.html", "scenes.ts", "tour.ts"].map(name => readFileSync(join(import.meta.dir, name), "utf8"));
-  const text = sources.join("\n").replace(/"doc:[^"]*"|guide: "[^"]*"/g, "").replace("predate the rename from TurboPaseo", "");
+  // Only the notes about the recordings and the older files may name the old brand.
+  const sources = ["index.html", "scenes.ts", "tour.ts", "src/guides.ts"].map(name => readFileSync(join(import.meta.dir, name), "utf8"));
+  const text = sources.join("\n").replace("predate the rename from TurboPaseo", "");
   expect(text).not.toMatch(/turbopaseo|tpui|paseo-tp|\btp\b/i);
   expect(text).not.toContain("\u2014");
 });

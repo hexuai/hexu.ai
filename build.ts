@@ -157,7 +157,7 @@ export function renderTour(): string {
     else if ("visualAsk" in step) content = renderVisualAsk(true);
     else content = `<div class="numbers">${benchmarks(true)}
         <p>Linux VM medians. Shorter is better. <a href="#benchmarks">Test setup</a></p>
-        <p>In a separate <a href="doc:performance-tpui.md#1-whole-frame-latency-retained-gpu-panels-paners">Linux frame test</a>, median UI CPU time was under 1 ms at load 9 to 13.</p></div>`;
+        <p>In a separate <a href="doc:performance-hexu-ui.md#1-whole-frame-latency-retained-gpu-panels-paners">Linux frame test</a>, median UI CPU time was under 1 ms at load 9 to 13.</p></div>`;
     const flag = step.theme ? `<code>hexu-ui --theme ${escapeHtml(step.theme)}</code>` : "";
     const kind = "shot" in step || "demo" in step ? "capture" : "visualAsk" in step ? "visual-ask" : "chart";
     return [`<div class="view" data-scene="${kind}"${step.theme ? ` data-look="${escapeHtml(step.theme)}"` : ""} data-view="${index}" hidden>${content}${flag}</div>`];

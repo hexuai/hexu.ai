@@ -21,7 +21,7 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
   "daemon.md": {
     path: "docs/guides/daemon.md",
     headings: [
-      "connect-over-ssh-tp-ssh",
+      "connect-over-ssh-hexu-ssh",
       "git-executable",
       "installation",
       "memory-and-cpu-limits",
@@ -44,11 +44,11 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
     path: "docs/performance/performance-runtime.md",
     headings: [],
   },
-  "performance-tpui.md": {
-    path: "docs/performance/performance-tpui.md",
+  "performance-hexu-ui.md": {
+    path: "docs/performance/performance-hexu-ui.md",
     headings: [
       "1-whole-frame-latency-retained-gpu-panels-paners",
-      "full-stack-comparison-electron-ui-vs-tpui-sortie-vm",
+      "full-stack-comparison-electron-ui-vs-hexu-ui-sortie-vm",
     ],
   },
   "performance.md": {
@@ -56,7 +56,7 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
     headings: [
       "isolated-operations",
       "release-frame-measurements",
-      "tpui-cold-start",
+      "hexu-ui-cold-start",
     ],
   },
   "plugins/paseo-manager/README.md": {
@@ -78,8 +78,8 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
       "live-stats",
     ],
   },
-  "tpui.md": {
-    path: "docs/guides/tpui.md",
+  "hexu-ui.md": {
+    path: "docs/guides/hexu-ui.md",
     headings: [
       "agent-arena",
       "agent-graph",

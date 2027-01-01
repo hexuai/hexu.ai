@@ -30,7 +30,7 @@ export const tour: Chapter[] = [
     slug: "manager",
     title: "Pinned Manager",
     summary: "Hold Ctrl+Space to ask Manager for a setting. Follow the radar ping or ask Manager to change it, open Auto-optimize or bring up a timeline. Review saved preferences in Memory.",
-    guide: "tpui.md#manager",
+    guide: "hexu-ui.md#manager",
     steps: [
       { label: "Dictation, radar and Memory", slug: "dictation-radar-and-memory", seconds: 17, demo: "manager" },
       { label: "Organize tabs by voice", slug: "organize-tabs-by-voice", seconds: 14, demo: "organize-tabs" },
@@ -53,7 +53,7 @@ export const tour: Chapter[] = [
     slug: "vibe-mode",
     title: "Hear your agents work",
     summary: "Each agent gets a groove. Minimize the record to keep listening. Click the orb to restore it or right-click for more options.",
-    guide: "tpui.md#vibe-mode",
+    guide: "hexu-ui.md#vibe-mode",
     steps: [
       { label: "From vinyl to orb", slug: "from-vinyl-to-orb", seconds: 6.5, demo: "vibe" },
       { label: "Try Vibe Mode", slug: "try-vibe-mode", seconds: 5, vibe: "full" },
@@ -68,7 +68,7 @@ export const tour: Chapter[] = [
     slug: "local-dictation",
     title: "Dictate in any chat",
     summary: "Test your microphone and set the hold delay in Settings → Voice. Hold Space in an empty composer to dictate. Hold Ctrl+Space for Manager or use push-to-talk in Vibe Mode.",
-    guide: "tpui.md#budgets-and-voice",
+    guide: "hexu-ui.md#budgets-and-voice",
     steps: [
       { label: "Set the hold delay", slug: "set-up-local-dictation", seconds: 9, demo: "dictation" },
       { label: "Choose a local speech model", slug: "choose-a-local-speech-model", seconds: 5, shot: "dictation-models", alt: "The local transcription model picker in Voice settings" },
@@ -80,7 +80,7 @@ export const tour: Chapter[] = [
     slug: "computer-use",
     title: "Watch or take over",
     summary: "Pick where the agent works in the 2×2 grid. Take control to check the total yourself, then hand it back to the agent.",
-    guide: "tpui.md#computer-use",
+    guide: "hexu-ui.md#computer-use",
     steps: [
       { label: "Take control and hand back", slug: "take-control-and-hand-back", seconds: 8, demo: "cua" },
       { label: "Control the desktop", slug: "control-the-desktop", seconds: 5, shot: "control", alt: "Computer Use shows the isolated desktop and the Hand back button" },
@@ -91,7 +91,7 @@ export const tour: Chapter[] = [
     slug: "hive",
     title: "Trace a Hive run",
     summary: "Open the workspace tab and switch from Activity to Execution Timeline. Compare nested tasks and the time spent on each worker and review attempt. Right-click a task to inspect the result or open its chat.",
-    guide: "tpui.md#hive",
+    guide: "hexu-ui.md#hive",
     steps: [
       { label: "Timeline and task menus", slug: "execution-timeline", seconds: 16, demo: "spydr-timeline" },
       { label: "Run options and vertical tabs", slug: "run-options", seconds: 5, shot: "spydr-launch", alt: "The compact Hive form beside the vertical tabs, with split depth, worker counts and task limits expanded" },
@@ -112,7 +112,7 @@ export const tour: Chapter[] = [
     slug: "chat",
     title: "Execution Timeline",
     summary: "Follow the reasoning in a checkout chat. Watch a subagent review overlap two test runs, then check their timing on the ruler. In the vertical rail, collapse a colored tab group and keep Manager pinned above it.",
-    guide: "tpui.md#agents-and-changes",
+    guide: "hexu-ui.md#agents-and-changes",
     steps: [
       { label: "Inspect parallel calls", slug: "inspect-parallel-calls", seconds: 8, demo: "timeline" },
       { label: "Vertical tabs and tab groups", slug: "vertical-tabs-and-tab-groups", seconds: 14, demo: "tab-groups" },
@@ -123,7 +123,7 @@ export const tour: Chapter[] = [
     slug: "split-panes",
     title: "Unified split panes",
     summary: "Drag an agent, terminal, browser or Computer Use tab to a pane edge to split it. Drop a pane header on another pane’s center to swap them. Press Ctrl+backtick (Cmd+backtick on macOS) to toggle Quick Terminal over the split.",
-    guide: "tpui.md#terminals-and-browser-tabs",
+    guide: "hexu-ui.md#terminals-and-browser-tabs",
     steps: [
       { label: "Split and swap panes", slug: "split-and-swap-panes", seconds: 7, demo: "split" },
       { label: "Drag to split", slug: "drag-to-split", seconds: 4, shot: "split-pane", alt: "Dragging a chat tab to the edge of the current pane" },
@@ -137,7 +137,7 @@ export const tour: Chapter[] = [
     slug: "agents",
     title: "Run a team of agents",
     summary: "Split the work, trace messages and let a judge compare two answers. Each author keeps a distinct pixel portrait on the Workspace Board.",
-    guide: "tpui.md#workspace-board",
+    guide: "hexu-ui.md#workspace-board",
     steps: [
       { label: "Agent Graph", slug: "agent-graph", seconds: 5, demo: "graph" },
       { label: "Agent Arena", slug: "agent-arena", seconds: 10, demo: "arena" },
@@ -161,7 +161,7 @@ export const tour: Chapter[] = [
     slug: "workspaces",
     title: "Manage workspaces",
     summary: "Check live host status in the sidebar. Start a fresh agent on a schedule or send a heartbeat to an existing agent. Review quiet workspaces in Sweep after a week.",
-    guide: "tpui.md#schedules",
+    guide: "hexu-ui.md#schedules",
     steps: [
       { label: "Live host status", slug: "host-picker", seconds: 9, demo: "hosts" },
       { label: "Schedules and heartbeats", slug: "schedules-and-heartbeats", seconds: 9, demo: "schedules" },
@@ -173,7 +173,7 @@ export const tour: Chapter[] = [
     slug: "subscriptions",
     title: "Choose an account with room to work",
     summary: "Compare five-hour and weekly limits across accounts. See which account gets the next agent and when each quota resets.",
-    guide: "tpui.md#subscriptions",
+    guide: "hexu-ui.md#subscriptions",
     steps: [
       { label: "Dark", slug: "subscriptions-dark", seconds: 5, theme: "dark", shot: "subscriptions", alt: "Accounts with quotas, credits and a banked reset" },
       { label: "Light", slug: "subscriptions-light", seconds: 5, theme: "light", shot: "subscriptions-light", alt: "Account limits, routing priorities and reset times in the light theme" },
@@ -184,7 +184,7 @@ export const tour: Chapter[] = [
     slug: "themes",
     title: "Themes and Zen Mode",
     summary: "Watch the same conversation change themes. Enter Zen Mode to tuck away the panels and fade to gray. Pick a theme below for its launch command.",
-    guide: "tpui.md#appearance-and-motion",
+    guide: "hexu-ui.md#appearance-and-motion",
     steps: [
       { label: "Watch the themes switch", slug: "watch-the-themes-switch", seconds: 13, demo: "themes" },
       { label: "Zen Mode", slug: "zen-mode", seconds: 6, demo: "zen" },
@@ -202,7 +202,7 @@ export const tour: Chapter[] = [
     slug: "terminals",
     title: "Remote terminals",
     summary: "Watch two tunnels reconnect in the Processes tab. Check the exit code on the terminal tab. Use hexu ssh with a ~/.ssh/config alias and resume after a network change. Watch a file drop that uploads the file and inserts its quoted path. Clipboard sync is opt-in.",
-    guide: "tpui.md#terminals-and-browser-tabs",
+    guide: "hexu-ui.md#terminals-and-browser-tabs",
     steps: [
       { label: "Port forwarding and exit codes", slug: "port-forwarding-and-exit-codes", seconds: 7.5, demo: "ports" },
       { label: "File drop and clipboard sync", slug: "file-drop-and-clipboard-sync", seconds: 8.5, demo: "upload" },
@@ -214,7 +214,7 @@ export const tour: Chapter[] = [
     slug: "resources",
     title: "Resources and Auto-optimize",
     summary: "Find Paseo in the starred row. On Linux, follow memory pressure, filter the Auto-optimize log and restore priority. Inspect cgroup limits and database storage.",
-    guide: "tpui.md#resources-and-cleanup",
+    guide: "hexu-ui.md#resources-and-cleanup",
     steps: [
       { label: "Pressure, decisions and Restore", slug: "inspect-resource-use", seconds: 14, demo: "resources" },
       { label: "Daemon limits", slug: "daemon-limits", seconds: 5, shot: "daemon-limits", gallery: true, alt: "CPU and memory caps in Local daemon settings" },
@@ -227,7 +227,7 @@ export const tour: Chapter[] = [
     slug: "bug-triage",
     title: "Automatic bug and crash triage",
     summary: "Start with a crash log or file a bug with screenshots. An agent investigates in a separate checkout. hexu redacts reports before publishing.",
-    guide: "tpui.md#bug-reports",
+    guide: "hexu-ui.md#bug-reports",
     steps: [
       { label: "From crash log to draft PR", slug: "from-crash-log-to-draft-pr", seconds: 16, demo: "triage" },
       { label: "Crash log", slug: "crash-log", seconds: 4, shot: "triage-crash", gallery: true, alt: "A crash report for closing the last tab with the option to investigate" },
@@ -241,7 +241,7 @@ export const tour: Chapter[] = [
     slug: "native-speed",
     title: "Frame Timing",
     summary: "Hover over layout time for the whole frame. Click the counter to choose an animation cap, VSync and Motion. Then watch hexu reload hand over a live terminal.",
-    guide: "performance-tpui.md#full-stack-comparison-electron-ui-vs-tpui-sortie-vm",
+    guide: "performance-hexu-ui.md#full-stack-comparison-electron-ui-vs-hexu-ui-sortie-vm",
     steps: [
       { label: "Set a 360 FPS cap", slug: "frame-timing", seconds: 10, demo: "frame-timing" },
       { label: "Daemon handover", slug: "daemon-handover", seconds: 7, demo: "reload" },
