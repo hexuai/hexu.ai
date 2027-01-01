@@ -431,8 +431,7 @@
           <h3>Install for <span class="linux">Linux x64</span><span class="macos">macOS</span><span class="windows">Windows x64</span></h3>
           <div class="windows">
             {{windows-download}}
-            <p>Double-click the downloaded file to run hexu. No installer required.</p>
-            <p>Requires Windows 10 or newer. The app is unsigned, so Edge may warn that it isn’t commonly downloaded. Verify its SHA-256 first; in Edge’s Downloads list, choose <strong>… → Keep</strong>, then open the <strong>Delete</strong> menu (<code>⌄</code>) and choose <strong>Keep anyway</strong>. If Windows SmartScreen blocks launch, choose <strong>More info → Run anyway</strong>. Keep the file in a writable folder for updates. Use the <a href="doc:hexu-ui.md#setup-wizard">setup wizard</a> to connect or install a local daemon. For command-line setup, <a href="doc:daemon.md#installation">verify and install the CLI</a>, then run <code>hexu install</code>.</p>
+            <p>Requires Windows 10 or newer. The file is unsigned, so Edge may warn that it isn’t commonly downloaded. Verify its SHA-256 first; in Edge’s Downloads list, choose <strong>… → Keep</strong>, then open the <strong>Delete</strong> menu (<code>⌄</code>) and choose <strong>Keep anyway</strong>. If Windows SmartScreen blocks launch, choose <strong>More info → Run anyway</strong>. Use the <a href="doc:hexu-ui.md#setup-wizard">setup wizard</a> to connect or install a local daemon. For command-line setup, <a href="doc:daemon.md#installation">verify and install the CLI</a>, then run <code>hexu install</code>.</p>
           </div>
           <div class="unix">
             <p>Install the desktop app, CLI and daemon from your terminal.<span class="macos"> For the app alone, download the DMG.</span></p>
@@ -462,8 +461,8 @@
         {{cli-release}}
       </div>
       <div>
-        <h3><code>hexud</code></h3>
-        <p>The native daemon. This Porffor-compiled version of Paseo runs agents and terminals without Node.js.</p>
+        <h3><code>hexu-server</code></h3>
+        <p>The background service. This Porffor-compiled version of Paseo runs agents and terminals without Node.js.</p>
         {{daemon-release}}
       </div>
     </div>
@@ -475,10 +474,10 @@
       </div>
       <div>
         <h3 id="source">From source</h3>
-        <p>Use Rust 1.98+, Zig 0.17+, Make and Python 3. The desktop binary is <code>builds/hexu-ui/hexu-ui</code> (<code>hexu-ui.exe</code> on Windows).</p>
-        <div class="command"><pre><code>git clone https://github.com/maci0/hexu.git
-cd hexu
-make hexu-ui</code></pre></div>
+        <p>Use Rust 1.98+, Zig 0.17+, Make and Python 3. This builds the desktop app. The desktop binary is <code>builds/hexu-ui/hexu-ui</code> (<code>hexu-ui.exe</code> on Windows).</p>
+        <div class="command"><pre><code>git clone https://github.com/maci0/hexu-ui.git
+cd hexu-ui
+make release</code></pre></div>
       </div>
     </div>
   </div>
@@ -495,7 +494,7 @@ make hexu-ui</code></pre></div>
     <li><a href="doc:hexu-ui.md#plugins-and-yolo-mode">Plugins and permissions</a><p>Manage plugins, aliases, Daybreak and timed auto-approval.</p></li>
     <li><a href="doc:hexu-ui.md#skills">Skills</a><p>Check installed copies, update bundled skills and find backups.</p></li>
     <li><a href="doc:performance.md">Benchmarks</a><p>Methods, raw results, charts and flamegraphs.</p></li>
-    <li><a href="https://github.com/maci0/hexu/releases">Releases</a><p>All versions with their files and checksums.</p></li>
+    <li><a href="https://github.com/maci0/hexu-ui/releases">App releases</a><p>All versions with their files and checksums. Also for the <a href="https://github.com/maci0/hexu-cli/releases">CLI</a> and the <a href="https://github.com/maci0/hexu-server/releases">service</a>.</p></li>
   </ul>
 </section>
 
@@ -511,7 +510,7 @@ make hexu-ui</code></pre></div>
 <footer>
   <div class="wrap">
     <p>hexu builds on <a href="https://github.com/getpaseo/paseo">Paseo</a>. Windows and macOS are trademarks of their owners, who are not involved in this project.</p>
-    <p><a href="https://github.com/maci0/hexu">Source code</a> <a href="https://github.com/maci0/hexu/issues">Report a problem</a></p>
+    <p>Source code: <a href="https://github.com/maci0/hexu-ui">app</a> <a href="https://github.com/maci0/hexu-cli">CLI</a> <a href="https://github.com/maci0/hexu-server">service</a> <a href="https://github.com/maci0/hexu">docs and plugins</a> <a href="https://github.com/maci0/hexu/issues">Report a problem</a></p>
   </div>
 </footer>
 </body>

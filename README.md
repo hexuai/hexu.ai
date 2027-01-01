@@ -29,7 +29,13 @@ The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub l
 
 ## Downloads
 
-Links point to the newest releases of `maci0/hexu`. While it has none, the build uses `maci0/turbopaseo` and the page explains the old command names.
+| Part | Repository | Tags |
+| --- | --- | --- |
+| Desktop app | `maci0/hexu-ui` | `hexu-ui-v*` |
+| CLI and Windows installer | `maci0/hexu-cli` | `hexu-v*` |
+| Background service | `maci0/hexu-server` | `hexu-server-v*`, `v*-hexu-*` |
+
+Links point to the newest release of each part. Until a repository has files for its part, the build takes them from `maci0/hexu`, then `maci0/turbopaseo`, and the page explains the old command names.
 
 ## Publish
 
