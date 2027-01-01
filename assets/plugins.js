@@ -62,7 +62,7 @@ export function installCommand({ remote, path, commit }) {
 }
 
 const copyButton = (value, label) =>
-  `<button type="button" class="copy" data-copy="${escape(value)}" data-needs-script hidden>${label}</button>`;
+  `<button type="button" class="copy" data-copy="${escape(value)}" aria-live="polite" data-needs-script hidden>${label}</button>`;
 
 function card(plugin, labels) {
   const { id, name, media, permissions, commit, remote, digest } = plugin;
@@ -162,20 +162,6 @@ function start(grid) {
     search.value = "";
     search.focus();
     apply();
-  });
-
-  grid.addEventListener("click", async event => {
-    const button = event.target.closest("[data-copy]");
-    if (!button) return;
-    const label = (button.dataset.label ??= button.textContent);
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy);
-      button.textContent = "Copied";
-    } catch {
-      getSelection().selectAllChildren(button.parentElement.querySelector("code"));
-      button.textContent = "Press Ctrl+C";
-    }
-    setTimeout(() => (button.textContent = label), 2000);
   });
 
   // The overview is only in the plugin's own document, which loads when its details open.
