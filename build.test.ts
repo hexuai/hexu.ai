@@ -652,9 +652,16 @@ test("a build that cannot reach the registry uses the snapshot", async () => {
   expect((await latestRegistry(async () => Response.json(index(listing)))).plugins[0].id).toBe("studio/build-tool");
 });
 
-test("a plugin that the background service includes says so", () => {
-  const note = "already includes this plugin";
-  expect(renderCards(readRegistry(index({ ...listing, id: "maci0/alias" })))).toContain(note);
+test("bundled plugins offer their settings and reserve the CLI command for separate installs", () => {
+  const note = "Included with hexu-server.";
+  for (const id of ["maci0/alias", "maci0/subscriptions", "maci0/yolo"]) {
+    const card = renderCards(readRegistry(index({ ...listing, id })));
+    expect(card).toContain(note);
+    expect(card).toContain("Settings → Plugins");
+    expect(card).not.toContain(installUrl(id));
+    expect(card).toContain("For a compatible daemon that needs a separate install");
+    expect(card).toContain("hexu plugin add");
+  }
   expect(renderCards(readRegistry(index(listing)))).not.toContain(note);
 });
 

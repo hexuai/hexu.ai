@@ -3,7 +3,7 @@
 export const REGISTRY = "https://hexuai.github.io/hexu-plugins";
 const LISTING = "https://github.com/hexuai/hexu-plugins/tree/main/plugins";
 const HIGH_RISK = ["auto-approve", "credentials", "dynamic-code", "process"];
-// Built into hexu-server 1.0.0. A second copy would run beside the built-in one.
+// Registry entries for plugins shipped with hexu-server since 1.0.0.
 const INCLUDED = ["maci0/alias", "maci0/subscriptions", "maci0/yolo"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*\/[a-z0-9]+(-[a-z0-9]+)*$/;
 const RUNTIMES = { wasm: "WASM", ts: "TS", native: "Native" };
@@ -82,12 +82,14 @@ function card(plugin, labels) {
     <p>${escape(plugin.description)}</p>
     <ul class="badges" aria-label="Runtime, license and review">${badges.join("")}</ul>
     ${pills.length ? `<ul class="badges permissions" aria-label="Permissions">${pills.join("")}</ul>` : ""}
-    ${included ? "<p><strong>The background service already includes this plugin.</strong></p>" : ""}
-    <a class="button${included ? " second" : ""}" href="${installUrl(id)}">Install in hexu</a>
+    ${included
+      ? "<p><strong>Included with hexu-server.</strong> Manage it in Settings → Plugins.</p>"
+      : `<a class="button" href="${installUrl(id)}">Install in hexu</a>`}
     <details>
-      <summary>Details and command line</summary>
+      <summary>${included ? "Details" : "Details and command line"}</summary>
       ${media.length > 1 ? `<div class="gallery">${media.slice(1).map((url, i) => picture(url, i + 1)).join("")}</div>` : ""}
       <p class="overview" data-overview hidden></p>
+      ${included ? "<p>For a compatible daemon that needs a separate install:</p>" : ""}
       <div class="command"><pre><code>${escape(installCommand(plugin))}</code></pre>${copyButton(installCommand(plugin), "Copy")}</div>
       ${plugin.requires.length ? `<p>Needs ${escape(plugin.requires.join(", "))}.</p>` : ""}
       <p class="pin">Commit <a href="${escape(`${remote}/commit/${commit}`)}"><code>${commit}</code></a></p>
