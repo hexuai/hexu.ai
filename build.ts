@@ -1,11 +1,14 @@
 // Builds https://hexu.ai into dist: `bun build.ts`, then `bun build.ts serve` to look at it.
 //
-// The build checks guide links, pictures and recordings, links downloads from GitHub releases and copies the install script.
+// The build checks guide links, pictures and recordings, links downloads from GitHub releases, copies the install script
+// and renders the plugin directory.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { BLINK, FIRST_FRAME, MEASURED, METRICS, STACKS } from "./src/benchmarks.ts";
 import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
+import { latestRegistry, snapshot, type Registry } from "./src/plugins.ts";
+import { renderCards, renderFilters, signature } from "./assets/plugins.js";
 import { isPublished, latestReleases, PART_REPOS, unpublished, WINDOWS_INSTALLER, type Release, type Releases } from "./src/releases.ts";
 import { demos, looks, pauses, slices, vibe, visualAskWidgets, type Demo, type Pause } from "./scenes.ts";
 import { tour, type Chapter } from "./tour.ts";
@@ -453,7 +456,7 @@ async function replaceAsync(text: string, pattern: RegExp, make: (...groups: str
   return text.replace(pattern, () => parts.shift() ?? "");
 }
 
-export async function build(releases: Releases, installer: string): Promise<void> {
+export async function build(releases: Releases, installer: string, registry: Registry = snapshot()): Promise<void> {
   const { daemon, ui, cliReleases } = releases;
   rmSync(OUT, { recursive: true, force: true });
   pictures.clear();
@@ -495,6 +498,8 @@ export async function build(releases: Releases, installer: string): Promise<void
       .replace("{{race}}", () => race(FIRST_FRAME))
       .replaceAll("{{first-frame}}", `${Math.round(FIRST_FRAME)} ms`)
       .replace("{{looks}}", renderLooks)
+      .replace("{{plugin-filters}}", () => renderFilters(registry))
+      .replace("{{plugins}}", () => `<div class="plugins" data-signature="${signature(registry)}">${renderCards(registry)}</div>`)
       .replace(/\{\{pause (memory|disk)\}\}/g, (_, kind: Pause) => renderPause(kind));
     html = await replaceAsync(html, /\{\{(shot|frame|hero) ([^|}]+)\|([^|}]+)\|([^|}]+)\}\}/g,
       (kind, name, alt, sizes) => shot(name, alt, sizes, kind === "shot", kind === "hero"));
@@ -522,6 +527,8 @@ export async function build(releases: Releases, installer: string): Promise<void
   writeFileSync(join(OUT, "index.html"), addFingerprints(await render(home), fingerprint));
   mkdirSync(join(OUT, "features"));
   writeFileSync(join(OUT, "features/index.html"), fromFolder(addFingerprints(await render(features), fingerprint)));
+  mkdirSync(join(OUT, "plugins"));
+  writeFileSync(join(OUT, "plugins/index.html"), fromFolder(addFingerprints(await render(source("plugins.html")), fingerprint)));
 }
 
 if (import.meta.main) {
@@ -538,7 +545,7 @@ if (import.meta.main) {
     });
     console.log(`http://127.0.0.1:${server.port}/`);
   } else {
-    await build(await latestReleases(), await installScript());
+    await build(await latestReleases(), await installScript(), await latestRegistry());
     console.log(`Built ${relative(process.cwd(), OUT)}`);
   }
 }

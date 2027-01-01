@@ -5,6 +5,7 @@ import {
   addFingerprints,
   addImportFingerprints,
   benchmarks,
+  build,
   demo,
   downloads,
   fromFolder,
@@ -24,10 +25,13 @@ import { demos, looks, slices, visualAskWidgets } from "./scenes.ts";
 import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
 import { latestReleases, type Release, type Releases } from "./src/releases.ts";
+import { latestRegistry, snapshot } from "./src/plugins.ts";
+import { installCommand, installUrl, matches, readRegistry, renderCards, renderFilters, signature } from "./assets/plugins.js";
 import { tour } from "./tour.ts";
 
 const page = readFileSync(join(import.meta.dir, "index.html"), "utf8");
 const features = readFileSync(join(import.meta.dir, "features.html"), "utf8");
+const plugins = readFileSync(join(import.meta.dir, "plugins.html"), "utf8");
 
 test("every tour stop has a valid duration and every screenshot and guide heading exists", () => {
   validateTour(tour);
@@ -152,6 +156,7 @@ test("every link within and between the two pages has a target", () => {
   check(home, "features/", features);
   check(features, "", features);
   check(features, "../", page);
+  check(plugins, "../", page);
 });
 
 test("old addresses of the home page lead to the features page", () => {
@@ -526,3 +531,90 @@ test("bars show the measured medians", () => {
   expect(html).toContain("299.5 MB");
   expect(benchmarks(true)).not.toContain("MB");
 });
+
+const listing = {
+  id: "studio/build-tool",
+  name: "Build <tool> {{tour}}",
+  description: "Runs checks",
+  categories: ["automation"],
+  runtime: "ts",
+  permissions: ["commands", "auto-approve"],
+  media: ["https://hexuai.github.io/hexu-plugins/media/studio/build-tool/a.png", "https://elsewhere.example/b.png"],
+  artifact: { kind: "git", remote: "https://github.com/studio/tools", commit: "a".repeat(40), contentSha256: "b".repeat(64) },
+};
+const index = (...entries: object[]) => ({
+  schemaVersion: 1,
+  categories: [{ slug: "automation", label: "Automation" }, { slug: "unused", label: "Unused" }],
+  plugins: entries,
+});
+
+test("every page has the same navigation in the same order", () => {
+  for (const html of [page, features, plugins]) {
+    const nav = html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)![1];
+    expect([...nav.matchAll(/>([^<]+)<\/a>/g)].map(match => match[1]))
+      .toEqual(["Tour", "Features", "Plugins", "Themes", "Docs", "GitHub", "Install"]);
+  }
+});
+
+test("a plugin card links the deep link, the pinned command and escapes registry text", () => {
+  const registry = readRegistry(index(listing));
+  expect(registry.categories).toEqual([{ slug: "automation", label: "Automation" }]);
+  const html = renderCards(registry);
+  expect(html).toContain('href="hexu://plugin/install/studio/build-tool"');
+  expect(installCommand(registry.plugins[0])).toBe(`hexu plugin add 'https://github.com/studio/tools#${"a".repeat(40)}' --enable`);
+  expect(installCommand({ ...registry.plugins[0], path: "plugins/notes" })).toContain("tools?path=plugins%2Fnotes#");
+  expect(html).toContain("Awaiting review");
+  expect(html).toContain('<li class="risk" title="High risk">auto-approve</li>');
+  expect(html).toContain("<li>commands</li>");
+  expect(html).not.toContain("<tool>");
+  expect(html).not.toContain("{{");
+  expect(html).not.toContain("elsewhere.example");
+  expect(html).toContain("plugins/studio/build-tool\">Registry entry");
+  expect(renderFilters(registry)).toContain('data-topic="automation"');
+  expect(installUrl("a/b")).toBe("hexu://plugin/install/a/b");
+  const reviewed = { ...listing, scorecardSummary: { review: { status: "passed" } } };
+  expect(renderCards(readRegistry(index(reviewed)))).toContain('<li class="reviewed">Reviewed</li>');
+  expect(signature(readRegistry(index(reviewed)))).not.toBe(signature(registry));
+});
+
+test("entries that cannot be linked or installed safely are left out", () => {
+  const bad = [
+    { ...listing, id: "../x" },
+    { ...listing, id: "Studio/Tool" },
+    { ...listing, artifact: { ...listing.artifact, kind: "npm" } },
+    { ...listing, artifact: { ...listing.artifact, remote: "https://github.com/a/b';id;'" } },
+    { ...listing, artifact: { ...listing.artifact, commit: "main" } },
+    { ...listing, artifact: { ...listing.artifact, pluginPath: "a/../../b" } },
+  ];
+  expect(readRegistry(index(...bad)).plugins).toEqual([]);
+  expect(renderCards(readRegistry(index()))).toContain("lists no plugins");
+  expect(() => readRegistry({ plugins: [] })).toThrow("Unknown registry format");
+});
+
+test("search and category narrow the directory", () => {
+  const data = { categories: "automation accounts", search: "build tool studio/build-tool" };
+  expect(matches(data, "", "")).toBe(true);
+  expect(matches(data, "accounts", "  BUILD ")).toBe(true);
+  expect(matches(data, "interface", "")).toBe(false);
+  expect(matches(data, "", "absent")).toBe(false);
+});
+
+test("a build that cannot reach the registry uses the snapshot", async () => {
+  expect(snapshot().plugins.length).toBeGreaterThan(0);
+  for (const get of [async () => new Response("", { status: 503 }), async () => { throw new Error("offline"); }]) {
+    expect(await latestRegistry(get)).toEqual(snapshot());
+  }
+  expect((await latestRegistry(async () => Response.json(index(listing)))).plugins[0].id).toBe("studio/build-tool");
+});
+
+test("the plugin page is built with its cards, fingerprints and registry access", async () => {
+  const none = (repo: string): Release => ({ repo, tag_name: "", assets: [] });
+  await build({ ui: none("maci0/hexu-ui"), daemon: none("maci0/hexu-server"), cliReleases: [] }, "#!/bin/sh\n", readRegistry(index(listing)));
+  const html = readFileSync(join(import.meta.dir, "dist/plugins/index.html"), "utf8");
+  expect(html).toContain('href="hexu://plugin/install/studio/build-tool"');
+  expect(html).toMatch(/src="\.\.\/assets\/plugins\.js\?v=\w+"/);
+  expect(html).toMatch(/href="\.\.\/assets\/style\.css\?v=\w+"/);
+  expect(html).toContain("connect-src https://hexuai.github.io");
+  expect(html).toContain('<a href="../features/">Features</a>');
+  expect(readFileSync(join(import.meta.dir, "dist/index.html"), "utf8")).toContain('href="plugins/"');
+}, 120_000);

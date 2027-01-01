@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://hexuai.github.io; connect-src https://hexuai.github.io; media-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>hexu plugins</title>
+<meta name="description" content="Browse hexu plugins with their screenshots, permissions, review status and pinned commits, and install them.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#03060d" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://hexu.ai/plugins/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hexu">
+<meta property="og:url" content="https://hexu.ai/plugins/">
+<meta property="og:title" content="hexu plugins">
+<meta property="og:description" content="Plugins with screenshots, permissions and pinned commits.">
+<meta property="og:image" content="https://hexu.ai/assets/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="hexu, a blazingly fast home for all your coding agents">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="assets/hexu.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script type="module" src="assets/plugins.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="assets/hexu.svg" alt="" width="32" height="32">hexu</a>
+    <nav aria-label="Main">
+      <a href="../#tour" data-needs-script hidden>Tour</a>
+      <a href="../features/">Features</a>
+      <a href="./" aria-current="page">Plugins</a>
+      <a href="../#themes">Themes</a>
+      <a href="../#docs">Docs</a>
+      <a href="https://github.com/maci0/hexu">GitHub</a>
+      <a class="button" href="../#install">Install</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="pane directory" aria-labelledby="plugins-title">
+  <h1 id="plugins-title">Plugins</h1>
+  <p class="lead">Add commands, screens and automations to hexu. Every listing names one commit, its permissions and its review status.</p>
+  <p class="small">Plugins run code with your daemon&rsquo;s access. Install only what you trust. <strong>Install in Hexu</strong> needs a hexu release newer than 1.1.14-2 and asks before it installs. On older releases, use the command under Details.</p>
+  <p><a class="button second" href="https://github.com/hexuai/hexu-plugins/blob/main/CONTRIBUTING.md">Submit a plugin</a></p>
+  <div class="browse" data-needs-script hidden>
+    <div class="filter" role="group" aria-label="Category">{{plugin-filters}}</div>
+    <input type="search" id="plugin-search" placeholder="Search plugins" aria-label="Search plugins" autocomplete="off">
+    <p class="small" data-count aria-live="polite"></p>
+  </div>
+  <p class="small" data-stale hidden>The live registry did not answer. This is the list from the last site build.</p>
+</section>
+
+{{plugins}}
+
+<section class="pane" aria-labelledby="submit-title">
+  <h2 id="submit-title">Submit a plugin</h2>
+  <p class="lead">A submission pins one commit of a public GitHub repository and the SHA-256 of its files, and brings screenshots. Automated scans check it and a maintainer reviews it.</p>
+  <p><a class="button" href="https://github.com/hexuai/hexu-plugins/blob/main/CONTRIBUTING.md">Submit a plugin</a> <a href="https://github.com/hexuai/hexu-plugins/blob/main/SECURITY.md">Review policy</a></p>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>hexu supports <a href="https://github.com/getpaseo/paseo">Paseo</a>, a separate project, as its backend today. Windows and macOS are trademarks of their owners, who are not involved in this project.</p>
+    <p>Source code: <a href="https://github.com/maci0/hexu-ui">app</a> <a href="https://github.com/maci0/hexu-cli">CLI</a> <a href="https://github.com/maci0/hexu-server">service</a> <a href="https://github.com/maci0/hexu">docs and plugins</a> <a href="https://github.com/maci0/hexu/issues">Report a problem</a></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -20,6 +20,7 @@ The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub l
 | --- | --- |
 | Home page | `index.html`. Keep it short: it is a pitch, and everything else belongs on the features page. |
 | [Features page](https://hexu.ai/features/) | `features.html`. Old addresses such as `/#hive` lead to sections that moved there. |
+| [Plugins page](https://hexu.ai/plugins/) | `plugins.html` and `assets/plugins.js`. Cards come from [hexu-plugins](https://github.com/hexuai/hexu-plugins) at build time and again in the browser. `src/plugins-snapshot.json` is the copy for tests and offline builds. |
 | Recordings, themes and Visual Ask cards | `scenes.ts`, `demos/`, `images/` |
 | Tour chapters | `tour.ts` |
 | Quoted measurements | `src/benchmarks.ts` and the numbers in `index.html` and `features.html` |

@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "registry": {
+    "name": "Hexu Plugins",
+    "url": "https://hexuai.github.io/hexu-plugins",
+    "reviewPolicyUrl": "https://github.com/hexuai/hexu-plugins/blob/main/SECURITY.md"
+  },
+  "categories": [
+    {
+      "slug": "productivity",
+      "label": "Productivity",
+      "description": "Shortcuts and everyday workflows"
+    },
+    {
+      "slug": "automation",
+      "label": "Automation",
+      "description": "Actions that run on your behalf"
+    },
+    {
+      "slug": "accounts",
+      "label": "Accounts",
+      "description": "Accounts, usage and routing"
+    },
+    {
+      "slug": "developer-tools",
+      "label": "Developer tools",
+      "description": "Tools for building and debugging software"
+    },
+    {
+      "slug": "interface",
+      "label": "Interface",
+      "description": "Views and interaction"
+    },
+    {
+      "slug": "integrations",
+      "label": "Integrations",
+      "description": "External services and data sources"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "maci0/alias",
+      "name": "Alias",
+      "description": "Define your own slash commands that expand to another command or a prompt",
+      "license": "MIT",
+      "categories": [
+        "productivity"
+      ],
+      "requirements": {
+        "paseo": ">=0.16.1"
+      },
+      "author": {
+        "github": "maci0",
+        "name": "Marcel W. Wysocki"
+      },
+      "repository": {
+        "url": "https://github.com/maci0/paseo-alias",
+        "commit": "74feb64051f9d1f0106e22bd11072dac99d683e8"
+      },
+      "artifact": {
+        "kind": "git",
+        "remote": "https://github.com/maci0/paseo-alias",
+        "commit": "74feb64051f9d1f0106e22bd11072dac99d683e8",
+        "contentSha256": "3f79a1d1914d7d743f4e75d8005884de0e883d6700388eea2de416a8c968c5e5"
+      },
+      "runtime": "ts",
+      "permissions": [
+        "commands",
+        "settings",
+        "agents"
+      ],
+      "media": [
+        "https://hexuai.github.io/hexu-plugins/media/maci0/alias/screenshot-aliases.png"
+      ],
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/maci0/paseo-alias/tree/74feb64051f9d1f0106e22bd11072dac99d683e8",
+          "icon": "code"
+        }
+      ],
+      "submittedAt": "2027-01-01T12:55:00Z",
+      "reviewedAt": "",
+      "updatedAt": "2027-01-01T12:55:00Z",
+      "publishedAt": "2027-01-01T12:55:00Z",
+      "scorecardSummary": {
+        "review": {
+          "status": "unreviewed",
+          "score": 1,
+          "noteCount": 0
+        }
+      }
+    },
+    {
+      "id": "maci0/subscriptions",
+      "name": "Subscriptions",
+      "description": "Manage subscriptions, track usage and switch accounts in Paseo.",
+      "license": "MIT",
+      "categories": [
+        "accounts",
+        "productivity"
+      ],
+      "requirements": {
+        "paseo": ">=0.21.1",
+        "app": ">=0.20.2"
+      },
+      "author": {
+        "github": "maci0",
+        "name": "Kapybara"
+      },
+      "repository": {
+        "url": "https://github.com/maci0/paseo-subscriptions",
+        "commit": "4c13110db949115c63bcd7692ccfe92cf379d3bd"
+      },
+      "artifact": {
+        "kind": "git",
+        "remote": "https://github.com/maci0/paseo-subscriptions",
+        "commit": "4c13110db949115c63bcd7692ccfe92cf379d3bd",
+        "contentSha256": "0792672d4a62588f94e9e2b397181b493fb4751f94fe38f60bb4b4da495c2485"
+      },
+      "runtime": "ts",
+      "permissions": [
+        "agents",
+        "commands",
+        "settings",
+        "filesystem",
+        "process",
+        "network",
+        "credentials",
+        "environment",
+        "dynamic-code"
+      ],
+      "media": [
+        "https://hexuai.github.io/hexu-plugins/media/maci0/subscriptions/dashboard.png",
+        "https://hexuai.github.io/hexu-plugins/media/maci0/subscriptions/dashboard-dark.png",
+        "https://hexuai.github.io/hexu-plugins/media/maci0/subscriptions/dashboard-compact.png"
+      ],
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/maci0/paseo-subscriptions/tree/4c13110db949115c63bcd7692ccfe92cf379d3bd",
+          "icon": "code"
+        }
+      ],
+      "submittedAt": "2027-01-01T12:55:00Z",
+      "reviewedAt": "",
+      "updatedAt": "2027-01-01T12:55:00Z",
+      "publishedAt": "2027-01-01T12:55:00Z",
+      "scorecardSummary": {
+        "review": {
+          "status": "unreviewed",
+          "score": 1,
+          "noteCount": 0
+        }
+      }
+    },
+    {
+      "id": "maci0/yolo",
+      "name": "YOLO mode",
+      "description": "Auto-approve agent permission requests across all workspaces on a daemon while leaving questions for you. High risk: agents run commands and edit or delete files without asking.",
+      "license": "MIT",
+      "categories": [
+        "automation"
+      ],
+      "requirements": {
+        "paseo": ">=0.22.4"
+      },
+      "author": {
+        "github": "maci0",
+        "name": "Marcel W. Wysocki"
+      },
+      "repository": {
+        "url": "https://github.com/maci0/paseo-yolo",
+        "commit": "b8bab9e46e51ac0014eb4f5fa0c7d1ee75faf6a1"
+      },
+      "artifact": {
+        "kind": "git",
+        "remote": "https://github.com/maci0/paseo-yolo",
+        "commit": "b8bab9e46e51ac0014eb4f5fa0c7d1ee75faf6a1",
+        "contentSha256": "48c081c4c03fe5fbac90c648df0af8e47e430411647c558fe0635e4898b9ecbc"
+      },
+      "runtime": "ts",
+      "permissions": [
+        "auto-approve",
+        "agents",
+        "commands",
+        "environment",
+        "filesystem"
+      ],
+      "media": [
+        "https://hexuai.github.io/hexu-plugins/media/maci0/yolo/screenshot-popover.png",
+        "https://hexuai.github.io/hexu-plugins/media/maci0/yolo/screenshot-screen.png",
+        "https://hexuai.github.io/hexu-plugins/media/maci0/yolo/screenshot-mobile.png"
+      ],
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/maci0/paseo-yolo/tree/b8bab9e46e51ac0014eb4f5fa0c7d1ee75faf6a1",
+          "icon": "code"
+        }
+      ],
+      "submittedAt": "2027-01-01T12:55:00Z",
+      "reviewedAt": "",
+      "updatedAt": "2027-01-01T12:55:00Z",
+      "publishedAt": "2027-01-01T12:55:00Z",
+      "scorecardSummary": {
+        "review": {
+          "status": "unreviewed",
+          "score": 1,
+          "noteCount": 0
+        }
+      }
+    }
+  ],
+  "featured": [],
+  "generatedAt": "2027-01-01T13:14:29.064Z"
+}
