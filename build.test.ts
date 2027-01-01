@@ -631,6 +631,12 @@ test("a build that cannot reach the registry uses the snapshot", async () => {
   expect((await latestRegistry(async () => Response.json(index(listing)))).plugins[0].id).toBe("studio/build-tool");
 });
 
+test("a plugin that the background service includes says so", () => {
+  const note = "already includes this plugin";
+  expect(renderCards(readRegistry(index({ ...listing, id: "maci0/alias" })))).toContain(note);
+  expect(renderCards(readRegistry(index(listing)))).not.toContain(note);
+});
+
 test("the plugin page is built with its cards, fingerprints and registry access", async () => {
   const none = (repo: string): Release => ({ repo, tag_name: "", assets: [] });
   await build({ ui: none("hexuai/hexu-ui"), daemon: none("hexuai/hexu-server"), cliReleases: [] }, "#!/bin/sh\n", readRegistry(index(listing)));

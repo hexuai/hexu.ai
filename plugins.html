@@ -48,7 +48,7 @@
 <section class="pane directory" aria-labelledby="plugins-title">
   <h1 id="plugins-title">Plugins</h1>
   <p class="lead">Add commands, screens and automations to hexu. Every listing names one commit, its permissions and its review status.</p>
-  <p class="small">Plugins run code with your daemon&rsquo;s access. Install only what you trust. <strong>Install in Hexu</strong> needs a hexu release newer than 1.1.14-2 and asks before it installs. On older releases, use the command under Details.</p>
+  <p class="small">Plugins have the same access as the background service, so install only what you trust. <strong>Install in hexu</strong> needs an app newer than 1.1.14-2 and asks first. Until then, use the command under Details and run <code>hexu restart</code>. A plugin that isn&rsquo;t precompiled also needs clang, pkg-config and libuv.</p>
   <p><a class="button second" href="https://github.com/hexuai/hexu-plugins/blob/main/CONTRIBUTING.md">Submit a plugin</a></p>
   <div class="browse" data-needs-script hidden>
     <div class="filter" role="group" aria-label="Category">{{plugin-filters}}</div>

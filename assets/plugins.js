@@ -3,6 +3,8 @@
 export const REGISTRY = "https://hexuai.github.io/hexu-plugins";
 const LISTING = "https://github.com/hexuai/hexu-plugins/tree/main/plugins";
 const HIGH_RISK = ["auto-approve", "credentials", "dynamic-code", "process"];
+// Built into hexu-server 1.0.0. A second copy would run beside the built-in one.
+const INCLUDED = ["maci0/alias", "maci0/subscriptions", "maci0/yolo"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*\/[a-z0-9]+(-[a-z0-9]+)*$/;
 const RUNTIMES = { wasm: "WASM", ts: "TS", native: "Native" };
 
@@ -64,6 +66,7 @@ const copyButton = (value, label) =>
 
 function card(plugin, labels) {
   const { id, name, media, permissions, commit, remote, digest } = plugin;
+  const included = INCLUDED.includes(id);
   const picture = (url, i) =>
     `<a href="${escape(url)}"><img src="${escape(url)}" alt="${escape(`${name}, screenshot ${i + 1}`)}" loading="lazy" width="640" height="400"></a>`;
   const badges = [plugin.runtime, plugin.license].filter(Boolean).map(badge => `<li>${escape(badge)}</li>`);
@@ -79,7 +82,8 @@ function card(plugin, labels) {
     <p>${escape(plugin.description)}</p>
     <ul class="badges" aria-label="Runtime, license and review">${badges.join("")}</ul>
     ${pills.length ? `<ul class="badges permissions" aria-label="Permissions">${pills.join("")}</ul>` : ""}
-    <a class="button" href="${installUrl(id)}">Install in Hexu</a>
+    ${included ? "<p><strong>The background service already includes this plugin.</strong></p>" : ""}
+    <a class="button${included ? " second" : ""}" href="${installUrl(id)}">Install in hexu</a>
     <details>
       <summary>Details and command line</summary>
       ${media.length > 1 ? `<div class="gallery">${media.slice(1).map((url, i) => picture(url, i + 1)).join("")}</div>` : ""}
