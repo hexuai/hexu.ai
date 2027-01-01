@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>hexu · Hosts and daemons</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f7f7f2;
+        color: #132b33;
+        font:
+          16px/1.48 "DejaVu Sans",
+          sans-serif;
+      }
+      main {
+        max-width: 1300px;
+        padding: 35px 44px;
+        margin: auto;
+      }
+      header,
+      nav,
+      .note {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header > span,
+      .kicker {
+        font:
+          600 12px/1.5 "DejaVu Sans Mono",
+          monospace;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      header > span {
+        color: #4c6469;
+      }
+      .brand {
+        text-decoration: none;
+        font-size: 27px;
+        letter-spacing: -1.6px;
+        color: #056854;
+      }
+      h1 {
+        font-size: clamp(28px, 3vw, 39px);
+        letter-spacing: -1.4px;
+        margin: 14px 0 4px;
+        line-height: 1.15;
+      }
+      p {
+        margin: 0;
+      }
+      code {
+        font:
+          94% "DejaVu Sans Mono",
+          monospace;
+      }
+      nav {
+        margin: 24px 0 15px;
+        gap: 12px;
+      }
+      nav > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+        border: 1px solid #b7c6c4;
+        background: transparent;
+        border-radius: 6px;
+        color: inherit;
+        padding: 8px 12px;
+      }
+      button:hover {
+        background: #e1eae6;
+      }
+      button[aria-pressed="true"] {
+        background: #16363b;
+        color: white;
+        border-color: #16363b;
+      }
+      button:focus-visible {
+        outline: 3px solid #548ac6;
+        outline-offset: 2px;
+      }
+      nav .kicker {
+        margin-right: 6px;
+      }
+      figure {
+        margin: 0;
+        border: 1px solid #c9d6d2;
+        border-radius: 12px;
+        background: #fff;
+        overflow: hidden;
+      }
+      .diagram {
+        overflow-x: auto;
+      }
+      svg {
+        width: 100%;
+        display: block;
+        min-width: 870px;
+      }
+      svg text {
+        fill: #15353d;
+        font-size: 15.5px;
+        text-anchor: middle;
+      }
+      svg .label {
+        font-weight: bold;
+        font-size: 18.5px;
+      }
+      svg .detail {
+        fill: #435b62;
+        font-size: 14.5px;
+      }
+      svg .tag {
+        font-weight: bold;
+        font-size: 12px;
+        letter-spacing: 1.3px;
+      }
+      svg .panel {
+        fill: #f3f6f6;
+        stroke: #bbcbc9;
+      }
+      svg .service {
+        fill: #e2f4ee;
+        stroke: #308471;
+      }
+      svg .foreign {
+        fill: #f2eefb;
+        stroke: #9e8bbd;
+      }
+      svg .link {
+        fill: none;
+        stroke: #456a71;
+        stroke-width: 2;
+        marker-end: url(#arrow);
+      }
+      svg .alt {
+        stroke-dasharray: 5 4;
+      }
+      .off {
+        opacity: 0.22;
+      }
+      svg .selected rect {
+        fill: #d8f2e7;
+        stroke: #137562;
+        stroke-width: 2;
+      }
+      svg .selected .tag {
+        fill: #056854;
+      }
+      svg .idle rect {
+        fill: white;
+        stroke: #b0c5c1;
+      }
+      figcaption {
+        display: flex;
+        gap: 18px;
+        border-top: 1px solid #dae3df;
+        padding: 18px 23px;
+        min-height: 87px;
+        background: #f2f6f4;
+      }
+      figcaption b {
+        min-width: 152px;
+        color: #136652;
+      }
+      section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-top: 24px;
+      }
+      h2 {
+        margin: 0 0 5px;
+        font-size: 18px;
+      }
+      section p,
+      footer {
+        font-size: 14px;
+        color: #324d55;
+      }
+      footer {
+        border-top: 1px solid #c9d6d2;
+        margin-top: 22px;
+        padding: 14px 0 0;
+      }
+      .hint {
+        display: none;
+      }
+      @media (max-width: 920px) {
+        main {
+          padding: 20px;
+        }
+        .hint {
+          display: block;
+          font-size: 13px;
+          color: #476469;
+          margin: 8px 0;
+        }
+        section {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        figcaption {
+          display: block;
+        }
+        figcaption b {
+          display: block;
+          margin-bottom: 5px;
+        }
+        button {
+          padding: 8px;
+        }
+        header {
+          gap: 6px;
+        }
+        .diagram {
+          scrollbar-width: thin;
+        }
+      }
+      @page {
+        size: 1320px 1030px;
+        margin: 0;
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        main {
+          padding: 26px 45px;
+        }
+        nav,
+        .hint,
+        footer a {
+          display: none;
+        }
+        figure {
+          margin-top: 22px;
+        }
+        section {
+          grid-template-columns: 1fr 1fr;
+        }
+        footer {
+          margin-top: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="index.html" aria-label="Back to architecture atlas">hexu</a
+        ><span>Target architecture &nbsp; / &nbsp; After release 1</span>
+      </header>
+      <h1>How hexu connects to a host</h1>
+      <p>
+        The app joins hosts directly. Each managed host runs one dispatcher per user and hexu home. Paseo also works on its own.
+      </p>
+      <nav aria-label="Explore the diagram">
+        <div id="routes">
+          <button aria-pressed="true" data-route="all">All paths</button
+          ><button data-route="local">Local core</button><button data-route="direct">Direct Paseo</button
+          ><button data-route="relay">Phone &amp; relay</button><button data-route="other">Other backends</button
+          ><button data-route="host">Hosted</button>
+        </div>
+        <div id="build">
+          <span class="kicker">Simulate switch</span><button data-build="stock" aria-pressed="true">paseo</button
+          ><button data-build="fork">hexu-paseo</button>
+        </div>
+      </nav>
+      <p class="hint">Scroll the diagram sideways to follow a path.</p>
+      <figure>
+        <div class="diagram" role="region" tabindex="0" aria-label="Host routing diagram">
+          <svg viewBox="0 0 1200 504" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+            <title id="title">Target hexu process boundaries</title>
+            <desc id="desc">
+              Clients can reach a hosted core or a local core that selects an adapter. They can also reach Paseo
+              directly. The stock mobile app reaches the active Paseo distribution directly or via its own relay.
+              The two distributions share one identity and never run at once on the same home.
+            </desc>
+            <defs>
+              <marker
+                id="arrow"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="5.5"
+                markerHeight="5.5"
+                orient="auto-start-reverse"
+              >
+                <path d="M0 0L10 5L0 10Z" fill="#456a71" />
+              </marker>
+            </defs>
+            <g data-path="host">
+              <path class="link" d="M134 122V59H624" />
+              <text x="383" y="46">Authenticated TLS to chosen host</text>
+              <rect x="626" y="22" width="548" height="73" rx="9" class="service" />
+              <text x="900" y="51" class="label">Hosted server · hexud + its backends</text>
+              <text x="900" y="76" class="detail">
+                hexu-cloud provisions machines and manages billing.
+              </text>
+            </g>
+            <g data-path="direct local other host">
+              <rect x="26" y="122" width="216" height="85" rx="9" class="panel" />
+              <text x="134" y="156" class="label">hexu-ui · hexu</text>
+              <text x="134" y="182" class="detail">Desktop and CLI</text>
+            </g>
+            <g data-path="local other">
+              <path class="link" d="M242 165H318" />
+              <text x="281" y="152" class="detail">IPC</text>
+              <rect x="320" y="122" width="228" height="85" rx="9" class="service" />
+              <text class="label" x="434" y="156">Local hexud</text>
+              <text class="detail" x="434" y="182">One per user and home</text>
+            </g>
+            <g data-path="other">
+              <path class="link" d="M548 165H624" />
+              <path class="link" d="M846 165H911" />
+              <rect x="626" y="122" width="220" height="85" rx="9" class="panel" />
+              <text x="736" y="156" class="label">Other adapters</text>
+              <text x="736" y="182" class="detail">Allowed operations</text>
+              <rect x="913" y="122" width="261" height="85" rx="9" class="foreign" />
+              <text x="1043" y="156" class="label" style="font-size: 17px">Ghostex · OpenMausBot</text>
+              <text x="1043" y="182" class="detail">Updated externally</text>
+            </g>
+            <g data-path="local"><path class="link" d="M434 207V263" /></g>
+            <g data-path="direct">
+              <path class="link alt" d="M134 207V304H318" />
+              <text x="218" y="289" class="detail">Without hexud</text>
+            </g>
+            <g data-path="local direct">
+              <rect x="320" y="265" width="228" height="80" rx="9" class="panel" />
+              <text x="434" y="297" class="label">Paseo adapter</text>
+              <text x="434" y="322" class="detail">JSON + advertised extras</text>
+              <path class="link" d="M548 304H624" />
+            </g>
+            <g data-path="relay">
+              <rect x="26" y="397" width="216" height="82" rx="9" class="panel" />
+              <text x="134" y="430" class="label">Paseo mobile</text>
+              <text x="134" y="455" class="detail">Stock phone app</text>
+              <path class="link" d="M242 437H318" />
+              <path class="link" d="M548 437H624" />
+              <rect x="320" y="397" width="228" height="82" rx="9" class="foreign" />
+              <text x="434" y="430" class="label">Paseo relay</text>
+              <text x="434" y="455" class="detail">Paired Paseo route only</text>
+              <path class="link alt" d="M134 397V372H624" />
+              <text x="232" y="360" class="detail">Direct connection</text>
+            </g>
+            <g data-path="local direct relay">
+              <rect x="626" y="237" width="548" height="242" rx="10" fill="#fafbf9" stroke="#8aa7a6" />
+              <text x="900" y="267" class="tag">ONE PASEO SERVER / SELECT ONE BUILD</text>
+              <g id="stock" class="selected">
+                <rect x="646" y="284" width="239" height="103" rx="8" />
+                <text x="765" y="314" class="label">paseo</text>
+                <text x="765" y="341" class="detail">Unmodified upstream</text>
+                <text class="tag" id="stockStatus" x="765" y="368">ACTIVE</text>
+              </g>
+              <g id="fork" class="idle">
+                <rect x="915" y="284" width="239" height="103" rx="8" />
+                <text x="1034" y="314" class="label">hexu-paseo</text>
+                <text x="1034" y="341" class="detail">Managed by hexu</text>
+                <text class="tag" id="forkStatus" x="1034" y="368">INACTIVE</text>
+              </g>
+              <text x="900" y="342" style="font-size: 20px">⇄</text>
+              <text x="900" y="423">Same home, sessions, server ID and pairing key</text>
+              <text x="900" y="451" class="detail">Default ~/.paseo · port 6767 · one writer</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption aria-live="polite">
+          <b id="caption">One active build</b
+          ><span id="explanation"
+            >Stock Paseo is active in this example. Switching builds preserves the same logical server. Independent
+            upgrades change only the selected component.</span
+          >
+        </figcaption>
+      </figure>
+      <section>
+        <div>
+          <h2>Switch a Paseo installation</h2>
+          <p>
+            Check database and configuration compatibility in both directions. List active work and wait by
+            default. With permission, hand off through the current service. Verify identity and health before
+            admitting writes. Restore the previous service on failure.
+          </p>
+        </div>
+        <div>
+          <h2>Upgrade a single component</h2>
+          <p>
+            Check protocol ranges, required features and rollback compatibility. Keep active terminals and streams
+            on their original versions. A core restart reconnects to the backends and leaves their agents running.
+          </p>
+        </div>
+      </section>
+      <footer>
+        <a href="hosts.pdf" style="color: #056854; margin-right: 1em">Printable diagram</a> Release 1 keeps the existing
+        <code>hexud</code> Paseo bundle and <code>hexu pair</code> behavior. The diagram shows the target after the split.
+        All controls here are simulations.
+      </footer>
+    </main>
+    <script>
+      const paths = {
+        all: [
+          "One active build",
+          "Switching builds preserves the same logical server. Independent upgrades change only the selected component.",
+        ],
+        local: [
+          "Local core",
+          "One on-demand hexud per user and hexu home owns shared writes and routing. It supervises only managed installations. Backend-specific helpers keep their names. Shared helpers use hexud-<job>.",
+        ],
+        direct: [
+          "Direct access",
+          "The app or CLI can use the same Paseo adapter without installing the core. Only the native operations granted by the daemon are available. No shared core state is written.",
+        ],
+        relay: [
+          "Phone access",
+          "The phone pairs with Paseo and connects directly or through its relay. Other backends need upstream permission to use relay.paseo.sh. Hosted servers use direct TLS.",
+        ],
+        other: [
+          "External daemons",
+          "Each adapter translates supported operations. The external daemon keeps control of its own updates and services.",
+        ],
+        host: [
+          "Hosted server",
+          "Use the same API over direct authenticated TLS without running a local core. Each tenant has a separate identity and state. The operator manages updates. hexu-cloud handles accounts, billing and provisioning.",
+        ],
+      };
+      let path = "all",
+        build = "stock";
+      function show() {
+        document
+          .querySelectorAll("[data-route]")
+          .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.route === path)));
+        document.querySelectorAll("[data-build]").forEach((b) => {
+          const id = b.dataset.build,
+            active = id === build;
+          b.setAttribute("aria-pressed", String(active));
+          document.getElementById(id).setAttribute("class", active ? "selected" : "idle");
+          document.getElementById(id + "Status").textContent = active ? "ACTIVE" : "INACTIVE";
+        });
+        document
+          .querySelectorAll("[data-path]")
+          .forEach((g) => g.classList.toggle("off", path !== "all" && !g.dataset.path.split(" ").includes(path)));
+        document.getElementById("caption").textContent = paths[path][0];
+        document.getElementById("explanation").textContent =
+          (path === "all"
+            ? (build === "stock" ? "Stock Paseo" : "hexu-paseo") + " is active in this example. "
+            : "") + paths[path][1];
+      }
+      const diagram = document.querySelector(".diagram");
+      document.querySelectorAll("[data-route]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            path = b.dataset.route;
+            show();
+            diagram.scrollLeft = 0;
+          }),
+      );
+      document.querySelectorAll("[data-build]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            build = b.dataset.build;
+            path = "all";
+            show();
+            const active = document.getElementById(build).getBoundingClientRect();
+            const frame = diagram.getBoundingClientRect();
+            diagram.scrollLeft += active.left - frame.left + (active.width - frame.width) / 2;
+          }),
+      );
+      show();
+    </script>
+  </body>
+</html>
