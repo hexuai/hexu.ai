@@ -417,12 +417,13 @@ test("the page says which parts are not published yet instead of linking to them
 
   const app = await latestDownloadReleases(answer({ "hexu-cli": cli, "hexu-ui": ui }));
   expect(unpublishedNote(app)).toContain("The background service is not published yet.");
-  expect(unpublishedNote(app)).toContain('href="#direct"');
+  expect(unpublishedNote(app)).toContain("the installers add the app and the CLI");
+  expect(unpublishedNote(app)).toContain('href="#connect"');
   expect(windowsDownload(app)).toContain("hexu-installer-windows-x64.exe");
   expect(downloads(app)).toContain("hexu-ui-v1.2.0/hexu-ui-linux-x64");
 
   expect(unpublishedNote(await latestReleases(answer({ "hexu-cli": cli, "hexu-ui": ui, "hexu-server": daemon })))).toBe("");
-  for (const id of ["source", "direct"]) expect(page).toContain(`id="${id}"`);
+  for (const id of ["source", "connect"]) expect(page).toContain(`id="${id}"`);
 });
 
 test("each part comes from its own repository as soon as that has files for it", async () => {

@@ -334,8 +334,8 @@ export function addImportFingerprints(script: string, fingerprint: (path: string
 export function unpublishedNote({ daemon, ui }: Releases): string {
   const missing = [isPublished(ui) ? "" : "desktop app", isPublished(daemon) ? "" : "background service"].filter(Boolean);
   if (!missing.length) return "";
-  // The install script needs the service and ends without it. Windows gets the app all the same.
-  const until = isPublished(ui) ? 'On Linux, the install command stops after the CLI until then. Get the app from <a href="#direct">Direct downloads</a>.'
+  // On macOS, install.sh adds the CLI and the app first and then fails on the service.
+  const until = isPublished(ui) ? 'Until then, the installers add the app and the CLI, for use with <a href="#connect">a daemon you already have</a>. On a Mac, the command then ends with an error about the daemon, but the app is installed.'
     : 'Until then, the installers only add the CLI. You can <a href="#source">build the app from source</a>.';
   return `<p class="notice"><strong>The ${missing.join(" and the ")} ${missing.length > 1 ? "are" : "is"} not published yet.</strong> ${until}</p>`;
 }
