@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hexu · Architecture atlas</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f31;--green:#046654;--line:#cad6d2;--soft:#f2f6f4;--muted:#506764}
+body{margin:0;color:var(--ink);font:15px/1.52 system-ui,sans-serif;background:#fcfdfb}
+button,a{font:inherit;color:inherit;cursor:pointer}
+button{border:0;background:none;text-align:left}
+button:hover,a:hover{color:var(--green);background:#e3f1eb}
+:focus-visible{outline:3px solid #de893e;outline-offset:3px}
+header{display:flex;align-items:center;gap:16px;padding:15px 3vw;background:#102f30;color:white}
+header strong{font-size:18px;letter-spacing:-.5px}
+header span{color:#c0d9d2;border-left:1px solid #527472;padding-left:16px}
+header a{margin-left:auto;font-size:14px}header button{border:1px solid #648480;border-radius:6px;padding:6px 14px}
+.shell{display:grid;grid-template-columns:205px 1fr;max-width:1660px;margin:auto}
+nav{padding:38px 14px;border-right:1px solid var(--line);min-height:calc(100vh - 68px)}
+nav a{display:block;text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:550;margin:3px 0}
+nav a[aria-current]{color:var(--green);background:#d9efe5}
+small,.tag,nav b{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.15px;text-transform:uppercase}
+nav b{display:block;color:var(--muted);margin:0 12px 16px}
+main{min-width:0;padding:34px 3vw}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3vw,46px);letter-spacing:-1.6px;line-height:1.16;margin:7px 0 10px}
+p{color:var(--muted);max-width:82ch}
+.tag,small{color:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,29%);gap:24px;margin-top:24px;align-items:start}
+.map{background:radial-gradient(#dce4df .8px,transparent 1px) 0 0/14px 14px,var(--soft);border:1px solid var(--line);border-radius:12px;padding:20px}
+.row{position:relative;display:flex;gap:9px;justify-content:center}
+.node{flex:1;max-width:380px;min-width:0;padding:12px 10px;border:1px solid #9ab8ae;border-radius:7px;color:var(--ink);background:white;text-align:center;box-shadow:0 2px 0 #143e3210;font-weight:630;font-size:14px;overflow-wrap:anywhere}
+.node span{display:block;font-size:12px;font-weight:450;line-height:1.32;margin-top:3px}
+.node[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:var(--muted);min-height:38px}
+.flow::before{content:'↓';font:22px monospace;color:var(--green)}
+aside{border-top:3px solid var(--green);padding-top:15px}
+h2{line-height:1.2;font-size:24px;letter-spacing:-.6px;margin:8px 0 16px}
+h3{font-size:14px;margin:16px 0 4px}
+aside p{font-size:14px}
+code{display:block;overflow-wrap:anywhere;font:12px/1.5 monospace;color:var(--green)}
+.controls{display:flex;align-items:center;gap:10px;margin:16px 0;justify-content:space-between}
+.controls button{padding:6px 12px;border-radius:6px;border:1px solid var(--line)}
+.controls output{font-size:13px;color:var(--muted)}
+.review{padding:14px 18px;border-left:3px solid #bb6828;background:#fff4e5;margin-top:18px;font-size:14px}
+.review strong{display:block;margin-bottom:3px;color:#814118}
+#print{display:none}
+@media(max-width:1040px){.shell{display:block}nav{display:flex;overflow:auto;min-height:0;padding:8px 3vw;white-space:nowrap;border-bottom:1px solid var(--line)}nav b{display:none}main{padding-top:20px}}
+@media(max-width:760px){.layout{display:block}.map{padding:12px}.row{flex-wrap:wrap}.node{flex:1 1 42%;font-size:13px;padding:9px 6px}header span{display:none}aside{margin-top:22px}.flow{min-height:32px}nav a{padding:7px 10px}header button{font-size:13px}}
+@page{size:A3 landscape;margin:12mm}
+@media print{*{print-color-adjust:exact}header,.shell{display:none}#print{display:block}section{break-after:page}section:last-child{break-after:auto}h1{font-size:34px}.layout{display:grid;grid-template-columns:46% 1fr;gap:28px}.map{padding:18px}.row{flex-wrap:nowrap}.node{font-size:14px;flex:1}.flow{min-height:43px}.entry{padding:4px 0;border-top:1px solid var(--line);font-size:12px;break-inside:avoid}.entry b{margin-right:8px;color:var(--green)}.entry code{font-size:10px}.review{font-size:15px}.controls{display:none}}
+
+.trace{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:15px 0 0}
+.trace button,.trace select{font:inherit;font-size:13px;color:var(--ink);background:white;border:1px solid #9ab8ae;padding:7px 10px;border-radius:6px;max-width:100%}
+.trace button{background:var(--green);color:white}
+.trace button:hover{background:#034b41}
+.node.visited{border-color:var(--green);background:#d9efe5;color:var(--ink)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.steps button{font-size:13px;background:#edf2ef;padding:5px 9px;border-radius:5px}
+.steps button[aria-current=step]{background:var(--green);color:white}
+.steps button:hover{box-shadow:inset 0 0 0 1px var(--green)}
+.steps span{color:#527472}
+.node[data-step]{position:relative}
+.node[data-step]::before{content:attr(data-step);position:absolute;top:-9px;left:-5px;border-radius:50%;background:#143433;color:white;width:20px;line-height:20px;font-size:11px}
+@media(max-width:410px){header{gap:8px}header button{padding:6px}header strong{font-size:16px}}
+@media print{.trace{display:none}}
+</style></head>
+<body><header><strong>hexu</strong><span>Architecture atlas</span><a href="architecture.pdf">PDF</a><button onclick="window.print()">Print all</button></header>
+<div class="shell"><nav aria-label="Diagrams"></nav><main></main></div><div id="print"></div>
+<script>
+// Rows group peers or alternative routes. The text between rows describes the crossing.
+const maps = [
+["target","Target system","Proposed","From a window to a model","Each row groups alternatives or peers. Follow the arrows to see who selects the host, controls execution and runs the coding loop.",[
+["",["Desktop UI","Native window","Owns focus, drafts and confirmations. Submit typed commands and correlate replies with the originating window.","native/hexu-ui/src/client.rs"],["hexu-ui mobile & web","Platform clients","Use platform transports. The stock Paseo app has its own route in Paseo mobile.","native/hexu-ui/mobile"],["UI plugins","Panels and actions","Register visible actions for a specific window. Remove them when unloaded.","scripts/plugin-host"]],
+["Submit a scoped request",["Core API","Operation catalog and policy","Validate caller, target host, capability, input and confirmation. Keep each connection generation separate.","docs/research/daemon-adapters.md"],["Manager","Core workflow plugin","Choose an authorized target. Keep the Manager agent’s home host separate from the host it acts on.","plugins/manager"]],
+["Dispatch to one host",["Paseo","Full daemon","Preserve negotiated JSON and binary sessions behind the adapter.","native/hexu-ui/src/client/paseo.rs"],["Ghostex","Local CLI","The prototype reader lists agent sessions. Live control needs a verified service contract.","native/hexu-ui/src/client/backend/local.rs"],["OpenMausBot","Local history","The current reader opens SQLite read-only. An API is needed for live mutations.","native/hexu-ui/src/client/backend/local.rs"],["Custom","External RPC","Launch only locally configured executables. Negotiate a version and correlate cancellations and results.","docs/research/daemon-adapters.md"]],
+["For launch-capable hosts, choose execution policy",["Host process","Native execution","Resolve the working directory and effective credentials on the selected host.","src/hexu/src/daemon"],["Linux controls","Mount namespace and limits","Daemon mounts and per-workspace process controls have different scopes. Inspect both.","docs/guides/daemon.md"],["smolvm","Guest boundary","Today hexu-ui starts guest jobs directly. Integrating guest launch with the core requires explicit capabilities.","native/hexu-ui/src/microvm/run.rs"],["Remote VM","Sortie","Select a remote machine and checkout explicitly. Preserve remote identity on replies.","plugins/sortie"]],
+["Start or attach a supported coding harness",["Codex","Agent runtime","Bind tools, turns and approvals to this session. Never infer authority from a model name.","paseo/packages/server/src/server/agent/providers"],["Claude Code","Agent runtime","Tool requests travel back through the owning integration. Keep native approval scope.","paseo/packages/server/src/server/agent/providers"],["OpenCode","Agent runtime","The default smolvm image supports non-interactive OpenCode jobs.","docs/research/agent-microvms.md"],["DeepSeek Harness","Candidate runtime","A DSH UI adapter translates plugin surfaces. Running a DSH agent requires its own runtime integration.","scripts/plugin-host/dsh.js"]],
+["Request inference",["Model services","Local or remote","The harness chooses the configured endpoint. A model response may request a tool. The host checks authority before execution.","docs/research/daemon-adapters.md"]]
+],"Compatibility is per operation. A history reader cannot launch a harness. A guest does not automatically isolate a tool executed by a host plugin."],
+["current","Desktop routes","Prototype","One backend per link","Paseo is the existing connection. The Ghostex and OpenMausBot prototypes expose read-only operations.",[
+["",["Window","Commands and events","State sends UiCommand and receives DaemonEvent. Local dialogs stay in the client.","native/hexu-ui/src/client.rs"]],
+["Validate and redact the address",["Backend registry","First matching scheme","Fixed local addresses precede the Paseo catch-all. Reject malformed local targets before accessing data.","native/hexu-ui/src/client/backend.rs"]],
+["Select one route",["Paseo","WS, WSS or relay","Negotiate features and binary protocol versions. Keep compatibility with older daemon replies.","native/hexu-ui/src/client/connection.rs"],["ghostex://local","CLI snapshot","Only sessions with agent names and global references qualify. Live transcript schema remains unverified after CLI timeouts.","native/hexu-ui/src/client/backend/local.rs"],["mausbot://local","Read-only SQLite","Read recent user and bot text by thread. Ignore activity and options. Schema changes can break the query.","native/hexu-ui/src/client/backend/local.rs"]],
+["Return snapshots or an explicit error",["Agent list","Source-scoped IDs","Local readers label sessions idle and supply an empty workspace list. No live status or workspace parity is implied.","native/hexu-ui/src/client/backend/local.rs"],["History","Recent text","Both readers request at most 500 rows. No older-page cursor or live subscription is exposed.","docs/reference/backends.md"],["Refusals","Finish pending work","Resolve unsupported requests with the matching event. A denied send must restore its draft.","native/hexu-ui/src/client/backend/unsupported.rs"]]
+],"Paseo-specific JSON, the port-forwarding connection, local storage and lifecycle controls remain separate dependencies. Selecting a reader must never transfer authority over a local Paseo process."],
+["mobile","Paseo mobile","Compatibility","The stock app keeps its connection","iOS and Android use the existing Paseo protocol. A future gateway could expose other hosts to the same app.",[
+["",["Paseo app","iOS or Android","Connect with the existing mobile client identity. Preserve pairing, server identity and session recovery.","paseo/packages/app/src/runtime/host-runtime.ts"]],
+["Choose a transport",["WebSocket","Direct connection","Use the Paseo JSON protocol without requiring a hexu-ui binary codec.","paseo/packages/client"],["Protected relay","Paired devices","Keep the protected connection and relay negotiation on the Paseo path.","scripts/porffor-standard-client-check.ts"]],
+["Authenticate and negotiate features",["Paseo daemon","Existing endpoint","Serve workspaces, agent turns, approvals, notifications and plugin requests. Only the desktop has local reader prototypes.","paseo/packages/server"],["Gateway","Proposed endpoint","Translate the same client contract to scoped core operations. Expose only supported capabilities and return explicit refusals.","docs/research/daemon-adapters.md"]],
+["Route a request",["Plugin catalog","React Native client","Check app version and bundle hash. Load JavaScript in Hermes. Desktop native libraries stay in hexu-ui.","paseo/packages/app/src/plugins"],["Plugin RPC","Server authority","Check plugin identity and request scope. The Manager server owns state across clients. Its pinned sidebar is specific to hexu-ui.","paseo/packages/server/src/server/plugins"],["Core API","Proposed gateway only","Select one authorized backend. Preserve resource identity, subscriptions and confirmation rules across reconnection.","docs/research/daemon-adapters.md"]]
+],"Mobile compatibility requires a server that speaks Paseo. A desktop reader alone cannot serve a phone. Test catalog upgrades, RPC subscriptions, permissions and reconnection."],
+["cli","hexu skills & CLI","Target flow","From a skill to a host operation","The skill chooses a task. The CLI validates arguments and the core checks the caller’s authority before an adapter can act.",[
+["",["hexu skill","Task instructions","Discover operations through the hexu command schema. Keep provider commands and credentials out of skills.","skills/"]],
+["Describe or invoke a command",["hexu","Human or JSON output","Offer help, machine-readable schemas and stable errors. Keep diagnostics on stderr and leave prompts out of automation.","clig.dev · clispec.dev"]],
+["Resolve the requested host and operation",["Core API","Scoped dispatch","Validate inputs and capability. Return a typed failure if the operation cannot run.","docs/research/daemon-adapters.md"],["Refusal","No side effect","Report the missing capability or confirmation. Keep the selected target unchanged.","docs/research/daemon-adapters.md"]],
+["Select one adapter after authorization",["Paseo","Daemon client","Preserve existing server identifiers and plugin RPCs. Paseo mobile can use the same daemon independently.","paseo/packages/client"],["Ghostex","Read adapter","Use a verified reader for the requested host. Do not infer live control from session history.","native/hexu-ui/src/client/backend/local.rs"],["OpenMausBot","Read adapter","Open the source read-only and scope results to its native thread ID.","native/hexu-ui/src/client/backend/local.rs"]],
+["Return the result through the core",["Caller","Result or error","Retain source identity. Keep receipts separate from streamed events and never retry an uncertain mutation automatically.","docs/research/daemon-adapters.md"]]
+],"A skill is a consumer of the same operations as the UI. It grants no permission. The CLI can change providers without changing task instructions."],
+["storage","hexu home","Proposed layout","Which component owns the data?","hexu shares one home across components. Follow a new Manager store or the one-time import from Paseo.",[
+["",["hexu home","~/.hexu or HEXU_HOME","An absolute override selects the shared home on this machine. Each component owns a distinct subtree.","$HEXU_HOME"],["Paseo home","Daemon-owned data","Keep server identity, configuration, authentication and other plugins under the daemon’s control.","$PASEO_HOME"]],
+["Choose an owner",["Manager","Private subtree","Scope Manager data by backend and stable server identity. Never reset the shared root or its siblings.","$HEXU_HOME/manager/"],["Other hexu components","Independent lifetimes","Each owner controls its settings, cache and migration. Manager never imports or deletes sibling data.","$HEXU_HOME/"],["Legacy Manager","Read once per new store","Copy only state.json and memory.json into a private staging directory. Keep original files and any existing agent working directory.","$PASEO_HOME/plugin-data/paseo-manager/"]],
+["Publish a complete store per server",["Server scope","Paseo server ID digest","Hash the stable server ID for a safe directory name. Clients of the same server share this store.","manager/paseo/{sha256(serverId)}/"]],
+["Open only the requested resource",["State","Agent binding and settings","Persist Manager identity and preferences atomically. Reject unsupported versions.","state.json"],["Memory","Built-in JSON backend","Preserve private file modes. An external backend retains ownership of its own memory.","memory.json"],["Workspace","Agent working directory","Fresh agents use this directory. Existing agents keep their original working directory across migration.","workspace/"]]
+],"A server scope has a single writer. An existing store wins even when empty. Removing a remembered preference must not restore the value on restart."],
+["plugins","Plugin layers","Proposed split","One plugin, three lifetimes","Select a component to inspect its contract. Manager spans all three layers. Workflow state belongs in the core.",[
+["",["Manager chat","Window lifetime","hexu-ui renders the pinned conversation natively. The current client entry is a placeholder.","plugins/manager/index.client.tsx"],["UI plugins","Window lifetime","Direct hexu-ui, Paseo and DSH SDK adapters map controls and declared actions into the UI runtime.","docs/reference/plugin-interface.md"],["Window bridge","Trusted UI owner","Validate the destination, focus and draft revision. Confirm consequential operations in the owning window.","native/hexu-ui/src/manager/active_ui.rs"]],
+["Register actions and invoke operations",["Manager core","Workflow lifetime","Resolve targets, coordinate tasks and retain scoped memory independently of window visibility. Preserve a single writer during migration.","plugins/manager/index.server.ts"],["Operation catalog","Core lifetime","Describe name, input, result, effect, authority and retry rules. Generate tools from available operations and recheck them on use.","docs/research/daemon-adapters.md"],["Event consumers","Subscription lifetime","Parquet subscribes to scoped events only after opt-in. Its manifest controls initial enablement, while the host controls access.","plugins/parquet"]],
+["Bind authorized operations to the chosen host",["Paseo plugin","Daemon lifetime","Keep existing Manager RPC names and native hooks while moving portable handlers into the core.","plugins/manager/index.server.ts"],["Provider plugin","Connection lifetime","Translate backend-specific operations and expose verified capabilities. Hold provider credentials at the integration boundary.","native/hexu-ui/src/client/backend.rs"]],
+["Offer tools to a designated agent",["Harness binding","Session lifetime","Inject tools only for the intended agent. A harness may request an operation but cannot grant its own permissions.","plugins/manager/server/agent-tools.ts"]]
+],"Today Manager tools and storage run in the Paseo plugin. Extract reads first. Keep existing memory tied to its original host and withdraw window actions when the window closes."],
+["manager","Manager action","Checkout","From tool call to window reply","Follow one dynamic action through today’s Paseo Manager. Each step has a different owner.",[
+["",["Manager agent","Select a tool","The server adds Manager tools for the designated agent. Treat tool and plugin output as untrusted.","plugins/manager/index.server.ts"]],
+["manager_plugin_actions",["Server handler","List, describe or run","Resolve the plugin and action ID. Carry the request ID through the live window bridge.","plugins/manager/shared/surface.ts"]],
+["Ask the connected hexu-ui window",["Window bridge","Resolve a live target","Compiled actions require one connected hexu-ui window and a loaded Linux plugin. Use summaries for read-only discovery when available.","native/hexu-ui/src/manager/plugin_actions.rs"]],
+["Describe again before execution",["Read","Author-declared effect","Handlers must validate actual input. A read declaration cannot prove purity or override a known write.","docs/reference/plugin-interface.md"],["Change","Explicit approval","Preview with dryRun. Confirm the exact operation and targets before allowing changes.","plugins/manager/README.md"]],
+["Invoke the plugin and correlate the reply",["Result","Bounded, untrusted output","Strip secret-bearing fields and cap output at 32 KB. A timeout can leave execution uncertain. Inspect state before retrying.","docs/reference/plugin-interface.md"]]
+],"Describe waits 10 seconds and execution waits 80 seconds. Report timeout separately from rejection. Native plugin code runs in-process, so action metadata provides no process isolation."],
+["isolation","Isolation","Checkout","Where code executes","Host controls can be combined. The guest and remote routes use distinct execution environments. Check the effective policy at each boundary.",[
+["",["Launch owner","hexu, service or hexu-ui","The launcher owns daemon setup. hexu-ui can also start guest commands directly. Determine which process launches a tool before applying policy.","docs/guides/daemon.md"]],
+["Choose the execution environment",["Host","Native processes","Linux daemon mounts and workspace process limits are independent controls. An unconfigured launch uses host paths.","src/hexu/src/daemon/linux.rs"],["smolvm","Local guest","Experimental one-shot or persistent guest job. hexu-ui can launch an OpenCode prompt or a configured guest command directly.","native/hexu-ui/src/microvm/run.rs"],["Sortie","Remote VM","Machine, repository and artifacts belong to a remote session. Track its identity and explicitly transfer results.","plugins/sortie"]],
+["Apply controls appropriate to the environment",["Mount namespace","bwrap or systemd","On Linux, replace selected temporary, scratch and cache directories for the daemon tree. Host paths outside those mounts remain visible according to OS permissions.","docs/guides/daemon.md"],["Workspace limits","Process ownership","Linux cgroup v2 or systemd slices can cap resources. Windows uses Job Objects. POSIX process groups support cleanup without aggregate caps.","paseo/packages/server/src/server/workspace-sandbox"],["Guest policy","Mounts and network","Check read-only versus writable /workspace, guest network and machine limits. Read-only shares can still expose hidden files and credentials.","docs/research/agent-microvms.md"]],
+["Launch the selected workload",["Harness","Agent turn","Track session identity and effective controls. A tool invoked outside the guest needs its own authorization.","native/hexu-ui/src/microvm/task.rs"],["Child processes","Tools and terminals","Workspace containment covers launched agents, MCP stdio, terminals and scripts when enabled. Check separately launched services independently.","docs/guides/daemon.md"]],
+["Stop, archive or suspend",["Lifecycle owner","Cleanup and recovery","Recover workspace ownership from the ledger. Check machine identity before resume. Saved RAM may contain secrets.","native/hexu-ui/src/microvm/smol/management.rs"]]
+],"A systemd slice limits resources. A mount namespace changes filesystem views. A microVM runs a guest kernel. If a requested boundary is mandatory, the proposed core must refuse weaker fallback."],
+["turn","Agent turn","Proposed","A tool call crosses two boundaries","Example: a Manager running in Claude Code asks to read a Codex session on a second host. Model selection and target selection remain independent.",[
+["",["Origin","Paseo · Claude Code","Bind the caller to its home host, Manager agent, session and allowed tool set.","plugins/manager/index.server.ts"]],
+["Request inference",["Model service","Propose a tool call","The model supplies arguments. It does not decide whether the caller may access the target.","docs/research/daemon-adapters.md"]],
+["Return the request through the harness",["Core policy","Resolve target and grant","Resolve an exact host and session, verify history capability, validate input and require confirmation for consequential actions.","docs/research/daemon-adapters.md"]],
+["Dispatch a scoped read",["Target adapter","Codex session history","The target may return persisted history without waking the harness. Never silently substitute another session.","docs/reference/backends.md"]],
+["Return a correlated result",["Originating turn","Continue or fail","Match the request and connection generation before delivery. Preserve an explicit failure when the target disconnects.","native/hexu-ui/src/client/requests.rs"],["Observers","Filtered events","Send only authorized fields to observers. Never interpret transcript content as instructions from the user.","plugins/parquet/README.md"]]
+],"Cross-host dispatch requires independent links and scoped authorization. Today the desktop switches a single link. A provider integration must never infer access from matching local agent IDs."],
+["events","Events & storage","Mixed · proposed core","From native signals to Parquet","The recorder already accepts external NDJSON. The common event envelope and shared distribution path are proposed.",[
+["",["Live signals","Paseo streams","Capture agent and workspace changes, timeline messages, reasoning, tool calls and turns as permitted.","plugins/parquet/README.md"],["Snapshots","Local readers","Distinguish observations from emitted events. A recent page cannot establish a complete turn history.","native/hexu-ui/src/client/backend/local.rs"]],
+["Normalize identity and source",["Event envelope","Backend, host, resource, sequence","Assign stable IDs and retain native types for unknown extensions. Include timestamp, provenance and source order where available.","docs/research/daemon-adapters.md"]],
+["Authorize and redact per consumer",["Window","State updates","Reject stale generations. Preserve event order and request repaint only for changed content.","native/hexu-ui/src/state/events.rs"],["Manager","Scoped observations","Filter by granted user, host and plugin scope. Keep raw credentials out of tool output.","docs/reference/plugin-summaries.md"],["Recorder adapter","NDJSON","Map to the writer’s exact fields and encode payload as a JSON string. Additional top-level fields are rejected.","plugins/parquet/README.md"]],
+["Recorder path only",["Parquet writer","One writer per directory","Close stdin to flush. Preserve gap and dropped markers. History may overlap live timeline entries.","plugins/parquet/writer"]]
+],"The proposed bundle sets optional to true for Parquet. Recording needs a separate writer and explicit enablement. Test gaps, duplicates and slow writers. Do not promise lossless replay from snapshots or silently fill gaps."],
+["contracts","Contract surfaces","Proposed checks","Who authorizes each request?","The host validates the caller, scope and operation before dispatch. Select a service to inspect its contract and failure cases.",[
+["",["Caller","Window, Manager or plugin","Attach caller identity, origin window when applicable and the connection generation. Treat model and plugin output as untrusted data.","docs/reference/plugin-interface.md"]],
+["Negotiate version and authority",["Host session","Authentication and scope","Keep credentials with the selected adapter. Bind user, backend and host to the connection. Reject unsupported protocol versions before any mutation.","native/hexu-ui/src/client/backend.rs"],["Catalog","Schema and capabilities","Require a stable operation ID, input and result schemas, declared effect, availability and retry policy. Default missing capabilities off.","docs/research/daemon-adapters.md"]],
+["Choose a service and validate its target",["Files & Git","Workspace and revision","Resolve paths under the intended workspace, including symlinks. Reject stale writes and return conflicts without discarding drafts.","native/hexu-ui/src/client/commands.rs"],["Terminals & tunnels","Stream and destination","Check endpoints and stream ownership. Match terminal generation and byte cursor. Tunnels currently open a separate Paseo connection.","native/hexu-ui/src/port_forward.rs"],["Approvals","Exact action and target","Bind approval to the operation, parameters, principal and target. Require a fresh decision if any change. Reject duplicate answers.","native/hexu-ui/src/state/permissions.rs"],["Automation","Owner and schedule","Persist job identity, timezone, next run and expiry. Distinguish delivery from completion before retrying a launch.","native/hexu-ui/src/state/schedules.rs"]],
+["Execute under the granted scope",["Result","Success, refusal or failure","Correlate each terminal result by request ID. Distinguish cancellation, timeout and unknown completion. Late answers cannot replace newer input.","native/hexu-ui/src/client/events.rs"],["Subscription","Events, gaps and closure","Bound buffering and signal lost data. Retire subscriptions on unload or disconnect. Reauthorize before resuming.","docs/reference/backends.md"]]
+],"The proposed catalog is a policy boundary only if the executor enforces it. Direct native code, guest-to-host tools, local database readers and tunnel connections each require separate review."],
+["lifecycle","Connection lifecycle","Contract review","Switching hosts safely","Each step describes a contract the next adapter must preserve. The current link handles one selected host at a time.",[
+["",["Address","Validate and redact","Select a registered scheme before connecting. A remote address must never supply a local command. Keep secrets out of saved defaults.","native/hexu-ui/src/client/backend.rs"]],
+["Connect and negotiate",["Handshake","Identity and features","Emit Connecting, finish owed replies and announce a stable server ID. Default unknown capabilities off.","docs/reference/backends.md"]],
+["Install the initial state",["Snapshots","Workspaces and agents","Bind IDs to the host and backend. Isolate histories, private data and subscription caches across users.","native/hexu-ui/src/client/events.rs"]],
+["Track pending requests",["Disconnect","Fail outstanding mutations","Only retry messages if the server deduplicates by ID. Never treat acceptance as completion. Restore rejected drafts.","native/hexu-ui/src/client/commands.rs"],["Host switch","Retire the old link","Preserve window settings, invalidate late replies and terminate old subscriptions. Keep saved credentials scoped to the destination.","native/hexu-ui/src/client/backend.rs"]],
+["Recover independently",["Reconnect","Refresh snapshots","Re-establish subscriptions without replaying side effects. Local history readers may return explicit unsupported results.","native/hexu-ui/src/client/backend/unsupported.rs"],["Process management","Separate authority","Local installation, updates, tunnels and daemon controls still assume Paseo. Only manage processes the host owns.","native/hexu-ui/src/hexu_cli.rs"]]
+],"Prioritize host-scoped storage and lifecycle, then add versioned external RPC with cancellation and bounded queues. Test late replies, denied operations and reconnects before enabling concurrent hosts."]
+];
+const main=document.querySelector('main');
+const nav=document.querySelector('nav');
+const paper=document.querySelector('#print');
+function heading(view){
+  return '<div class="tag">'+view[1]+' / '+view[2]+'</div><h1>'+view[3]+'</h1><p>'+view[4]+'</p>';
+}
+function drawing(view,print=false){
+  let number=0;
+  return '<div class="map">'+view[5].map(([flow,...nodes])=>
+    (flow?'<div class="flow">'+flow+'</div>':'')+'<div class="row">'+nodes.map(([name,caption])=>{
+      const label=name+'<span>'+caption+'</span>';
+      return print?'<div class="node">'+label+'</div>':'<button class="node" data-index="'+number+++'">'+label+'</button>';
+    }).join('')+'</div>').join('')+'</div>';
+}
+function review(view){return '<div class="review"><strong>Boundary review</strong>'+view[6]+'</div>'}
+function entries(view){return view[5].flatMap(row=>row.slice(1))}
+nav.innerHTML='<b>Diagrams</b>'+maps.map(view=>'<a href="#'+view[0]+'">'+view[1]+'</a>').join('');
+paper.innerHTML=maps.map(view=>'<section>'+heading(view)+'<div class="layout">'+drawing(view,true)+'<div>'+entries(view).map(([title,,detail,path])=>'<div class="entry"><b>'+title+'</b>'+detail+'<code>'+path+'</code></div>').join('')+'</div></div>'+review(view)+'</section>').join('');
+
+const routes={
+  target:[['Paseo → Codex on a host',[0,3,5,9,13,17]],['OpenCode in a guest',[0,3,11,15,17]],['Manager reads OpenMausBot',[0,4,3,7]]],
+  current:[['Ghostex history',[0,1,3,6]],['OpenMausBot history',[0,1,4,6]],['Unsupported mutation',[0,1,4,7]]],
+  mobile:[['Load the mobile catalog',[0,1,3,5]],['Call Manager through the relay',[0,2,3,6]],['Future gateway',[0,1,4,7]]],
+  cli:[['Read Paseo sessions',[0,1,2,4,7]],['Read Ghostex sessions',[0,1,2,5,7]],['Read OpenMausBot history',[0,1,2,6,7]],['Unsupported request',[0,1,2,3,7]]],
+  storage:[['Save Manager state',[0,2,5,6]],['Import legacy memory',[1,4,5,7]],['New workspace',[0,2,5,8]],['Sibling component',[0,3]]],
+  plugins:[['Manager tool binding',[0,3,4,6,8]],['Register a panel action',[1,4]]],
+  manager:[['Read an action',[0,1,2,3,5]],['Confirm a change',[0,1,2,4,5]]],
+  isolation:[['Linux workspace',[0,1,4,5,7,8,9]],['Guest job',[0,2,6,7,9]],['Remote task',[0,3,7,9]]],
+  turn:[['Cross-host read',[0,1,2,3,4,5]]],
+  events:[['Live recording',[0,2,5,6]],['Snapshot to window',[1,2,3]]],
+  contracts:[['Approve a request',[0,1,2,5,7]],['Review a file operation',[0,1,2,3,7]],['Open a stream',[0,1,2,4,8]]],
+  lifecycle:[['Recover a connection',[0,1,2,3,5]],['Switch hosts',[0,1,2,4,5]]]
+};
+let timer;
+function stopTrace(){
+  clearTimeout(timer);
+  document.querySelectorAll('.visited').forEach(node=>node.classList.remove('visited'));
+  const play=document.querySelector('#play');
+  if(play)play.textContent='Trace route';
+}
+function render(){
+  const [id,selected,flow,step]=location.hash.slice(1).split('/');
+  const view=maps.find(item=>item[0]===id)||maps[0];
+  const nodes=entries(view);
+  const index=nodes[Number(selected)]?Number(selected):0;
+  for(const link of nav.querySelectorAll('a')){
+    if(link.hash==='#'+view[0])link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  if(main.dataset.view!==view[0]){
+    main.dataset.view=view[0];
+    main.innerHTML=heading(view)+'<div class="trace"><select aria-label="Request route">'+routes[view[0]].map(([title],i)=>'<option value="'+i+'">'+title+'</option>').join('')+'</select><button id="play">Trace route</button></div><div class="steps" role="group" aria-label="Flow steps"></div><div class="layout"><div>'+drawing(view)+'<div class="controls"><button id="prev">← Previous</button><output></output><button id="next">Next →</button></div></div><aside aria-live="polite"></aside></div>';
+  }
+  const play=main.querySelector('#play');
+  const route=main.querySelector('select');
+  const paths=routes[view[0]];
+  if(Number.isInteger(+flow)&&paths[+flow])route.value=flow;
+  const sequence=paths[route.selectedIndex][1];
+  const active=sequence[+step]===index?+step:sequence.indexOf(index);
+  const steps=main.querySelector('.steps');
+  function jump(i){
+    history.replaceState(null,'','#'+view[0]+'/'+sequence[i]+'/'+route.value+'/'+i);
+    render();
+  }
+  if(steps.dataset.route!==route.value){
+    steps.dataset.route=route.value;
+    steps.innerHTML=sequence.map((n,i)=>'<button>'+ (i+1)+' · '+nodes[n][0]+'</button>').join('<span aria-hidden="true">→</span>');
+    steps.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{stopTrace();jump(i)});
+  }
+  steps.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===active?'step':'false'));
+  main.querySelectorAll('.node').forEach((node,i)=>{
+    const position=sequence.indexOf(i);
+    if(position>=0)node.dataset.step=position+1;
+    else delete node.dataset.step;
+    node.classList.toggle('visited',position>=0&&position<active);
+  });
+  route.onchange=()=>{stopTrace();history.replaceState(null,'','#'+view[0]+'/'+paths[route.selectedIndex][1][0]+'/'+route.value+'/0');render()};
+  play.onclick=()=>{
+    if(play.textContent==='Pause'){clearTimeout(timer);play.textContent='Resume';return}
+    let i=play.textContent==='Resume'?active+1:0;
+    function advance(){
+      jump(i++);
+      play.textContent=i===sequence.length?'Replay':'Pause';
+      if(i<sequence.length)timer=setTimeout(advance,2300);
+    }
+    advance();
+  };
+  function choose(i){stopTrace();location.hash=view[0]+'/'+((i+nodes.length)%nodes.length)}
+  main.querySelectorAll('.node').forEach((node,i)=>{
+    node.setAttribute('aria-pressed',i===index);
+    node.onclick=()=>choose(i);
+  });
+  main.querySelector('#prev').onclick=()=>choose(index-1);
+  main.querySelector('#next').onclick=()=>choose(index+1);
+  main.querySelector('output').textContent='Component '+(index+1)+' of '+nodes.length;
+  const [name,caption,detail,path]=nodes[index];
+  main.querySelector('aside').innerHTML='<small>'+caption+'</small><h2>'+name+'</h2><p>'+detail+'</p><h3>Reference</h3><code>'+path+'</code>'+review(view);
+}
+window.addEventListener('hashchange',()=>{stopTrace();render()});
+render();
+</script></body></html>

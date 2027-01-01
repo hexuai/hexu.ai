@@ -360,7 +360,7 @@ test("the page carries the hexu name, address and icons", () => {
     expect(file.size, path).toBeGreaterThan(0);
   }
   // Only the notes about the recordings and the older files may name the old brand.
-  const sources = ["index.html", "scenes.ts", "tour.ts", "src/guides.ts"].map(name => readFileSync(join(import.meta.dir, name), "utf8"));
+  const sources = ["index.html", "scenes.ts", "tour.ts", "src/guides.ts", "public/architecture/index.html"].map(name => readFileSync(join(import.meta.dir, name), "utf8"));
   const text = sources.join("\n").replace("predate the rename from TurboPaseo", "");
   expect(text).not.toMatch(/turbopaseo|tpui|paseo-tp|\btp\b/i);
   expect(text).not.toContain("\u2014");

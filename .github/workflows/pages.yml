@@ -43,7 +43,7 @@ jobs:
       - name: Check the output
         run: |
           test "$(cat dist/CNAME)" = hexu.ai
-          for file in index.html favicon.ico apple-touch-icon.png assets/hexu.svg assets/card.png; do
+          for file in index.html favicon.ico apple-touch-icon.png assets/hexu.svg assets/card.png architecture/index.html architecture/architecture.pdf; do
             test -s "dist/$file"
           done
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
