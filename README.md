@@ -1,6 +1,6 @@
 # hexu.ai
 
-The website of [hexu](https://github.com/maci0/hexu), served by GitHub Pages at <https://hexu.ai>.
+The website of [hexu](https://github.com/maci0/hexu), a fast home for all your coding agents. GitHub Pages serves it at <https://hexu.ai>.
 
 ## Build
 
@@ -12,7 +12,7 @@ bun build.ts        # writes dist/
 bun build.ts serve  # http://127.0.0.1:8080/, set PORT for another port
 ```
 
-The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub limits your requests. It also copies `install.sh` from `main` of the hexu repository to <https://hexu.ai/install.sh>.
+The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub limits your requests. It also copies `install.sh` from `main` of `maci0/hexu-cli` to <https://hexu.ai/install.sh>.
 
 ## Change something
 
@@ -30,7 +30,13 @@ The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub l
 
 ## Downloads
 
-Links point to the newest releases of `maci0/hexu`. While it has none, the build uses `maci0/turbopaseo` and the page explains the old command names.
+| Part | Repository | Tags |
+| --- | --- | --- |
+| Desktop app | `maci0/hexu-ui` | `hexu-ui-v*` |
+| CLI and Windows installer | `maci0/hexu-cli` | `hexu-v*` |
+| Background service | `maci0/hexu-server` | `hexu-server-v*`, `v*-hexu-*` |
+
+Links point to the newest release of each part. Until a repository has files for its part, the build takes them from `maci0/hexu`, then `maci0/turbopaseo`, and the page explains the old command names.
 
 ## Publish
 

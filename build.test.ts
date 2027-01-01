@@ -20,7 +20,7 @@ import { detectSystem, macChip } from "./assets/install.js";
 import { demos, looks, slices, visualAskWidgets } from "./scenes.ts";
 import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
-import { latestReleases, selectLatestReleases, type Release, type Releases } from "./src/releases.ts";
+import { latestReleases, selectLatestReleases, selectPartReleases, type Release, type Releases } from "./src/releases.ts";
 import { tour } from "./tour.ts";
 
 const page = readFileSync(join(import.meta.dir, "index.html"), "utf8");
@@ -266,7 +266,6 @@ test("the OS selector defaults to Linux and keeps the shell installer on macOS",
   expect(html).toContain('class="unix"');
   expect(html).toContain("curl -fsSL https://hexu.ai/install.sh | sh");
   expect(html).toContain("{{windows-download}}");
-  expect(html).toContain("Double-click");
   expect(html).not.toMatch(/rename it|powershell/i);
   expect(html).toContain("<h3><code>hexu-ui</code></h3>");
   expect(html).toContain("<h3><code>hexu</code></h3>");
@@ -295,21 +294,21 @@ test("the Windows button and the direct link offer the same file under each name
   for (const [name, old] of [["hexu-ui-windows-x64.exe", "tpui-windows-x64.exe"], ["TurboPaseo.exe", "tpui-windows-x64.exe"], ["tpui-windows-x64.exe", ""]]) {
     const ui = releaseWithTag("tpui-v1.0.0", [old, name, name + ".sha256"].filter(Boolean));
     const html = downloads({ ...bundle(release("hexud-windows-x64.exe", "hexu-windows-x64.exe")), ui });
-    expect(windowsDownload(ui)).toContain(`tpui-v1.0.0/${name}">Download hexu for Windows</a>`);
+    expect(windowsDownload(bundle(ui))).toContain(`tpui-v1.0.0/${name}">Download hexu for Windows</a>`);
     expect(html).toContain(`tpui-v1.0.0/${name}">${name}</a>`);
     expect(html).toContain(`tpui-v1.0.0/${name}.sha256`);
     if (old) expect(html).not.toContain(old);
     expect(html).toContain("v1.0.0/hexu-windows-x64.exe");
     expect(html).toContain("v1.0.0/hexud-windows-x64.exe");
   }
-  expect(windowsDownload(release())).not.toContain(".exe");
+  expect(windowsDownload(bundle(release()))).not.toContain(".exe");
 });
 
 test("only files of the release get a link", () => {
   const html = downloads(bundle(release("hexu-linux-x64")));
   expect(html).toContain('href="https://github.com/maci0/hexu/releases/download/v1.0.0/hexu-linux-x64"');
   expect(html).not.toContain("v1.0.0/hexu-ui-macos.dmg");
-  expect(html).toContain('<li class="missing">Daemon<small>Unavailable in v1.0.0</small></li>');
+  expect(html).toContain('<li class="missing">Background service<small>Unavailable in v1.0.0</small></li>');
 });
 
 test("each track gets its newest published release", () => {
@@ -362,7 +361,7 @@ test("a renamed release wins over every release from before the rename", () => {
 });
 
 const answer = (answers: Record<string, Release[] | number>) => async (url: string) => {
-  const body = answers[url.match(/repos\/maci0\/(\w+)\//)![1]];
+  const body = answers[url.match(/repos\/maci0\/([\w-]+)\//)![1]] ?? [];
   return typeof body === "number" ? new Response("", { status: body }) : Response.json(body);
 };
 
@@ -376,7 +375,47 @@ test("downloads come from maci0/turbopaseo only while maci0/hexu has no release"
   }
   expect((await latestReleases(answer({ hexu: renamed, turbopaseo: old }))).daemon.repo).toBe("maci0/hexu");
   await expect(latestReleases(answer({ hexu: 403, turbopaseo: old }))).rejects.toThrow("403");
-  await expect(latestReleases(answer({ hexu: 404, turbopaseo: 404 }))).rejects.toThrow("No published daemon release");
+  await expect(latestReleases(answer({ hexu: 404, turbopaseo: 404 }))).rejects.toThrow("No published app and service");
+});
+
+test("each part comes from its own repository as soon as that has files for it", async () => {
+  const own = {
+    "hexu-ui": [releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-linux-x64", "hexu-ui-windows-x64.exe"], { repo: "maci0/hexu-ui" })],
+    "hexu-cli": [releaseWithTag("hexu-v1.2.0", ["hexu-linux-x64", "hexu-installer-windows-x64.exe", "hexu-installer-windows-x64.exe.sha256"], { repo: "maci0/hexu-cli" })],
+    "hexu-server": [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "maci0/hexu-server" }), releaseWithTag("v0.24.0-hexu-1", ["hexu-server-linux-x64"], { repo: "maci0/hexu-server" })],
+  };
+  const shared = [
+    releaseWithTag("tpui-v1.1.14", ["tpui-linux-x64", "tpui-windows-x64.exe"]),
+    releaseWithTag("hexu-v1.1.7-1", ["hexu-linux-x64", "hexu-darwin-arm64"]),
+    releaseWithTag("tp-v1.1.7", ["tp-linux-x64", "tp-darwin-x64"]),
+    releaseWithTag("v0.23.2-tp-11", ["paseo-tp-linux-x64"]),
+  ];
+  const tags = ({ ui, cliReleases, daemon }: Releases) => [ui.tag_name, cliReleases[0].tag_name, daemon.tag_name];
+
+  const all = await latestReleases(answer({ ...own, hexu: shared }));
+  expect(tags(all)).toEqual(["hexu-ui-v1.2.0", "hexu-v1.2.0", "hexu-server-v1.0.0"]);
+  const html = downloads(all);
+  expect(html).toContain("maci0/hexu-ui/releases/download/hexu-ui-v1.2.0/hexu-ui-linux-x64");
+  expect(html).toContain("maci0/hexu-cli/releases/download/hexu-v1.2.0/hexu-installer-windows-x64.exe");
+  expect(html).toContain("maci0/hexu-server/releases/download/hexu-server-v1.0.0/hexu-server-linux-x64");
+  // Until the new CLI release has its macOS files, the last renamed one serves them. Files from before the rename do not.
+  expect(html).toContain("maci0/hexu/releases/download/hexu-v1.1.7-1/hexu-darwin-arm64");
+  expect(html).not.toContain("tp-v1.1.7");
+  expect(html).toContain('<li class="missing">CLI · Intel<small>Unavailable in hexu-v1.2.0</small></li>');
+  expect(windowsDownload(all)).toContain("hexu-installer-windows-x64.exe");
+  expect(windowsDownload(all)).toContain("It installs the app");
+  expect(renameNote(all)).toBe("");
+
+  // Each repository can publish at its own time.
+  expect(tags(await latestReleases(answer({ ...own, "hexu-ui": [], hexu: shared })))).toEqual(["tpui-v1.1.14", "hexu-v1.2.0", "hexu-server-v1.0.0"]);
+  const before = await latestReleases(answer({ hexu: shared }));
+  expect(tags(before)).toEqual(["tpui-v1.1.14", "hexu-v1.1.7-1", "v0.23.2-tp-11"]);
+  expect(downloads(before)).not.toContain("Installer");
+  expect(windowsDownload(before)).toContain("Install hexu</strong> under Settings");
+  // The old repositories are not needed once every part has its own release.
+  expect(tags(await latestReleases(answer(own)))).toEqual(tags(all));
+  await expect(latestReleases(answer({ ...own, "hexu-server": 500, hexu: shared }))).rejects.toThrow("500 for the releases of maci0/hexu-server");
+  expect(selectPartReleases({ ui: own["hexu-ui"], cli: [], daemon: [] })).toBeUndefined();
 });
 
 test("the page still builds after the daemon files were removed from every release", () => {
@@ -386,10 +425,10 @@ test("the page still builds after the daemon files were removed from every relea
     releaseWithTag("v0.23.2-tp-11", ["tp-linux-x64", "tpui-linux-x64"]),
   ];
   const found = selectLatestReleases(list)!;
-  expect(windowsDownload(found.ui)).toContain("tpui-v1.1.14/tpui-windows-x64.exe");
+  expect(windowsDownload(found)).toContain("tpui-v1.1.14/tpui-windows-x64.exe");
   const html = downloads(found);
   expect(html).toContain("tp-v1.1.7/tp-linux-x64");
-  expect(html).toContain('<li class="missing">Daemon<small>Unavailable in v0.23.2-tp-11</small></li>');
+  expect(html).toContain('<li class="missing">Background service<small>Unavailable in v0.23.2-tp-11</small></li>');
   expect(html).not.toContain("paseo-tp-");
 
   // An older release that still has the daemon wins over a newer one without it.
@@ -397,11 +436,11 @@ test("the page still builds after the daemon files were removed from every relea
   expect(selectLatestReleases([...list, older])?.daemon.tag_name).toBe("v0.23.2-tp-10");
 });
 
-test("only a shell script from the hexu repository is served as install.sh", async () => {
+test("only a shell script from the CLI repository is served as install.sh", async () => {
   const script = "#!/bin/sh\nset -eu\n";
   let asked = "";
   expect(await installScript(async (url) => { asked = url; return new Response(script); })).toBe(script);
-  expect(asked).toBe("https://raw.githubusercontent.com/maci0/hexu/main/install.sh");
+  expect(asked).toBe("https://raw.githubusercontent.com/maci0/hexu-cli/main/install.sh");
   await expect(installScript(async () => new Response("", { status: 404 }))).rejects.toThrow("404");
   await expect(installScript(async () => new Response("<!doctype html>"))).rejects.toThrow("not a shell script");
   expect(page + features).not.toContain("raw.githubusercontent.com");

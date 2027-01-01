@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Picks up new releases of maci0/hexu, which cannot start a workflow here.
+  # Picks up new releases of hexu-ui, hexu-cli and hexu-server, which cannot start a workflow here.
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
