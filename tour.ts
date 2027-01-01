@@ -70,7 +70,7 @@ export const tour: Chapter[] = [
     summary: "Test your microphone and set the hold delay in Settings → Voice. Hold Space in an empty composer to dictate. Hold Ctrl+Space for Manager or use push-to-talk in Vibe Mode.",
     guide: "hexu-ui.md#budgets-and-voice",
     steps: [
-      { label: "Set the hold delay", slug: "set-up-local-dictation", seconds: 9, demo: "dictation" },
+      { label: "Test the microphone and set the delay", slug: "set-up-local-dictation", seconds: 9, demo: "dictation" },
       { label: "Choose a local speech model", slug: "choose-a-local-speech-model", seconds: 5, shot: "dictation-models", alt: "The local transcription model picker in Voice settings" },
       { label: "Dictate into the composer", slug: "dictate-into-the-composer", seconds: 5, shot: "dictation", alt: "Live dictation displays part of a spoken checkout request above the chat composer" },
     ],
@@ -93,7 +93,7 @@ export const tour: Chapter[] = [
     summary: "Open the workspace tab and switch from Activity to Execution timeline. Compare nested tasks and the time spent on each worker and review attempt. Right-click a task to inspect the result or open its chat.",
     guide: "hexu-ui.md#hive",
     steps: [
-      { label: "Timeline and task menus", slug: "execution-timeline", seconds: 16, demo: "spydr-timeline" },
+      { label: "Timeline and task menus", slug: "execution-timeline", seconds: 13, demo: "spydr-timeline" },
       { label: "Run options and vertical tabs", slug: "run-options", seconds: 5, shot: "spydr-launch", alt: "The compact Hive form beside the vertical tabs, with split depth, worker counts and task limits expanded" },
     ],
   },
@@ -153,7 +153,7 @@ export const tour: Chapter[] = [
     summary: "Opt in under Settings → Experimental. On Linux, macOS and Windows, smolvm can keep a workspace VM running between prompts. Set network and file access, CPU, memory and disk limits. Compatible machines can suspend and resume with RAM intact.",
     guide: "agent-microvms.md#keep-a-smolvm-machine",
     steps: [
-      { label: "Configure, suspend and resume", slug: "configure-suspend-and-resume", seconds: 17, demo: "microvm" },
+      { label: "Configure, suspend and resume", slug: "configure-suspend-and-resume", seconds: 18, demo: "microvm" },
     ],
   },
   {
@@ -205,8 +205,8 @@ export const tour: Chapter[] = [
     guide: "hexu-ui.md#terminals-and-browser-tabs",
     steps: [
       { label: "Port forwarding and exit codes", slug: "port-forwarding-and-exit-codes", seconds: 7.5, demo: "ports" },
-      { label: "File drop and clipboard sync", slug: "file-drop-and-clipboard-sync", seconds: 8.5, demo: "upload" },
-      { label: "SSH and resume", slug: "ssh-and-resume", seconds: 8, demo: "roam" },
+      { label: "Drop a file into a remote shell", slug: "file-drop-and-clipboard-sync", seconds: 8.5, demo: "upload" },
+      { label: "Resume after a lost connection", slug: "ssh-and-resume", seconds: 8, demo: "roam" },
     ],
   },
   {
