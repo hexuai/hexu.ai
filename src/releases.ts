@@ -49,10 +49,13 @@ export function compareReleases(a: Release, b: Release): number {
   return left.length - right.length;
 }
 
-/** The newest release of each track, or nothing while there is no daemon to download. */
+/** The newest release of each track, or nothing while no daemon release has files. */
 export function selectLatestReleases(releases: Release[]): Releases | undefined {
   const published = releases.filter((rel) => !rel.draft && !rel.prerelease).sort((a, b) => compareReleases(b, a));
-  const daemon = published.find((rel) => isDaemonTag(rel.tag_name) && rel.assets.some((a) => isDaemonAsset(a.name)));
+  const daemons = published.filter((rel) => isDaemonTag(rel.tag_name));
+  // Without a daemon to download, the page marks it as unavailable and still links to the other files.
+  const daemon = daemons.find((rel) => rel.assets.some((a) => isDaemonAsset(a.name))) ??
+    daemons.find((rel) => rel.assets.some((a) => isUiAsset(a.name) || isCliAsset(a.name)));
   if (!daemon) return;
   // Daemon releases carry the app too.
   const ui = published.find((rel) => (isUiTag(rel.tag_name) || isDaemonTag(rel.tag_name)) &&
