@@ -1,9 +1,9 @@
 // Each part publishes independently. Only offer files that are still on its release.
 export const PART_REPOS = {
-  ui: "maci0/hexu-ui",
-  cli: "maci0/hexu-cli",
-  daemon: "maci0/hexu-server",
-  installer: "maci0/hexu",
+  ui: "hexuai/hexu-ui",
+  cli: "hexuai/hexu-cli",
+  daemon: "hexuai/hexu-server",
+  installer: "hexuai/hexu",
 } as const;
 
 export const WINDOWS_INSTALLER = "hexu-installer-windows-x64.exe";
