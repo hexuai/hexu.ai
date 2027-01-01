@@ -9,7 +9,7 @@ import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
 import { latestRegistry, snapshot, type Registry } from "./src/plugins.ts";
 import { renderCards, renderFilters, signature } from "./assets/plugins.js";
-import { isPublished, latestReleases, PART_REPOS, unpublished, WINDOWS_INSTALLER, type Release, type Releases } from "./src/releases.ts";
+import { desktopPackage, isPublished, latestReleases, PART_REPOS, unpublished, WINDOWS_INSTALLER, type Release, type Releases } from "./src/releases.ts";
 import { demos, looks, pauses, slices, vibe, visualAskWidgets, type Demo, type Pause } from "./scenes.ts";
 import { tour, type Chapter } from "./tour.ts";
 
@@ -280,7 +280,9 @@ export function downloads(releases: Releases): string {
         : file.startsWith("hexu-ui-") ? ui
         : file.startsWith("hexu-server-") ? daemon
         : cliReleases[0] ?? unpublished(PART_REPOS.cli);
-      const source = releaseWith(file, [newest, ...newest === ui || newest === daemon ? earlier : cliReleases]);
+      const source = desktopPackage.test(file) && releases.packages?.length
+        ? releaseWith(file, releases.packages)
+        : releaseWith(file, [newest, ...newest === ui || newest === daemon ? earlier : cliReleases]);
       const asset = downloadAsset(source, file);
       if (!asset) return `<li class="missing">${label}<small>${isPublished(source) ? `Unavailable in ${escapeHtml(source.tag_name)}` : "Not published yet"}</small></li>`;
       const sum = downloadAsset(source, asset.name + ".sha256")?.url;
