@@ -1,10 +1,11 @@
 // Builds https://hexu.ai into dist: `bun build.ts`, then `bun build.ts serve` to look at it.
 //
-// The build checks guide links, pictures and recordings, then links downloads from GitHub releases.
+// The build checks guide links, pictures and recordings, links downloads from GitHub releases and copies the install script.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { BLINK, FIRST_FRAME, MEASURED, METRICS, STACKS } from "./src/benchmarks.ts";
 import { docUrl, GITHUB } from "./src/guides.ts";
+import { installScript } from "./src/install.ts";
 import { isRenamed, latestReleases, oldAssetName, type Release, type Releases } from "./src/releases.ts";
 import { demos, looks, slices, vibe, visualAskWidgets, type Demo } from "./scenes.ts";
 import { tour, type Chapter } from "./tour.ts";
@@ -387,7 +388,7 @@ async function replaceAsync(text: string, pattern: RegExp, make: (...groups: str
   return text.replace(pattern, () => parts.shift() ?? "");
 }
 
-export async function build(releases: Releases): Promise<void> {
+export async function build(releases: Releases, installer: string): Promise<void> {
   const { daemon, ui, cliReleases } = releases;
   rmSync(OUT, { recursive: true, force: true });
   pictures.clear();
@@ -396,6 +397,7 @@ export async function build(releases: Releases): Promise<void> {
   cpSync(join(ROOT, "demos"), join(OUT, "demos"), { recursive: true });
   cpSync(join(ROOT, "public"), OUT, { recursive: true });
   writeFileSync(join(OUT, "CNAME"), `${DOMAIN}\n`);
+  writeFileSync(join(OUT, "install.sh"), installer);
 
   const ready = (stack: number) => `${Math.round(METRICS[0].values[stack]).toLocaleString("en-US")} ms`;
 
@@ -445,7 +447,7 @@ if (import.meta.main) {
     });
     console.log(`http://127.0.0.1:${server.port}/`);
   } else {
-    await build(await latestReleases());
+    await build(await latestReleases(), await installScript());
     console.log(`Built ${relative(process.cwd(), OUT)}`);
   }
 }

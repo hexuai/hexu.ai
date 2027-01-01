@@ -43,9 +43,10 @@ jobs:
       - name: Check the output
         run: |
           test "$(cat dist/CNAME)" = hexu.ai
-          for file in index.html favicon.ico apple-touch-icon.png assets/hexu.svg assets/card.png architecture/index.html architecture/architecture.pdf; do
+          for file in index.html install.sh favicon.ico apple-touch-icon.png assets/hexu.svg assets/card.png architecture/index.html architecture/architecture.pdf; do
             test -s "dist/$file"
           done
+          sh -n dist/install.sh
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

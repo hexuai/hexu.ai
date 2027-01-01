@@ -12,7 +12,7 @@ bun build.ts        # writes dist/
 bun build.ts serve  # http://127.0.0.1:8080/, set PORT for another port
 ```
 
-The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub limits your requests.
+The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub limits your requests. It also copies `install.sh` from `main` of the hexu repository to <https://hexu.ai/install.sh>.
 
 ## Change something
 
@@ -33,4 +33,4 @@ Links point to the newest releases of `maci0/hexu`. While it has none, the build
 
 ## Publish
 
-A push to `main` runs the [Website](.github/workflows/pages.yml) workflow, which tests, builds and deploys. It also runs every six hours to pick up new releases. To publish a release at once, run `gh workflow run pages.yml -R maci0/hexu.ai`. GitHub turns the schedule off after 60 days without a commit. Turn it on again under Actions.
+A push to `main` runs the [Website](.github/workflows/pages.yml) workflow, which tests, builds and deploys. It also runs every six hours to pick up new releases and changes to `install.sh`. To publish either at once, run `gh workflow run pages.yml -R maci0/hexu.ai`. GitHub turns the schedule off after 60 days without a commit. Turn it on again under Actions.
