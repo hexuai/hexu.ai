@@ -1,7 +1,7 @@
 // Builds https://hexu.ai into dist: `bun build.ts`, then `bun build.ts serve` to look at it.
 //
 // The build checks guide links, pictures and recordings, links downloads from GitHub releases and copies the install script.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { BLINK, FIRST_FRAME, MEASURED, METRICS, STACKS } from "./src/benchmarks.ts";
 import { docUrl } from "./src/guides.ts";
@@ -315,6 +315,21 @@ export function fromFolder(html: string): string {
     `${name}="${value.replace(/(^|, )(?=(?:assets|images|demos)\/|favicon\.ico|apple-touch-icon\.png)/g, "$1../")}"`);
 }
 
+/**
+ * Adds each file's fingerprint to its address. Browsers keep files for hours, so a page would otherwise show old ones after an update.
+ * The font keeps its address, because style.css names it too and browsers would load it twice.
+ */
+export function addFingerprints(html: string, fingerprint: (path: string) => string): string {
+  return html.replace(/\b(href|src|srcset|poster|data-src)="([^"]*)"/g, (_, name: string, value: string) =>
+    `${name}="${value.replace(/(?<=^|, )(?:assets|images|demos)\/[^\s,?#]+/g, (path) =>
+      path.endsWith(".woff2") ? path : `${path}?v=${fingerprint(path)}`)}"`);
+}
+
+/** Does the same for the scripts that a script imports from its own folder. */
+export function addImportFingerprints(script: string, fingerprint: (path: string) => string): string {
+  return script.replace(/(?<=^import .* from "\.\/)[\w-]+\.js(?=";$)/gm, (file) => `${file}?v=${fingerprint(`assets/${file}`)}`);
+}
+
 /** Says which parts cannot be installed yet. */
 export function unpublishedNote({ daemon, ui }: Releases): string {
   const missing = [isPublished(ui) ? "" : "desktop app", isPublished(daemon) ? "" : "background service"].filter(Boolean);
@@ -471,6 +486,18 @@ export async function build(releases: DownloadReleases, installer: string): Prom
   writeFileSync(join(OUT, "CNAME"), `${DOMAIN}\n`);
   writeFileSync(join(OUT, "install.sh"), installer);
 
+  const fingerprints = new Map<string, string>();
+  const fingerprint = (path: string) => {
+    let value = fingerprints.get(path);
+    if (!value) fingerprints.set(path, value = Bun.hash(readFileSync(join(OUT, path))).toString(36));
+    return value;
+  };
+  for (const file of readdirSync(join(OUT, "assets"))) {
+    if (!file.endsWith(".js")) continue;
+    const path = join(OUT, "assets", file);
+    writeFileSync(path, addImportFingerprints(readFileSync(path, "utf8"), fingerprint));
+  }
+
   const ready = (stack: number) => `${Math.round(METRICS[0].values[stack]).toLocaleString("en-US")} ms`;
 
   const source = (name: string) => readFileSync(join(ROOT, name), "utf8");
@@ -511,9 +538,9 @@ export async function build(releases: DownloadReleases, installer: string): Prom
     return html;
   }
 
-  writeFileSync(join(OUT, "index.html"), await render(home));
+  writeFileSync(join(OUT, "index.html"), addFingerprints(await render(home), fingerprint));
   mkdirSync(join(OUT, "features"));
-  writeFileSync(join(OUT, "features/index.html"), fromFolder(await render(features)));
+  writeFileSync(join(OUT, "features/index.html"), fromFolder(addFingerprints(await render(features), fingerprint)));
 }
 
 if (import.meta.main) {

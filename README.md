@@ -55,4 +55,4 @@ Links point to the newest release of each part. Until a repository has files for
 
 ## Publish
 
-A push to `main` runs the [Website](.github/workflows/pages.yml) workflow, which tests, builds and deploys. It also runs every six hours to pick up new releases and changes to `install.sh`. To publish either at once, run `gh workflow run pages.yml -R maci0/hexu.ai`. GitHub turns the schedule off after 60 days without a commit. Turn it on again under Actions.
+A push to `main` runs the [Website](.github/workflows/pages.yml) workflow, which tests, builds and deploys. It also runs every six hours to pick up new releases and changes to `install.sh`. Each file address ends with a fingerprint of the file, so browsers load changed files at once. To publish a release or a new `install.sh` at once, run `gh workflow run pages.yml -R maci0/hexu.ai`. GitHub turns the schedule off after 60 days without a commit. Turn it on again under Actions.
