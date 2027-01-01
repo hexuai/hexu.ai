@@ -9,7 +9,7 @@ import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
 import { latestRegistry, snapshot, type Registry } from "./src/plugins.ts";
 import { renderCards, renderFilters, signature } from "./assets/plugins.js";
-import { desktopPackage, isPublished, latestReleases, PART_REPOS, unpublished, WINDOWS_INSTALLER, type Release, type Releases } from "./src/releases.ts";
+import { desktopPackage, isPublished, latestReleases, newestFirst, PART_REPOS, unpublished, WINDOWS_INSTALLER, type Release, type Releases } from "./src/releases.ts";
 import { demos, looks, pauses, slices, vibe, visualAskWidgets, type Demo, type Pause } from "./scenes.ts";
 import { tour, type Chapter } from "./tour.ts";
 
@@ -306,9 +306,11 @@ export function downloads(releases: Releases): string {
         : file.startsWith("hexu-ui-") ? ui
         : file.startsWith("hexu-server-") ? daemon
         : cliReleases[0] ?? unpublished(PART_REPOS.cli);
-      const packages = desktopPackage.test(file) ? releases.packages ?? [] : [];
       const previous = newest === ui || newest === daemon ? earlier : cliReleases;
-      const source = releaseWith(file, [...packages, newest, ...previous]);
+      const candidates = [newest, ...previous.filter(release => release.repo === newest.repo)];
+      const source = releaseWith(file, desktopPackage.test(file)
+        ? [...releases.packages ?? [], ...candidates].sort(newestFirst)
+        : candidates);
       const asset = downloadAsset(source, file);
       if (!asset) return `<li class="missing">${label}<small>${isPublished(source) ? `Unavailable in ${escapeHtml(source.tag_name)}` : "Not published yet"}</small></li>`;
       const sum = downloadAsset(source, asset.name + ".sha256")?.url;

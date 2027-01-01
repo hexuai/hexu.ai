@@ -32,8 +32,8 @@ const tracks = {
   installer: ["hexu-installer", /^hexu-installer-windows-x64\.exe$/],
 } as const;
 
-function newestFirst(a: Release, b: Release) {
-  const version = (release: Release) => release.tag_name.match(/\d+/g)!.map(Number);
+export function newestFirst(a: Release, b: Release) {
+  const version = (release: Release) => (release.tag_name.match(/\d+/g) ?? []).map(Number);
   const left = version(a);
   const right = version(b);
   for (let i = 0; i < 4; i++) {

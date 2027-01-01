@@ -685,9 +685,13 @@ test("desktop packages fall back per file while raw downloads stay on the UI rel
   }
   expect(after).not.toContain("AppImage</a> · 1.2.0 ·");
   const partial = await render([releaseWithTag("hexu-packages-v1.1.9", assets.slice(0, 4))]);
-  expect(partial).toContain("AppImage</a> · 1.1.9 ·");
-  for (const asset of assets.slice(4)) {
+  for (const asset of assets) {
     expect(partial).toContain(`hexuai/hexu-ui/releases/download/hexu-ui-v1.2.0/${asset}"`);
   }
+  const newer = await render([releaseWithTag("hexu-packages-v1.2.1", assets.slice(0, 4))]);
+  for (const asset of assets.slice(0, 4)) {
+    expect(newer).toContain(`hexuai/hexu/releases/download/hexu-packages-v1.2.1/${asset}"`);
+  }
+  expect(newer).toContain("hexu-ui-v1.2.0/hexu-ui-macos.dmg");
   expect(after).toContain('hexuai/hexu-ui/releases/download/hexu-ui-v1.2.0/hexu-ui-linux-x64"');
 });
