@@ -1346,6 +1346,11 @@ figcaption { margin-top: .75rem }
   background: var(--pane);
 }
 
+.notice {
+  padding: .75rem 1rem;
+  border-left: 3px solid var(--amber);
+}
+
 .downloads > :is(.ways, p) { margin-bottom: 2rem }
 .fold { border-top: 1px solid var(--line) }
 .fold summary { padding-block: 1.1rem; cursor: pointer; font-weight: 580 }
