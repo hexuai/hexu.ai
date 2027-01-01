@@ -1,0 +1,355 @@
+#tour:not([hidden]) {
+  display: grid;
+  grid-template: "title transport count window" auto "rail rail rail rail" auto "player player player player" minmax(0, 1fr) "notes notes notes notes" auto / auto auto 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+}
+#tour:focus-visible { outline-offset: 0 }
+#tour [hidden] { display: none }
+#tour button {
+  color: inherit;
+  background: none;
+  border: 0;
+  line-height: 1.2;
+}
+#tour button:focus-visible { outline-offset: -3px }
+
+#tour-title { grid-area: title; margin-right: 1rem }
+.transport { grid-area: transport; display: flex; align-items: center; gap: .35rem }
+.count { grid-area: count; justify-self: end; color: var(--quiet); font-variant-numeric: tabular-nums; font-size: 1rem }
+.count b { color: var(--ink) }
+.count .clock { display: inline-block; min-width: 6.4rem; margin-left: 1rem; text-align: right }
+.window { grid-area: window; display: flex }
+
+#tour :is(.transport, .window) button:not([hidden]) {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+:is(.transport, .window) svg { width: 1.4rem; fill: currentColor }
+#tour :is(.transport, .window) button:not([data-play]):hover { background: var(--line) }
+#tour.playing [data-play] path:first-child,
+#tour:not(.playing) [data-play] path:last-child { display: none }
+#tour .transport [data-play] { width: 3.25rem; height: 3.25rem; background: var(--amber); color: var(--navy) }
+#tour [data-play]:hover { background: #ffca65 }
+
+/* One bar for each chapter. Together they are the progress bar of the tour. */
+.chapters {
+  grid-area: rail;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: .3rem;
+  margin-block: 1.1rem 1rem;
+}
+#tour .chapters button {
+  position: relative;
+  padding: 1.05rem .1rem .55rem;
+  color: var(--quiet);
+  font-size: .95rem;
+  font-stretch: 82%;
+  font-weight: 560;
+  text-align: left;
+  white-space: nowrap;
+}
+.chapters button::before,
+.chapters button::after {
+  content: "";
+  position: absolute;
+  inset: .3rem 0 auto;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--line);
+}
+.chapters button::after { background: var(--bar-native); transform: scaleX(var(--part, 0)); transform-origin: left }
+#tour .chapters button:hover { color: var(--ink) }
+.chapters button:hover::before { background: var(--bar) }
+#tour .chapters [aria-pressed="true"] { color: var(--ink); font-weight: 720 }
+
+.player {
+  grid-area: player;
+  display: grid;
+  grid-template-columns: 31% 69%;
+  min-height: 0;
+  background: var(--raised);
+  border-radius: 1.25rem;
+  box-shadow: 0 0 0 1px var(--line), 0 2.4rem 4rem -2.6rem #03122b80;
+  overflow: hidden;
+}
+/* All stories share one cell, so the page keeps its height from chapter to chapter. */
+.stories { display: grid; align-items: center }
+.chapter { grid-area: 1 / 1; padding: 1rem clamp(1rem, 2.2vw, 1.8rem); visibility: hidden }
+.chapter.current { visibility: visible }
+.chapter h3 { font-size: clamp(1.4rem, 2vw, 1.7rem); font-stretch: 120%; line-height: 1.12 }
+.chapter p, .chapter > a { font-size: 1rem; line-height: 1.45 }
+.chapter p { margin: .6rem 0 .8rem; color: var(--quiet) }
+.steps { display: flex; flex-direction: column; gap: 2px; margin: 0 -.5rem .8rem }
+.step { position: relative; display: flex; align-items: center }
+#tour .step > [data-seconds] {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  text-align: left;
+  font-size: 1rem;
+  border-radius: .5rem;
+  min-height: 2.45rem;
+  padding: .5rem;
+  overflow: hidden;
+}
+:where(.steps [data-seconds])::before {
+  content: "";
+  flex: none;
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: var(--bar);
+}
+.steps [data-seconds]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--bar-native);
+  transform: scaleX(var(--part, 0));
+  transform-origin: left;
+}
+#tour .steps button:hover { background: var(--line) }
+#tour .steps [aria-pressed="true"] {
+  background: color-mix(in srgb, var(--amber) 16%, var(--raised));
+  font-weight: 680;
+}
+.steps [aria-pressed="true"]:not([data-theme])::before { background: var(--bar-native) }
+#tour .copy-stop {
+  display: none;
+  position: relative;
+  width: 2.5rem;
+  height: 2.45rem;
+  flex: none;
+  border-radius: .5rem;
+}
+#tour [aria-pressed="true"] + .copy-stop { display: grid; place-items: center }
+.copy-stop svg { width: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
+.copy-stop span:not(:empty) {
+  position: absolute;
+  z-index: 1;
+  inset: 0 100% 0 auto;
+  display: grid;
+  place-items: center;
+  padding-inline: .65rem;
+  white-space: nowrap;
+  border-radius: .5rem;
+  background: var(--raised);
+}
+
+.stage {
+  container-type: inline-size;
+  isolation: isolate;
+  position: relative;
+  align-self: center;
+  aspect-ratio: 72 / 47;
+  width: 100%;
+  min-height: 100%;
+  background: #060b18;
+  color: #eef5ff;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+.view, .vibe {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.55cqw;
+  line-height: 1.45;
+  background: radial-gradient(ellipse at 50% 5%, #294262, #0a1120 86%);
+}
+.view video { position: absolute; width: 100%; height: 100%; object-fit: contain }
+.view .shot { width: 100%; height: 100%; position: absolute; inset: 0 }
+.view .shot:focus-visible { outline-offset: -4px }
+.view .shot img { height: 100%; object-fit: contain; border-radius: 0 }
+.view:has(> code) .shot { inset: 3% 5% auto; height: 84%; width: 90% }
+.view > code { position: absolute; bottom: 4%; color: #ffc670 }
+[data-look="liquid-glass"] { background: radial-gradient(ellipse at top, #cfdff9, #849bc9 90%) }
+[data-look="liquid-glass"] > code { color: #101932 }
+[data-look="macos9"] { background: #8196c0 }
+[data-look="macos9"] > code { color: #090f1e }
+[data-look="vista-aero"] { background: radial-gradient(ellipse at top, #0d807c, #041729 85%) }
+[data-look="winxp"] { background: linear-gradient(#2f6fdd, #a7d4fb) }
+[data-look="winxp"] > code { color: #071c4c }
+[data-look="win2k"] { background: #3a6ea5 }
+[data-look="win2k"] > code { color: #fff }
+#tour .stage button {
+  border-radius: .45em;
+  padding: .5em .8em;
+  font-size: max(12px, .9em);
+  background: #2d4161;
+  color: white;
+}
+#tour .stage .sound:hover { background: #456594 }
+#tour .stage :focus-visible { outline-color: var(--amber) }
+
+/* The next stop slides over the one that leaves. */
+.stage > .leaving { pointer-events: none }
+.stage > .arriving { z-index: 1; animation: next .42s var(--ease) both }
+.stage.back > .arriving { animation-name: back }
+@keyframes next { from { opacity: 0; transform: translateX(6cqw) } }
+@keyframes back { from { opacity: 0; transform: translateX(-6cqw) } }
+#tour.paused .stage > .arriving { animation-play-state: running }
+
+.notes {
+  grid-area: notes;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .3rem 2rem;
+  margin-top: .9rem;
+  color: var(--quiet);
+  font-size: .95rem;
+}
+.notes p { max-width: none }
+
+/* Theater fills the window, and the screen in full screen mode. */
+html:has(#tour.theater) { overflow: hidden }
+#tour.theater {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  margin: 0;
+  padding: 1rem clamp(1rem, 2.4vw, 2.25rem);
+  background:
+    radial-gradient(50rem 30rem at 70% 50%, rgb(255 148 34 / .1), transparent 70%),
+    radial-gradient(50rem 44rem at 0% 100%, rgb(40 92 170 / .25), transparent 70%),
+    #070c1a;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.theater .chapters { margin-block: .7rem }
+.theater .player {
+  container-type: size;
+  grid-template-columns: minmax(18rem, 25%) minmax(0, 1fr);
+  gap: 1.5rem;
+  height: 100%;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.theater .stories { overflow-y: auto }
+.theater .chapter { padding: 0 .6rem }
+.theater .stage {
+  justify-self: center;
+  min-height: 0;
+  width: min(100%, 153.19cqh);
+  border-radius: .8rem;
+  box-shadow: 0 0 0 1px #ffffff2b, 0 0 6rem -1rem #ff942240;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #tour.theater { animation: enter .4s var(--ease) }
+  @keyframes enter { from { opacity: 0; transform: scale(.985) } }
+}
+
+@media (max-width: 69rem) {
+  .player { grid-template-columns: 35% 65% }
+  .chapter { padding: 1rem }
+  .steps { flex-flow: row wrap; gap: .2rem }
+  #tour .steps button { font-size: .91rem; min-height: 2.25rem; gap: .42rem }
+}
+
+/* Too narrow for all chapters: the rail scrolls and follows the current one. */
+@media (max-width: 78rem) {
+  .chapters {
+    grid-auto-columns: max-content;
+    margin-inline: -4vw;
+    padding: 0 4vw;
+    scrollbar-width: none;
+  }
+  #tour .chapters button { min-width: 6.4rem; min-height: 2.75rem; font-stretch: 92%; padding-right: .5rem }
+}
+
+@media (max-width: 54rem) {
+  #tour:not([hidden]) {
+    grid-template: "title window" auto "count count" auto "rail rail" auto "player player" minmax(0, 1fr) "transport transport" auto "notes notes" auto / 1fr auto;
+  }
+  .count { justify-self: stretch; display: flex; justify-content: space-between; margin-top: .4rem; max-width: none }
+  .chapters { margin-block: .5rem .8rem }
+  .player { grid-template-columns: minmax(0, 1fr) }
+  .stage { order: -1 }
+  .stories { align-items: start }
+  #tour .steps button { min-height: 2.75rem; padding: .4rem .6rem; background: var(--line) }
+  #tour .steps [aria-pressed="true"] { background: color-mix(in srgb, var(--amber) 22%, var(--raised)) }
+  .steps { margin-inline: 0; gap: .4rem }
+  .transport { justify-content: center; gap: 1.4rem; margin-top: .9rem }
+  #tour .transport button:not([hidden]) { width: 3rem; height: 3rem }
+  #tour .transport [data-play] { width: 3.75rem; height: 3.75rem }
+  .keys { display: none }
+  #tour.theater { padding: .6rem 4vw calc(.6rem + env(safe-area-inset-bottom)) }
+  .theater .player { container-type: normal; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 1rem }
+  .theater .stage { width: 100% }
+  .theater .chapter { padding: 0 }
+  .theater .notes { display: none }
+}
+
+[data-scene="chart"] { background: var(--ground); color: var(--ink) }
+.numbers { width: 90%; font-size: 2.15cqw }
+.numbers p { margin: .2em 0 0; color: var(--quiet) }
+.numbers .bars { margin-bottom: 1em }
+.numbers .bars caption { font-size: 1.2em }
+.numbers .bars :is(th,td) { padding: .14em 0 }
+.numbers .bars th { width: 9em }
+.numbers .bars .value { width: 6em }
+.numbers .bar { height: 1em; transform-origin: left; animation: grow 1.2s ease both }
+@keyframes grow { from { transform: scaleX(0) } }
+@media (max-width: 54rem) {
+  .view, .vibe { font-size: max(11px, 2.7cqw) }
+  .numbers { width: 94%; font-size: 2.75cqw; line-height: 1.3 }
+  .numbers .bars caption span { display: inline; float: right }
+}
+
+.vibe { background: #141615 }
+.vibe-frame { position: relative; width: 100%; aspect-ratio: 72 / 47 }
+.vibe-frame > * { position: absolute; inset: 0; visibility: hidden }
+.vibe-frame :is(img, video) { display: block; width: 100%; height: 100%; object-fit: contain }
+.vibe:is([data-mode="full"], [data-mode="restore"]) .disc,
+.vibe[data-mode="dock"] .dock,
+.vibe[data-mode="menu"] .orb-menu,
+.vibe[data-mode="end"] .ended { visibility: visible }
+#tour .vibe-frame button {
+  position: absolute;
+  padding: 0;
+  min-width: 24px;
+  min-height: 24px;
+  background: transparent;
+}
+#tour .vibe-frame button:is(:hover,:focus-visible) { box-shadow: 0 0 0 2px var(--amber) }
+.vibe .minimize { width: 4%; height: 6%; top: 4%; right: 3.5% }
+#tour .vibe-frame .orb-options { display: none }
+@media (pointer: coarse) {
+  #tour .vibe-frame .orb-options {
+    display: block;
+    left: 15%;
+    bottom: 1%;
+    padding: .2rem .4rem;
+    border-radius: .2rem;
+    background: var(--raised);
+    font-size: .75rem;
+  }
+}
+.vibe .orb { width: 4%; height: 5%; left: 11%; bottom: 3.5%; transform: translate(-50%,50%) }
+.orb-menu button { width: 22.5%; left: 10.2%; height: 3.7%; transform: translateY(-50%) }
+.orb-menu [data-vibe="restore"] { top: 60.2% }
+.orb-menu [data-vibe="end"] { top: 92.4% }
+.vibe .sound { position: absolute; bottom: 4%; right: 3% }
+
+#tour:is(.asleep,.paused) .numbers .bar { animation-play-state: paused }
+@media (prefers-reduced-motion: reduce) {
+  #tour .stage, #tour .stage *, #tour .stage *::before, #tour .stage *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

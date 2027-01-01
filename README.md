@@ -1,0 +1,35 @@
+# hexu.ai
+
+The website of [hexu](https://github.com/maci0/hexu), served by GitHub Pages at <https://hexu.ai>.
+
+## Build
+
+Install [Bun](https://bun.sh) 1.4.5 or newer. There are no packages to install.
+
+```sh
+bun test
+bun build.ts        # writes dist/
+bun build.ts serve  # http://127.0.0.1:8080/, set PORT for another port
+```
+
+The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub limits your requests.
+
+## Change something
+
+| To change | Edit |
+| --- | --- |
+| Text and sections | `index.html` |
+| Recordings, themes and Visual Ask cards | `scenes.ts`, `demos/`, `images/` |
+| Tour chapters | `tour.ts` |
+| Quoted measurements | `src/benchmarks.ts` and the numbers in `index.html` |
+| Links to guides | `src/guides.ts`. Each path and heading has to exist in the hexu repository. |
+| Download names and release tags | `src/releases.ts` and `DOWNLOADS` in `build.ts` |
+| Logo | `assets/hexu.svg`, then `public/favicon.ico`, `public/apple-touch-icon.png` and `assets/card.png` (from `brand/card.html`) |
+
+## Downloads
+
+Links point to the newest releases of `maci0/hexu`. While it has none, the build uses `maci0/turbopaseo` and the page explains the old command names.
+
+## Publish
+
+A push to `main` runs the [Website](.github/workflows/pages.yml) workflow, which tests, builds and deploys. It also runs every six hours to pick up new releases. To publish a release at once, run `gh workflow run pages.yml -R maci0/hexu.ai`. GitHub turns the schedule off after 60 days without a commit. Turn it on again under Actions.
