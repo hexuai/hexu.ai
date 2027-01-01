@@ -14,6 +14,7 @@ import {
   renderSlices,
   renderTour,
   renderVisualAsk,
+  unpublishedNote,
   validateTour,
   windowsDownload,
 } from "./build.ts";
@@ -21,7 +22,7 @@ import { detectSystem, macChip } from "./assets/install.js";
 import { demos, looks, slices, visualAskWidgets } from "./scenes.ts";
 import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
-import { latestReleases, selectLatestReleases, selectPartReleases, type Release, type Releases } from "./src/releases.ts";
+import { latestReleases, selectLatestReleases, type Release, type Releases } from "./src/releases.ts";
 import { tour } from "./tour.ts";
 
 const page = readFileSync(join(import.meta.dir, "index.html"), "utf8");
@@ -376,7 +377,30 @@ test("downloads come from maci0/turbopaseo only while maci0/hexu has no release"
   }
   expect((await latestReleases(answer({ hexu: renamed, turbopaseo: old }))).daemon.repo).toBe("maci0/hexu");
   await expect(latestReleases(answer({ hexu: 403, turbopaseo: old }))).rejects.toThrow("403");
-  await expect(latestReleases(answer({ hexu: 404, turbopaseo: 404 }))).rejects.toThrow("No published app and service");
+});
+
+test("the page says which parts are not published yet instead of linking to them", async () => {
+  const ui = [releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-linux-x64", "hexu-ui-windows-x64.exe"], { repo: "maci0/hexu-ui" })];
+  const cli = [releaseWithTag("hexu-v1.1.7", ["hexu-linux-x64", "hexu-installer-windows-x64.exe"], { repo: "maci0/hexu-cli" })];
+  const daemon = [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "maci0/hexu-server" })];
+
+  const none = await latestDownloadReleases(answer({ "hexu-cli": cli }));
+  expect(unpublishedNote(none)).toContain("The desktop app and the background service are not published yet.");
+  expect(unpublishedNote(none)).toContain('href="#source"');
+  expect(windowsDownload(none)).toBe("");
+  expect(renameNote(none)).toBe("");
+  expect(downloads(none)).toContain('<li class="missing">Desktop app<small>Not published yet</small></li>');
+  expect(downloads(none)).toContain("hexu-v1.1.7/hexu-linux-x64");
+  expect(downloads(none)).not.toMatch(/releases\/download\/[^"]*(hexu-ui|hexu-server)-/);
+
+  const app = await latestDownloadReleases(answer({ "hexu-cli": cli, "hexu-ui": ui }));
+  expect(unpublishedNote(app)).toContain("The background service is not published yet.");
+  expect(unpublishedNote(app)).toContain('href="#direct"');
+  expect(windowsDownload(app)).toContain("hexu-installer-windows-x64.exe");
+  expect(downloads(app)).toContain("hexu-ui-v1.2.0/hexu-ui-linux-x64");
+
+  expect(unpublishedNote(await latestReleases(answer({ "hexu-cli": cli, "hexu-ui": ui, "hexu-server": daemon })))).toBe("");
+  for (const id of ["source", "direct"]) expect(page).toContain(`id="${id}"`);
 });
 
 test("each part comes from its own repository as soon as that has files for it", async () => {
@@ -416,7 +440,6 @@ test("each part comes from its own repository as soon as that has files for it",
   // The old repositories are not needed once every part has its own release.
   expect(tags(await latestReleases(answer(own)))).toEqual(tags(all));
   await expect(latestReleases(answer({ ...own, "hexu-server": 500, hexu: shared }))).rejects.toThrow("500 for the releases of maci0/hexu-server");
-  expect(selectPartReleases({ ui: own["hexu-ui"], cli: [], daemon: [] })).toBeUndefined();
 });
 
 test("both Windows links prefer the newest published umbrella installer and fall back to the CLI", async () => {
