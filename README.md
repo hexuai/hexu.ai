@@ -25,7 +25,7 @@ The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub l
 | Links to guides | `src/guides.ts`. Each path and heading has to exist in the hexu repository. |
 | Download names and release tags | `src/releases.ts` and `DOWNLOADS` in `build.ts` |
 | [Architecture atlas](https://hexu.ai/architecture/) | `public/architecture/`, a copy of `docs/research/daemon-atlas/` in the hexu repository |
-| Logo | `assets/hexu.svg`, then `public/favicon.ico`, `public/apple-touch-icon.png` and `assets/card.png` (from `brand/card.html`) |
+| Logo and font | The brand repository, `maci0/hexu-brand`. Run `bun run sync site PATH` there, which also writes `brand-source.json`. Then remake `public/favicon.ico`, `public/apple-touch-icon.png` and `assets/card.png` (from `brand/card.html`) |
 
 ## Downloads
 
