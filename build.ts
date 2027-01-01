@@ -4,9 +4,9 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { BLINK, FIRST_FRAME, MEASURED, METRICS, STACKS } from "./src/benchmarks.ts";
-import { docUrl, GITHUB } from "./src/guides.ts";
+import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
-import { isRenamed, latestReleases, oldAssetName, type Release, type Releases } from "./src/releases.ts";
+import { isRenamed, latestReleases, oldAssetNames, PART_REPOS, type Release, type Releases } from "./src/releases.ts";
 import { demos, looks, slices, vibe, visualAskWidgets, type Demo } from "./scenes.ts";
 import { tour, type Chapter } from "./tour.ts";
 
@@ -168,6 +168,9 @@ export function renderTour(): string {
     <div class="player"><div class="stories">${stories.join("")}</div><div class="stage">${views.join("")}${vibe}</div></div>`;
 }
 
+const WINDOWS_APP = "hexu-ui-windows-x64.exe";
+const WINDOWS_INSTALLER = "hexu-installer-windows-x64.exe";
+
 const DOWNLOADS = [
   {
     system: "linux",
@@ -176,7 +179,7 @@ const DOWNLOADS = [
       ["hexu-ui-linux-x64.AppImage", "Desktop app as AppImage"],
       ["hexu-ui-linux-x64.flatpak", "Desktop app as Flatpak"],
       ["hexu-linux-x64", "CLI"],
-      ["hexud-linux-x64", "Daemon"],
+      ["hexu-server-linux-x64", "Background service"],
     ],
     note: "Requires glibc 2.28 or newer, Vulkan or OpenGL, and Wayland or X11.",
   },
@@ -186,27 +189,26 @@ const DOWNLOADS = [
       ["hexu-ui-macos.dmg", "Desktop app for Apple silicon and Intel"],
       ["hexu-darwin-arm64", "CLI · Apple silicon"],
       ["hexu-darwin-x64", "CLI · Intel"],
-      ["hexud-darwin-arm64", "Daemon · Apple silicon"],
-      ["hexud-darwin-x64", "Daemon · Intel"],
+      ["hexu-server-darwin-arm64", "Background service · Apple silicon"],
+      ["hexu-server-darwin-x64", "Background service · Intel"],
     ],
     note: "Requires macOS 13 or newer. The app is not notarized. If the first launch fails, allow it in System Settings > Privacy & Security.",
   },
   {
     system: "windows",
     files: [
+      [WINDOWS_INSTALLER, "Installer for all parts"],
       ["hexu-ui-windows-x64.exe", "Desktop app"],
       ["hexu-windows-x64.exe", "CLI"],
-      ["hexud-windows-x64.exe", "Daemon"],
+      ["hexu-server-windows-x64.exe", "Background service"],
     ],
     note: "",
   },
 ];
 
-const WINDOWS_APP = "hexu-ui-windows-x64.exe";
-
 /** The names to look for, newest first. TurboPaseo.exe is the old Windows app under a friendlier name. */
 const assetNames = (name: string): string[] =>
-  [name, ...(name === WINDOWS_APP ? ["TurboPaseo.exe"] : []), oldAssetName(name)];
+  [name, ...(name === WINDOWS_APP ? ["TurboPaseo.exe"] : []), ...oldAssetNames(name)];
 
 function downloadAsset(release: Release, ...names: string[]) {
   for (const name of names) {
@@ -225,10 +227,17 @@ function releaseLinks(release: Release) {
   return `<small><a href="https://github.com/${release.repo}/releases/tag/${tag}">${tag}</a>${sums ? ` · <a href="${sums}">SHA256SUMS</a>` : ""}</small>`;
 }
 
-export function windowsDownload(ui: Release): string {
-  const url = downloadAsset(ui, ...assetNames(WINDOWS_APP))?.url;
-  return url ? `<a class="button" href="${url}">Download hexu for Windows</a>`
-    : `<a href="${GITHUB}/releases">Check releases for the Windows app</a>`;
+/** The button for Windows and what to do with the file: the installer, or the app alone while no CLI release has one. */
+export function windowsDownload({ ui, cliReleases }: Releases): string {
+  const installer = cliReleases.map((rel) => downloadAsset(rel, WINDOWS_INSTALLER)).find(Boolean);
+  if (installer) {
+    return `<a class="button" href="${installer.url}">Download hexu for Windows</a>
+            <p>Double-click the downloaded file. It installs the app, the CLI and the background service, and adds hexu to the Start menu.</p>`;
+  }
+  const app = downloadAsset(ui, ...assetNames(WINDOWS_APP));
+  return app ? `<a class="button" href="${app.url}">Download hexu for Windows</a>
+            <p>Double-click the downloaded file to run hexu. No installer required. Keep the file in a writable folder for updates.</p>`
+    : `<a href="https://github.com/${PART_REPOS.ui}/releases">Check releases for the Windows app</a>`;
 }
 
 /** Link each file to its own release and list missing files without a link. */
@@ -236,10 +245,12 @@ export function downloads({ daemon, ui, cliReleases }: Releases): string {
   const columns = DOWNLOADS.map(({ system, files, note }) => {
     const items = files.map(([file, label]) => {
       const names = assetNames(file);
+      // Releases that served every track carry the CLI too.
       const source = file.startsWith("hexu-ui-") ? ui
-        : file.startsWith("hexu-") ? cliReleases.find((rel) => rel.assets.some((a) => names.includes(a.name))) ?? daemon
-        : daemon;
+        : file.startsWith("hexu-server-") ? daemon
+        : [...cliReleases, daemon].find((rel) => rel.assets.some((a) => names.includes(a.name))) ?? cliReleases[0] ?? daemon;
       const asset = downloadAsset(source, ...names);
+      if (!asset && file === WINDOWS_INSTALLER) return "";
       if (!asset) return `<li class="missing">${label}<small>Unavailable in ${escapeHtml(source.tag_name)}</small></li>`;
       const sum = downloadAsset(source, asset.name + ".sha256")?.url;
       const chip = file.split("-darwin-")[1];
@@ -270,7 +281,7 @@ export function fromFolder(html: string): string {
 /** Gives the old command names while the files on offer are from before the rename. */
 export function renameNote({ daemon, ui, cliReleases }: Releases): string {
   if ([daemon, ui, ...cliReleases.slice(0, 1)].every(isRenamed)) return "";
-  return "<p>The downloads are from before the rename to hexu. In them, <code>hexu-ui</code> is called <code>tpui</code>, <code>hexu</code> is <code>tp</code> and <code>hexud</code> is <code>paseo-tp</code>. The macOS app is called TurboPaseo.</p>";
+  return "<p>The downloads are from before the rename to hexu. In them, <code>hexu-ui</code> is called <code>tpui</code>, <code>hexu</code> is <code>tp</code> and <code>hexu-server</code> is <code>paseo-tp</code>. The macOS app is called TurboPaseo.</p>";
 }
 
 /** The hero: the same window in several themes, each cut to its own strip. The first picture names the window. */
@@ -441,7 +452,7 @@ export async function build(releases: Releases, installer: string): Promise<void
       .replaceAll("{{ready-hexu}}", ready(2))
       .replace("{{downloads}}", () => downloads(releases))
       .replace("{{rename-note}}", () => renameNote(releases))
-      .replace("{{windows-download}}", () => windowsDownload(ui))
+      .replace("{{windows-download}}", () => windowsDownload(releases))
       .replace("{{ui-release}}", () => releaseLinks(ui))
       .replace("{{cli-release}}", () => releaseLinks(cliReleases[0] ?? daemon))
       .replace("{{daemon-release}}", () => releaseLinks(daemon))
