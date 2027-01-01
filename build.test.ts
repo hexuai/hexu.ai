@@ -6,6 +6,7 @@ import {
   demo,
   downloads,
   fromFolder,
+  latestDownloadReleases,
   movedSections,
   race,
   renameNote,
@@ -416,6 +417,40 @@ test("each part comes from its own repository as soon as that has files for it",
   expect(tags(await latestReleases(answer(own)))).toEqual(tags(all));
   await expect(latestReleases(answer({ ...own, "hexu-server": 500, hexu: shared }))).rejects.toThrow("500 for the releases of maci0/hexu-server");
   expect(selectPartReleases({ ui: own["hexu-ui"], cli: [], daemon: [] })).toBeUndefined();
+});
+
+test("both Windows links prefer the newest published umbrella installer and fall back to the CLI", async () => {
+  const exe = "hexu-installer-windows-x64.exe";
+  const files = [exe, exe + ".sha256"];
+  const own = {
+    "hexu-ui": [releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-windows-x64.exe"], { repo: "maci0/hexu-ui" })],
+    "hexu-server": [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "maci0/hexu-server" })],
+    "hexu-cli": [
+      releaseWithTag("hexu-v1.2.1", ["hexu-windows-x64.exe"], { repo: "maci0/hexu-cli" }),
+      releaseWithTag("hexu-v1.2.0", ["hexu-windows-x64.exe", ...files], { repo: "maci0/hexu-cli" }),
+    ],
+  };
+  const ignored = [
+    releaseWithTag("hexu-installer-v2.0.0", files, { draft: true }),
+    releaseWithTag("hexu-installer-v2.0.0-rc1", files, { prerelease: true }),
+    releaseWithTag("hexu-installer-v1.9.0", [exe + ".sha256"]),
+    releaseWithTag("hexu-v9.0.0", files),
+  ];
+  const published = [
+    releaseWithTag("hexu-installer-v1.0.9", files),
+    releaseWithTag("hexu-installer-v1.0.10", files),
+  ];
+  for (const [hexu, url] of [
+    [404, `https://github.com/maci0/hexu-cli/releases/download/hexu-v1.2.0/${exe}`],
+    [ignored, `https://github.com/maci0/hexu-cli/releases/download/hexu-v1.2.0/${exe}`],
+    [[...ignored, ...published], `https://github.com/maci0/hexu/releases/download/hexu-installer-v1.0.10/${exe}`],
+  ] as const) {
+    const releases = await latestDownloadReleases(answer({ ...own, hexu: typeof hexu === "number" ? hexu : [...hexu] }));
+    expect(windowsDownload(releases)).toContain(`href="${url}"`);
+    expect(downloads(releases)).toContain(`href="${url}"`);
+    expect(downloads(releases)).toContain(`href="${url}.sha256"`);
+    expect(downloads(releases)).toContain("maci0/hexu-cli/releases/download/hexu-v1.2.1/hexu-windows-x64.exe");
+  }
 });
 
 test("the page still builds after the daemon files were removed from every release", () => {
