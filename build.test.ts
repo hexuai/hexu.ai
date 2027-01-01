@@ -572,6 +572,14 @@ const index = (...entries: object[]) => ({
   plugins: entries,
 });
 
+test("every page lets Cloudflare's visitor counter load and report", () => {
+  for (const html of [page, features, plugins]) {
+    const policy = html.match(/Content-Security-Policy" content="([^"]+)"/)![1];
+    expect(policy).toContain("script-src 'self' https://static.cloudflareinsights.com;");
+    expect(policy).toMatch(/connect-src 'self'[ ;]/);
+  }
+});
+
 test("every page has the same navigation in the same order", () => {
   for (const html of [page, features, plugins]) {
     const nav = html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)![1];
@@ -644,7 +652,7 @@ test("the plugin page is built with its cards, fingerprints and registry access"
   expect(html).toContain('href="hexu://plugin/install/studio/build-tool"');
   expect(html).toMatch(/src="\.\.\/assets\/plugins\.js\?v=\w+"/);
   expect(html).toMatch(/href="\.\.\/assets\/style\.css\?v=\w+"/);
-  expect(html).toContain("connect-src https://hexuai.github.io");
+  expect(html).toContain("connect-src 'self' https://hexuai.github.io");
   expect(html).toContain('<a href="../features/">Features</a>');
   expect(readFileSync(join(import.meta.dir, "dist/index.html"), "utf8")).toContain('href="plugins/"');
 }, 120_000);

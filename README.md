@@ -51,12 +51,15 @@ Check the poster with reduced motion enabled. Play the recording through the loo
 | Part | Repository | Tags |
 | --- | --- | --- |
 | Desktop app | `hexuai/hexu-ui` | `hexu-ui-v*` |
+| AppImage, Flatpak and DMG | `hexuai/hexu` | `hexu-packages-v*` |
 | CLI | `hexuai/hexu-cli` | `hexu-v*` |
 | Windows installer | `hexuai/hexu` | `hexu-installer-v*` |
 | Background service | `hexuai/hexu-server` | `hexu-server-v*` |
 
-The build reads each repository separately and ignores drafts, prereleases and releases with only checksums. Each platform gets its newest published CLI. If the installer has no release, the site checks the CLI releases for it. Missing files have no download link.
+The build reads each repository separately and ignores drafts, prereleases and releases with only checksums. Each platform gets its newest published CLI. If the installer has no release, the site checks the CLI releases for it. An AppImage, Flatpak or DMG that no package release has comes from the desktop app's releases. Missing files have no download link.
 
 ## Publish
 
 A push to `main` runs the [Website](.github/workflows/pages.yml) workflow, which tests, builds and deploys. It also runs every six hours to pick up new releases and changes to `install.sh`. Each file address ends with a fingerprint of the file, so browsers load changed files at once. To publish a release or a new `install.sh` at once, run `gh workflow run pages.yml -R hexuai/hexu.ai`. GitHub turns the schedule off after 60 days without a commit. Turn it on again under Actions.
+
+Cloudflare adds its visitor counter to every page. The Content Security Policy of each page has to allow `https://static.cloudflareinsights.com` under `script-src` and `'self'` under `connect-src`.

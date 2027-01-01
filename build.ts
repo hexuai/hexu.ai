@@ -268,9 +268,9 @@ export function windowsDownload(releases: Releases): string {
     : `<a href="https://github.com/${PART_REPOS.ui}/releases">Check releases for the Windows app</a>`;
 }
 
-/** Link each file to its own release and list missing files without a link. */
 const versionOf = ({ tag_name }: Release) => tag_name.replace(/^.*-v(?=\d)/, "");
 
+/** Link each file to its own release and list missing files without a link. */
 export function downloads(releases: Releases): string {
   const { daemon, ui, earlier = [], cliReleases } = releases;
   const installer = windowsInstallerRelease(releases);
