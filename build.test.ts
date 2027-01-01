@@ -133,10 +133,10 @@ test("the home page shows seven features and leaves the rest to the features pag
 
 test("the pages name Paseo only as a backend, for migration and in measurements", () => {
   const words = (html: string) => html.replace(/<[^>]+>/g, " ").match(/\bPaseo\b/g)?.length ?? 0;
-  // Install: already running it, the backend of hexu-server. Documentation: moving from it. Footer: the credit.
-  expect(words(page)).toBe(4);
-  // The backend of hexu-server, the measured version and the footer.
-  expect(words(features)).toBe(3);
+  // Install: already running it. Documentation: moving from it. Footer: the credit.
+  expect(words(page)).toBe(3);
+  // The measured version and the footer.
+  expect(words(features)).toBe(2);
   expect(words(renderTour())).toBe(0);
 });
 
@@ -323,7 +323,8 @@ test("the OS selector defaults to Linux and keeps the shell installer on macOS",
   expect(html).toContain("hexu term");
   expect(html).toContain("hexu events");
   expect(html).toContain("<h3>Background service</h3>");
-  expect(html).toContain("a Tokio gateway, the Paseo backend and precompiled plugins.");
+  expect(html).toContain("It runs your agents and terminals, and starts without Node.js or a compiler.");
+  for (const text of [page, features]) expect(text).not.toMatch(/tokio|porffor/i);
 });
 
 test("platform hints detect desktop systems and leave the default alone when unknown", () => {
