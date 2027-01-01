@@ -1360,6 +1360,8 @@ figcaption { margin-top: .75rem }
   overflow-wrap: anywhere;
 }
 
+.files .checksum { white-space: nowrap }
+
 .files .match {
   padding-left: 0.75rem;
   border-left: 3px solid var(--amber);

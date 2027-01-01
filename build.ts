@@ -310,7 +310,7 @@ export function downloads(releases: Releases): string {
       if (!asset) return `<li class="missing">${label}<small>${isPublished(source) ? `Unavailable in ${escapeHtml(source.tag_name)}` : "Not published yet"}</small></li>`;
       const sum = downloadAsset(source, asset.name + ".sha256")?.url;
       const chip = file.split("-darwin-")[1];
-      const checksum = sum ? ` · <a href="${sum}" aria-label="SHA-256 for ${asset.name}">SHA-256</a>` : "";
+      const checksum = sum ? ` · <a class="checksum" href="${sum}" aria-label="SHA-256 for ${asset.name}">SHA-256</a>` : "";
       const version = versionOf(source) === versionOf(newest) ? "" : ` · ${escapeHtml(versionOf(source))}`;
       return `<li${chip ? ` data-chip="${chip}"` : ""}>
         <strong>${label}</strong><small><a href="${asset.url}">${asset.name}</a>${version} · ${asset.size} MB${checksum}</small>

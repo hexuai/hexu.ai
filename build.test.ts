@@ -323,6 +323,7 @@ test("the OS selector defaults to Linux and keeps the shell installer on macOS",
   expect(html).toContain('class="unix"');
   expect(html.replace(/<[^>]+>/g, "")).toContain("curl -fsSL https://hexu.ai/install.sh | sh");
   expect(html).toContain("{{windows-download}}");
+  expect(html).toMatch(/<details class="fold">\s*<summary>Direct downloads and checksums<\/summary>\s*<div id="direct" tabindex="-1">\{\{downloads\}\}<\/div>/);
   expect(html).not.toMatch(/rename it|powershell/i);
   expect(html).toContain("<h3><code>hexu-ui</code></h3>");
   expect(html).toContain("<h3><code>hexu</code></h3>");

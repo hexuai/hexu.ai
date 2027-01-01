@@ -197,7 +197,7 @@
             <p>Install the desktop app, CLI and daemon from your terminal.<span class="macos"> For the app alone, <a href="#direct">find the DMG and its checksum</a>.</span></p>
             <p>Already running Paseo? Use <a href="doc:daemon.md#side-by-side-trial">a separate home and port</a> for a trial or preview <a href="doc:daemon.md#migrate-from-paseo-or-paseo-bun">migration</a> with <code>hexu migrate --dry-run</code>.</p>
             <div class="command"><pre><code>curl -fsSL <span class="command-url">https://hexu.ai/install.sh</span> | sh</code></pre></div>
-            <p>Add <code>~/.local/bin</code> to your PATH if prompted. On a fresh home or after migration, run <code>hexu start</code> and check <code>hexu status</code>.</p>
+            <p>Follow any shell setup commands the installer prints. To start and check a local daemon from the terminal, run <code>hexu start</code> and <code>hexu status</code>.</p>
             <p class="linux">Launch with <code>hexu-ui</code>. For standalone binaries, AppImage or Flatpak, follow the <a href="doc:hexu-ui.md#install-or-build">Linux instructions</a>.</p>
             <p class="macos">Open hexu from Applications. The DMG supports Apple silicon and Intel on macOS 13 or later.</p>
           </div>
@@ -208,9 +208,9 @@
           <div class="command"><pre><code>hexu-ui --url ws://192.168.1.20:6767/ws</code></pre></div>
         </div>
       </div>
-      <details class="fold" id="direct">
+      <details class="fold">
         <summary>Direct downloads and checksums</summary>
-        {{downloads}}
+        <div id="direct" tabindex="-1">{{downloads}}</div>
         <div class="components">
           <div>
             <h3><code>hexu-ui</code></h3>
