@@ -43,7 +43,7 @@ export const tour: Chapter[] = [
     label: "Suspend",
     slug: "suspend-and-resume",
     title: "Suspend an agent, resume it later",
-    summary: "Click the pause button in the chat bar or ask Manager. Freeze an agent in memory for a short break, or suspend it to disk and resume after a restart. This is an experiment. It needs a plugin and an app newer than 1.1.14-2.",
+    summary: "Click the pause button in the chat bar or ask Manager. Freeze an agent in memory for a short break, or suspend it to disk and resume after a restart. This is an experiment. It needs a plugin.",
     guide: "plugins/agent-freeze/README.md#setup-and-use",
     steps: [
       { label: "Chat bar controls", slug: "pause-menu", seconds: 12, demo: "freeze" },
@@ -104,7 +104,7 @@ export const tour: Chapter[] = [
     label: "Hive",
     slug: "hive",
     title: "Trace a Hive run",
-    summary: "The development build adds bees and a Text outline. Switch from Activity to Execution timeline. Compare nested tasks and the time spent on each worker and review attempt. Right-click a task to inspect the result or open its chat.",
+    summary: "Follow the bees or choose Text for an outline. Switch from Activity to Execution timeline. Compare nested tasks and the time spent on each worker and review attempt. Right-click a task to inspect the result or open its chat.",
     guide: "hexu-ui.md#hive",
     steps: [
       { label: "Bees and Text", slug: "hive-text", seconds: 10, demo: "hive-text" },
@@ -151,7 +151,7 @@ export const tour: Chapter[] = [
     label: "Agents",
     slug: "agents",
     title: "Run a team of agents",
-    summary: "Preview Sortie, Guild Hall and UNIX 3D in the development build. Split the work or let a judge compare two answers. Each author keeps a distinct pixel portrait on the Workspace Board.",
+    summary: "Watch the team in Sortie, Guild Hall or UNIX 3D. Split the work or let a judge compare two answers. Each author keeps a distinct pixel portrait on the Workspace Board.",
     guide: "hexu-ui.md#workspace-board",
     steps: [
       { label: "Agent Graph", slug: "agent-graph", seconds: 18, demo: "graph" },

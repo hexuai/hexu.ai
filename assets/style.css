@@ -712,8 +712,6 @@ main {
 }
 .field .demo { box-shadow: 0 0 0 1px #0006, 0 2.4rem 4rem -1.4rem #000b }
 
-.version { white-space: nowrap }
-
 @media (min-width: 44rem) {
   .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)) }
   .tile { grid-column: span 3 }
