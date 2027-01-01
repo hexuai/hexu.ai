@@ -292,7 +292,6 @@ main {
 }
 .second svg { width: 1rem; fill: currentColor }
 .pitch .command { background: var(--raised); color: var(--ink) }
-.pitch pre { padding: .7rem .9rem; font-size: .8rem; white-space: nowrap; overflow: hidden; mask-image: linear-gradient(90deg, #000 80%, #0000) }
 
 @property --c1 { syntax: "<percentage>"; inherits: true; initial-value: 33% }
 @property --c2 { syntax: "<percentage>"; inherits: true; initial-value: 67% }
@@ -1294,10 +1293,29 @@ figcaption { margin-top: .75rem }
 }
 
 #detected {
-  padding-inline: 0.5rem;
+  margin-top: 0.5rem;
   color: var(--quiet);
   font-size: 0.9375rem;
 }
+
+@media (max-width: 43.99rem) {
+  :is(.hero, .ways) .command { flex-direction: column }
+  :is(.hero, .ways) .command pre {
+    flex: auto;
+    overflow-wrap: normal;
+    padding-inline: 0.65rem;
+    font-size: 0.85rem;
+  }
+  :is(.hero, .ways) .command button { align-self: end; min-height: 2.75rem }
+}
+
+.hero .command pre {
+  overflow-wrap: normal;
+  padding-inline: 0.65rem;
+  font-size: 0.85rem;
+}
+
+.command-url { white-space: nowrap }
 
 .downloads:has(#linux:checked) :is(.macos, .windows),
 .downloads:has(#macos:checked) :is(.linux, .windows),
@@ -1364,6 +1382,8 @@ figcaption { margin-top: .75rem }
   display: flex;
   flex-direction: column;
 }
+
+.service-releases small { display: block }
 
 .components p {
   flex: 1;
