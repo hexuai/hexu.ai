@@ -17,12 +17,15 @@ export type Release = {
 };
 
 /** `earlier` holds the other releases of the app and the service, newest first. They fill in for a release that does not have all files yet. */
-export type Releases = { daemon: Release; ui: Release; earlier?: Release[]; cliReleases: Release[]; installerRelease?: Release };
+export type Releases = { daemon: Release; ui: Release; earlier?: Release[]; cliReleases: Release[]; packages?: Release[]; installerRelease?: Release };
 
 export const unpublished = (repo: string): Release => ({ repo, tag_name: "", assets: [] });
 export const isPublished = ({ tag_name }: Release): boolean => tag_name !== "";
 
+export const desktopPackage = /^hexu-ui-(linux-x64\.(AppImage|flatpak)|macos\.dmg)$/;
+
 const tracks = {
+  packages: ["hexu-packages", desktopPackage],
   ui: ["hexu-ui", /^hexu-ui-(linux|macos|windows)/],
   cli: ["hexu", /^hexu-(linux|darwin|windows)/],
   daemon: ["hexu-server", /^hexu-server-(linux|darwin|windows)/],
@@ -43,7 +46,7 @@ function newestFirst(a: Release, b: Release) {
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 export async function latestReleases(get: Fetch = fetch, token = process.env.GITHUB_TOKEN): Promise<Releases> {
-  const list = async (part: keyof typeof PART_REPOS): Promise<Release[]> => {
+  const fetchPart = async (part: keyof typeof PART_REPOS): Promise<Release[]> => {
     const repo = PART_REPOS[part];
     const response = await get(`https://api.github.com/repos/${repo}/releases?per_page=100`, {
       headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -51,21 +54,29 @@ export async function latestReleases(get: Fetch = fetch, token = process.env.GIT
     });
     if (response.status === 404) return [];
     if (!response.ok) throw new Error(`GitHub answered ${response.status} for the releases of ${repo}`);
+    return await response.json() as Release[];
+  };
+  const list = (part: keyof typeof tracks, releases: Release[]) => {
+    const repo = PART_REPOS[part === "packages" ? "installer" : part];
     const [prefix, file] = tracks[part];
     const tag = new RegExp(`^${prefix}-v[0-9]+\\.[0-9]+\\.[0-9]+(-[1-9][0-9]*)?$`);
-    const releases = await response.json() as Release[];
     return releases
       .filter(rel => !rel.draft && !rel.prerelease && tag.test(rel.tag_name) &&
         rel.assets.some(a => !a.name.endsWith(".sha256") && file.test(a.name)))
       .map(rel => ({ ...rel, repo }))
       .sort(newestFirst);
   };
-  const [ui, cliReleases, daemon, installers] = await Promise.all([list("ui"), list("cli"), list("daemon"), list("installer")]);
+  const [apps, tools, servers, distribution] = await Promise.all([
+    fetchPart("ui"), fetchPart("cli"), fetchPart("daemon"), fetchPart("installer"),
+  ]);
+  const ui = list("ui", apps);
+  const daemon = list("daemon", servers);
   return {
+    packages: list("packages", distribution),
     ui: ui[0] ?? unpublished(PART_REPOS.ui),
     daemon: daemon[0] ?? unpublished(PART_REPOS.daemon),
     earlier: [...ui.slice(1), ...daemon.slice(1)],
-    cliReleases,
-    installerRelease: installers[0],
+    cliReleases: list("cli", tools),
+    installerRelease: list("installer", distribution)[0],
   };
 }
