@@ -17,6 +17,7 @@ import {
 import { detectSystem, macChip } from "./assets/install.js";
 import { demos, looks, slices, visualAskWidgets } from "./scenes.ts";
 import { docUrl } from "./src/guides.ts";
+import { installScript } from "./src/install.ts";
 import { latestReleases, selectLatestReleases, type Release, type Releases } from "./src/releases.ts";
 import { tour } from "./tour.ts";
 
@@ -221,7 +222,7 @@ test("the OS selector defaults to Linux and keeps the shell installer on macOS",
     'name="os" id="linux" checked', 'name="os" id="macos"', 'name="os" id="windows"',
   ]);
   expect(html).toContain('class="unix"');
-  expect(html).toContain("curl -fsSL https://raw.githubusercontent.com/maci0/hexu/main/install.sh | sh");
+  expect(html).toContain("curl -fsSL https://hexu.ai/install.sh | sh");
   expect(html).toContain("{{windows-download}}");
   expect(html).toContain("Double-click");
   expect(html).not.toMatch(/rename it|powershell/i);
@@ -352,6 +353,16 @@ test("the page still builds after the daemon files were removed from every relea
   // An older release that still has the daemon wins over a newer one without it.
   const older = releaseWithTag("v0.23.2-tp-10", ["paseo-tp-linux-x64"]);
   expect(selectLatestReleases([...list, older])?.daemon.tag_name).toBe("v0.23.2-tp-10");
+});
+
+test("only a shell script from the hexu repository is served as install.sh", async () => {
+  const script = "#!/bin/sh\nset -eu\n";
+  let asked = "";
+  expect(await installScript(async (url) => { asked = url; return new Response(script); })).toBe(script);
+  expect(asked).toBe("https://raw.githubusercontent.com/maci0/hexu/main/install.sh");
+  await expect(installScript(async () => new Response("", { status: 404 }))).rejects.toThrow("404");
+  await expect(installScript(async () => new Response("<!doctype html>"))).rejects.toThrow("not a shell script");
+  expect(page).not.toContain("raw.githubusercontent.com");
 });
 
 test("an address outside the repository is refused", () => {
