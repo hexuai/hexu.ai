@@ -1,9 +1,9 @@
 // Each part publishes independently. Only offer files that are still on its release.
 export const PART_REPOS = {
-  ui: "maci0/hexu-ui",
-  cli: "maci0/hexu-cli",
-  daemon: "maci0/hexu-server",
-  installer: "maci0/hexu",
+  ui: "hexuai/hexu-ui",
+  cli: "hexuai/hexu-cli",
+  daemon: "hexuai/hexu-server",
+  installer: "hexuai/hexu",
 } as const;
 
 export const WINDOWS_INSTALLER = "hexu-installer-windows-x64.exe";
@@ -16,7 +16,8 @@ export type Release = {
   assets: { name: string; size: number; browser_download_url: string }[];
 };
 
-export type Releases = { daemon: Release; ui: Release; cliReleases: Release[]; installerRelease?: Release };
+/** `earlier` holds the other releases of the app and the service, newest first. They fill in for a release that does not have all files yet. */
+export type Releases = { daemon: Release; ui: Release; earlier?: Release[]; cliReleases: Release[]; installerRelease?: Release };
 
 export const unpublished = (repo: string): Release => ({ repo, tag_name: "", assets: [] });
 export const isPublished = ({ tag_name }: Release): boolean => tag_name !== "";
@@ -63,6 +64,7 @@ export async function latestReleases(get: Fetch = fetch, token = process.env.GIT
   return {
     ui: ui[0] ?? unpublished(PART_REPOS.ui),
     daemon: daemon[0] ?? unpublished(PART_REPOS.daemon),
+    earlier: [...ui.slice(1), ...daemon.slice(1)],
     cliReleases,
     installerRelease: installers[0],
   };

@@ -1,7 +1,7 @@
 // The guides that the page links to, in `docs/` and `plugins/` of the product repository.
 // The build refuses a guide or heading that is not listed here. Check that it exists there before adding it.
 
-export const REPO = "maci0/hexu";
+export const REPO = "hexuai/hexu";
 export const GITHUB = `https://github.com/${REPO}`;
 
 const GUIDES: Record<string, { path: string; headings: string[] }> = {

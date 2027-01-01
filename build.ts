@@ -239,6 +239,11 @@ function downloadAsset(release: Release, ...names: string[]) {
   }
 }
 
+/** The newest of the releases that has the file, or else the newest one. */
+function releaseWith(file: string, releases: Release[]): Release {
+  return releases.find((release) => release.assets.some(({ name }) => name === file)) ?? releases[0]!;
+}
+
 function releaseLinks(release: Release) {
   if (!isPublished(release)) return `<small>Not published yet · <a href="https://github.com/${release.repo}">Source</a></small>`;
   const tag = escapeHtml(release.tag_name);
@@ -257,7 +262,7 @@ export function windowsDownload(releases: Releases): string {
     return `<a class="button" href="${installer.url}">Download hexu for Windows</a>
             <p>Double-click the downloaded file. It installs the app and CLI, adds hexu to the Start menu and checks for the background service.</p>`;
   }
-  const app = downloadAsset(ui, WINDOWS_APP);
+  const app = downloadAsset(releaseWith(WINDOWS_APP, [ui, ...releases.earlier ?? []]), WINDOWS_APP);
   return app ? `<a class="button" href="${app.url}">Download hexu for Windows</a>
             <p>Double-click the downloaded file to run hexu. <strong>Install hexu</strong> under Settings → Updates adds it to the Start menu. Keep the file in a writable folder for updates.</p>`
     : `<a href="https://github.com/${PART_REPOS.ui}/releases">Check releases for the Windows app</a>`;
@@ -265,23 +270,25 @@ export function windowsDownload(releases: Releases): string {
 
 /** Link each file to its own release and list missing files without a link. */
 export function downloads(releases: Releases): string {
-  const { daemon, ui, cliReleases } = releases;
+  const { daemon, ui, earlier = [], cliReleases } = releases;
   const installer = windowsInstallerRelease(releases);
   const columns = DOWNLOADS.map(({ system, files, note }) => {
     const items = files.map(([file, label]) => {
       const isInstaller = file === WINDOWS_INSTALLER;
       if (isInstaller && !installer) return "";
-      const source = isInstaller && installer ? installer
+      const newest = isInstaller && installer ? installer
         : file.startsWith("hexu-ui-") ? ui
         : file.startsWith("hexu-server-") ? daemon
-        : cliReleases.find(rel => rel.assets.some(a => a.name === file)) ?? cliReleases[0] ?? unpublished(PART_REPOS.cli);
+        : cliReleases[0] ?? unpublished(PART_REPOS.cli);
+      const source = releaseWith(file, [newest, ...newest === ui || newest === daemon ? earlier : cliReleases]);
       const asset = downloadAsset(source, file);
       if (!asset) return `<li class="missing">${label}<small>${isPublished(source) ? `Unavailable in ${escapeHtml(source.tag_name)}` : "Not published yet"}</small></li>`;
       const sum = downloadAsset(source, asset.name + ".sha256")?.url;
       const chip = file.split("-darwin-")[1];
       const checksum = sum ? ` · <a href="${sum}" aria-label="SHA-256 for ${asset.name}">SHA-256</a>` : "";
+      const version = source === newest ? "" : ` · ${escapeHtml(source.tag_name.replace(/^.*-v(?=\d)/, ""))}`;
       return `<li${chip ? ` data-chip="${chip}"` : ""}>
-        <strong>${label}</strong><small><a href="${asset.url}">${asset.name}</a> · ${asset.size} MB${checksum}</small>
+        <strong>${label}</strong><small><a href="${asset.url}">${asset.name}</a>${version} · ${asset.size} MB${checksum}</small>
       </li>`;
     });
     return `<div class="files ${system}"><ul>${items.join("")}</ul>${note ? `<p>${escapeHtml(note)}</p>` : ""}</div>`;
@@ -317,12 +324,16 @@ export function addImportFingerprints(script: string, fingerprint: (path: string
   return script.replace(/(?<=^import .* from "\.\/)[\w-]+\.js(?=";$)/gm, (file) => `${file}?v=${fingerprint(`assets/${file}`)}`);
 }
 
-/** Says which parts cannot be installed yet. */
-export function unpublishedNote({ daemon, ui }: Releases): string {
-  const missing = [isPublished(ui) ? "" : "desktop app", isPublished(daemon) ? "" : "background service"].filter(Boolean);
+/** Says which parts cannot be installed yet, and on which systems. */
+export function unpublishedNote({ daemon, ui, earlier = [] }: Releases): string {
+  const without = Object.entries({ Linux: "linux", macOS: "darwin", Windows: "windows" }).filter(([, name]) =>
+    ![daemon, ...earlier].some(({ assets }) => assets.some((asset) => asset.name.startsWith(`hexu-server-${name}-`)))).map(([system]) => system);
+  const service = `background service${isPublished(daemon) ? ` for ${without.join(" and ")}` : ""}`;
+  const missing = [isPublished(ui) ? "" : "desktop app", without.length ? service : ""].filter(Boolean);
   if (!missing.length) return "";
   // On macOS, install.sh adds the CLI and the app first and then fails on the service.
-  const until = isPublished(ui) ? 'Until then, the installers add the app and the CLI, for use with <a href="#connect">a daemon you already have</a>. On a Mac, the command then ends with an error about the daemon, but the app is installed.'
+  const mac = without.includes("macOS") ? " On a Mac, the command then ends with an error about the daemon, but the app is installed." : "";
+  const until = isPublished(ui) ? `Until then, the installers${isPublished(daemon) ? " there" : ""} add the app and the CLI, for use with <a href="#connect">a daemon you already have</a>.${mac}`
     : 'Until then, the installers only add the CLI. You can <a href="#source">build the app from source</a>.';
   return `<p class="notice"><strong>The ${missing.join(" and the ")} ${missing.length > 1 ? "are" : "is"} not published yet.</strong> ${until}</p>`;
 }

@@ -297,14 +297,14 @@ const releaseWithTag = (
   names: string[],
   opts: { draft?: boolean; prerelease?: boolean; repo?: string } = {},
 ): Release => ({
-  repo: opts.repo ?? "maci0/hexu",
+  repo: opts.repo ?? "hexuai/hexu",
   tag_name,
   draft: opts.draft,
   prerelease: opts.prerelease,
   assets: names.map((name) => ({
     name,
     size: 5_000_000,
-    browser_download_url: `https://github.com/${opts.repo ?? "maci0/hexu"}/releases/download/${tag_name}/${name}`,
+    browser_download_url: `https://github.com/${opts.repo ?? "hexuai/hexu"}/releases/download/${tag_name}/${name}`,
   })),
 });
 
@@ -355,14 +355,14 @@ test("the standalone Windows app remains available without an installer", () => 
 });
 
 const answer = (answers: Record<string, Release[] | number>) => async (url: string) => {
-  const body = answers[url.match(/repos\/maci0\/([\w-]+)\//)![1]] ?? [];
+  const body = answers[url.match(/repos\/hexuai\/([\w-]+)\//)![1]] ?? [];
   return typeof body === "number" ? new Response("", { status: body }) : Response.json(body);
 };
 
 test("the page says which parts are not published yet instead of linking to them", async () => {
-  const ui = [releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-linux-x64", "hexu-ui-windows-x64.exe"], { repo: "maci0/hexu-ui" })];
-  const cli = [releaseWithTag("hexu-v1.1.7", ["hexu-linux-x64", "hexu-installer-windows-x64.exe"], { repo: "maci0/hexu-cli" })];
-  const daemon = [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "maci0/hexu-server" })];
+  const ui = [releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-linux-x64", "hexu-ui-windows-x64.exe"], { repo: "hexuai/hexu-ui" })];
+  const cli = [releaseWithTag("hexu-v1.1.7", ["hexu-linux-x64", "hexu-installer-windows-x64.exe"], { repo: "hexuai/hexu-cli" })];
+  const daemon = [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "hexuai/hexu-server" })];
 
   const none = await latestReleases(answer({ "hexu-cli": cli }));
   expect(unpublishedNote(none)).toContain("The desktop app and the background service are not published yet.");
@@ -379,20 +379,22 @@ test("the page says which parts are not published yet instead of linking to them
   expect(windowsDownload(app)).toContain("hexu-installer-windows-x64.exe");
   expect(downloads(app)).toContain("hexu-ui-v1.2.0/hexu-ui-linux-x64");
 
-  expect(unpublishedNote(await latestReleases(answer({ "hexu-cli": cli, "hexu-ui": ui, "hexu-server": daemon })))).toBe("");
+  expect(unpublishedNote(await latestReleases(answer({ "hexu-cli": cli, "hexu-ui": ui, "hexu-server": daemon })))).toContain("The background service for macOS and Windows is not published yet.");
+  const everywhere = [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64", "hexu-server-darwin-arm64", "hexu-server-windows-x64.exe"], { repo: "hexuai/hexu-server" })];
+  expect(unpublishedNote(await latestReleases(answer({ "hexu-cli": cli, "hexu-ui": ui, "hexu-server": everywhere })))).toBe("");
   for (const id of ["source", "connect"]) expect(page).toContain(`id="${id}"`);
 });
 
 test("each part comes from its own repository as soon as that has files for it", async () => {
   const own = {
-    "hexu-ui": [releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-linux-x64", "hexu-ui-windows-x64.exe"], { repo: "maci0/hexu-ui" })],
-    "hexu-cli": [releaseWithTag("hexu-v1.2.0", ["hexu-linux-x64", "hexu-installer-windows-x64.exe", "hexu-installer-windows-x64.exe.sha256"], { repo: "maci0/hexu-cli" })],
-    "hexu-server": [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "maci0/hexu-server" }), releaseWithTag("v0.24.0-hexu-1", ["hexu-server-linux-x64"], { repo: "maci0/hexu-server" })],
+    "hexu-ui": [releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-linux-x64", "hexu-ui-windows-x64.exe"], { repo: "hexuai/hexu-ui" })],
+    "hexu-cli": [releaseWithTag("hexu-v1.2.0", ["hexu-linux-x64", "hexu-installer-windows-x64.exe", "hexu-installer-windows-x64.exe.sha256"], { repo: "hexuai/hexu-cli" })],
+    "hexu-server": [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "hexuai/hexu-server" }), releaseWithTag("v0.24.0-hexu-1", ["hexu-server-linux-x64"], { repo: "hexuai/hexu-server" })],
   };
   const shared = [releaseWithTag("hexu-ui-v9.0.0", ["hexu-ui-linux-x64"])];
   own["hexu-cli"].push(
-    releaseWithTag("hexu-v1.1.9", ["hexu-darwin-arm64"], { repo: "maci0/hexu-cli" }),
-    releaseWithTag("hexu-v1.1.10-2", ["hexu-darwin-arm64"], { repo: "maci0/hexu-cli" }),
+    releaseWithTag("hexu-v1.1.9", ["hexu-darwin-arm64"], { repo: "hexuai/hexu-cli" }),
+    releaseWithTag("hexu-v1.1.10-2", ["hexu-darwin-arm64"], { repo: "hexuai/hexu-cli" }),
     releaseWithTag("hexu-v1.2.1", ["hexu-darwin-x64.sha256"]),
   );
   const tags = ({ ui, cliReleases, daemon }: Releases) => [ui.tag_name, cliReleases[0].tag_name, daemon.tag_name];
@@ -400,29 +402,50 @@ test("each part comes from its own repository as soon as that has files for it",
   const all = await latestReleases(answer({ ...own, hexu: shared }));
   expect(tags(all)).toEqual(["hexu-ui-v1.2.0", "hexu-v1.2.0", "hexu-server-v1.0.0"]);
   const html = downloads(all);
-  expect(html).toContain("maci0/hexu-ui/releases/download/hexu-ui-v1.2.0/hexu-ui-linux-x64");
-  expect(html).toContain("maci0/hexu-cli/releases/download/hexu-v1.2.0/hexu-installer-windows-x64.exe");
-  expect(html).toContain("maci0/hexu-server/releases/download/hexu-server-v1.0.0/hexu-server-linux-x64");
+  expect(html).toContain("hexuai/hexu-ui/releases/download/hexu-ui-v1.2.0/hexu-ui-linux-x64");
+  expect(html).toContain("hexuai/hexu-cli/releases/download/hexu-v1.2.0/hexu-installer-windows-x64.exe");
+  expect(html).toContain("hexuai/hexu-server/releases/download/hexu-server-v1.0.0/hexu-server-linux-x64");
   // A platform can still use its last published CLI while a newer one builds.
-  expect(html).toContain("maci0/hexu-cli/releases/download/hexu-v1.1.10-2/hexu-darwin-arm64");
+  expect(html).toContain("hexuai/hexu-cli/releases/download/hexu-v1.1.10-2/hexu-darwin-arm64");
   expect(html).toContain('<li class="missing">CLI · Intel<small>Unavailable in hexu-v1.2.0</small></li>');
   expect(windowsDownload(all)).toContain("hexu-installer-windows-x64.exe");
   expect(windowsDownload(all)).toContain("It installs the app");
   const missing = await latestReleases(answer({ ...own, "hexu-ui": [], hexu: shared }));
   expect(missing.ui.tag_name).toBe("");
   expect(downloads(missing)).not.toContain("v9.0.0");
-  await expect(latestReleases(answer({ ...own, "hexu-server": 500, hexu: shared }))).rejects.toThrow("500 for the releases of maci0/hexu-server");
+  await expect(latestReleases(answer({ ...own, "hexu-server": 500, hexu: shared }))).rejects.toThrow("500 for the releases of hexuai/hexu-server");
+});
+
+test("a release that has only some files yet leaves the others on the release before it", async () => {
+  const server = (version: string, ...files: string[]) => releaseWithTag(`hexu-server-v${version}`, files, { repo: "hexuai/hexu-server" });
+  const app = (version: string, ...files: string[]) => releaseWithTag(`hexu-ui-v${version}`, files, { repo: "hexuai/hexu-ui" });
+  const found = await latestReleases(answer({
+    "hexu-ui": [app("1.1.15", "hexu-ui-linux-x64"), app("1.1.14-2", "hexu-ui-linux-x64", "hexu-ui-macos.dmg", "hexu-ui-windows-x64.exe", "hexu-ui-windows-x64.exe.sha256"), app("1.1.13", "hexu-ui-macos.dmg")],
+    "hexu-server": [server("1.0.1", "hexu-server-linux-x64"), server("1.0.0", "hexu-server-linux-x64", "hexu-server-darwin-arm64")],
+  }));
+  const html = downloads(found);
+  expect(html).toContain("hexu-ui-v1.1.15/hexu-ui-linux-x64");
+  expect(html).not.toContain("hexu-ui-v1.1.14-2/hexu-ui-linux-x64");
+  expect(html).toContain('hexu-ui-v1.1.14-2/hexu-ui-macos.dmg">hexu-ui-macos.dmg</a> · 1.1.14-2 · ');
+  expect(html).toContain("hexu-ui-v1.1.14-2/hexu-ui-windows-x64.exe.sha256");
+  expect(html).not.toContain("hexu-ui-v1.1.13");
+  expect(html).toContain("hexu-server-v1.0.1/hexu-server-linux-x64");
+  expect(html).toContain("hexu-server-v1.0.0/hexu-server-darwin-arm64");
+  expect(html).toContain("Background service · Intel<small>Unavailable in hexu-server-v1.0.1</small>");
+  expect(windowsDownload(found)).toContain("hexu-ui-v1.1.14-2/hexu-ui-windows-x64.exe");
+  expect(unpublishedNote(found)).toContain("The background service for Windows is not published yet.</strong> Until then, the installers there add the app");
+  expect(unpublishedNote(found)).not.toContain("On a Mac");
 });
 
 test("both Windows links prefer the newest published umbrella installer and fall back to the CLI", async () => {
   const exe = "hexu-installer-windows-x64.exe";
   const files = [exe, exe + ".sha256"];
   const own = {
-    "hexu-ui": [releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-windows-x64.exe"], { repo: "maci0/hexu-ui" })],
-    "hexu-server": [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "maci0/hexu-server" })],
+    "hexu-ui": [releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-windows-x64.exe"], { repo: "hexuai/hexu-ui" })],
+    "hexu-server": [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64"], { repo: "hexuai/hexu-server" })],
     "hexu-cli": [
-      releaseWithTag("hexu-v1.2.1", ["hexu-windows-x64.exe"], { repo: "maci0/hexu-cli" }),
-      releaseWithTag("hexu-v1.2.0", ["hexu-windows-x64.exe", ...files], { repo: "maci0/hexu-cli" }),
+      releaseWithTag("hexu-v1.2.1", ["hexu-windows-x64.exe"], { repo: "hexuai/hexu-cli" }),
+      releaseWithTag("hexu-v1.2.0", ["hexu-windows-x64.exe", ...files], { repo: "hexuai/hexu-cli" }),
     ],
   };
   const ignored = [
@@ -436,22 +459,22 @@ test("both Windows links prefer the newest published umbrella installer and fall
     releaseWithTag("hexu-installer-v1.0.10", files),
   ];
   for (const [hexu, url] of [
-    [404, `https://github.com/maci0/hexu-cli/releases/download/hexu-v1.2.0/${exe}`],
-    [ignored, `https://github.com/maci0/hexu-cli/releases/download/hexu-v1.2.0/${exe}`],
-    [[...ignored, ...published], `https://github.com/maci0/hexu/releases/download/hexu-installer-v1.0.10/${exe}`],
+    [404, `https://github.com/hexuai/hexu-cli/releases/download/hexu-v1.2.0/${exe}`],
+    [ignored, `https://github.com/hexuai/hexu-cli/releases/download/hexu-v1.2.0/${exe}`],
+    [[...ignored, ...published], `https://github.com/hexuai/hexu/releases/download/hexu-installer-v1.0.10/${exe}`],
   ] as const) {
     const releases = await latestReleases(answer({ ...own, hexu: typeof hexu === "number" ? hexu : [...hexu] }));
     expect(windowsDownload(releases)).toContain(`href="${url}"`);
     expect(downloads(releases)).toContain(`href="${url}"`);
     expect(downloads(releases)).toContain(`href="${url}.sha256"`);
-    expect(downloads(releases)).toContain("maci0/hexu-cli/releases/download/hexu-v1.2.1/hexu-windows-x64.exe");
+    expect(downloads(releases)).toContain("hexuai/hexu-cli/releases/download/hexu-v1.2.1/hexu-windows-x64.exe");
   }
 });
 
 test("removed files leave no download links or cross-track fallbacks", async () => {
   const found = await latestReleases(answer({
     "hexu-server": [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64.sha256", "hexu-linux-x64"])],
-    "hexu-ui": [releaseWithTag("hexu-ui-v1.1.14-2", ["hexu-ui-linux-x64"], { repo: "maci0/hexu-ui" })],
+    "hexu-ui": [releaseWithTag("hexu-ui-v1.1.14-2", ["hexu-ui-linux-x64"], { repo: "hexuai/hexu-ui" })],
   }));
   expect(downloads(found)).toContain("hexu-ui-v1.1.14-2/hexu-ui-linux-x64");
   expect(downloads(found)).not.toContain("releases/download/hexu-server");
@@ -462,7 +485,7 @@ test("only a shell script from the CLI repository is served as install.sh", asyn
   const script = "#!/bin/sh\nset -eu\n";
   let asked = "";
   expect(await installScript(async (url) => { asked = url; return new Response(script); })).toBe(script);
-  expect(asked).toBe("https://raw.githubusercontent.com/maci0/hexu-cli/main/install.sh");
+  expect(asked).toBe("https://raw.githubusercontent.com/hexuai/hexu-cli/main/install.sh");
   await expect(installScript(async () => new Response("", { status: 404 }))).rejects.toThrow("404");
   await expect(installScript(async () => new Response("<!doctype html>"))).rejects.toThrow("not a shell script");
   expect(page + features).not.toContain("raw.githubusercontent.com");
@@ -475,9 +498,9 @@ test("an address outside the repository is refused", () => {
 });
 
 test("a guide or heading that is not listed fails", () => {
-  expect(docUrl("README.md#quickstart")).toBe("https://github.com/maci0/hexu/blob/main/README.md#quickstart");
+  expect(docUrl("README.md#quickstart")).toBe("https://github.com/hexuai/hexu/blob/main/README.md#quickstart");
   expect(docUrl("docs/README.md")).toEndWith("/blob/main/docs/README.md");
-  for (const [, target] of (page + features).matchAll(/"doc:([^"]+)"/g)) expect(docUrl(target)).toStartWith("https://github.com/maci0/hexu/");
+  for (const [, target] of (page + features).matchAll(/"doc:([^"]+)"/g)) expect(docUrl(target)).toStartWith("https://github.com/hexuai/hexu/");
   expect(() => docUrl("hexu-ui.md#no-such-heading")).toThrow("no heading");
   expect(() => docUrl("no-such-guide.md")).toThrow("has no no-such-guide.md");
 });
@@ -494,8 +517,9 @@ test("the page carries the hexu name, address and icons", () => {
   expect(features).toContain('<link rel="canonical" href="https://hexu.ai/features/">');
   const sources = ["index.html", "features.html", "scenes.ts", "tour.ts", "src/guides.ts", "public/architecture/index.html", "public/architecture/hosts.html"].map(name => readFileSync(join(import.meta.dir, name), "utf8"));
   const text = sources.join("\n");
-  for (const [, repo] of text.matchAll(/github\.com\/maci0\/([\w.-]+)/g)) {
-    expect(["hexu", "hexu-cli", "hexu-ui", "hexu-server", "win2kcss"]).toContain(repo.replace(/\.git$/, ""));
+  for (const [, owner, repo] of text.matchAll(/github\.com\/(maci0|hexuai)\/([\w.-]+)/g)) {
+    const own = owner === "hexuai" ? ["hexu", "hexu-cli", "hexu-ui", "hexu-server"] : ["win2kcss"];
+    expect(own, `${owner}/${repo}`).toContain(repo.replace(/\.git$/, ""));
   }
   expect(text).not.toContain("\u2014");
 });
@@ -609,7 +633,7 @@ test("a build that cannot reach the registry uses the snapshot", async () => {
 
 test("the plugin page is built with its cards, fingerprints and registry access", async () => {
   const none = (repo: string): Release => ({ repo, tag_name: "", assets: [] });
-  await build({ ui: none("maci0/hexu-ui"), daemon: none("maci0/hexu-server"), cliReleases: [] }, "#!/bin/sh\n", readRegistry(index(listing)));
+  await build({ ui: none("hexuai/hexu-ui"), daemon: none("hexuai/hexu-server"), cliReleases: [] }, "#!/bin/sh\n", readRegistry(index(listing)));
   const html = readFileSync(join(import.meta.dir, "dist/plugins/index.html"), "utf8");
   expect(html).toContain('href="hexu://plugin/install/studio/build-tool"');
   expect(html).toMatch(/src="\.\.\/assets\/plugins\.js\?v=\w+"/);
