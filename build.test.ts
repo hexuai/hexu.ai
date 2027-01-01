@@ -357,6 +357,8 @@ test("platform hints detect desktop systems and leave the choice open for other 
 test("the standalone Windows app remains available without an installer", () => {
   const ui = releaseWithTag("hexu-ui-v1.0.0", ["hexu-ui-windows-x64.exe", "hexu-ui-windows-x64.exe.sha256"]);
   expect(windowsDownload(bundle(ui))).toContain('hexu-ui-v1.0.0/hexu-ui-windows-x64.exe">Download hexu for Windows</a>');
+  expect(windowsDownload(bundle(ui))).toContain('hexu-ui-v1.0.0/hexu-ui-windows-x64.exe.sha256">Download the SHA-256 checksum</a>');
+  expect(windowsDownload(bundle(ui))).toContain(`href="${docUrl("getting-started.md#windows-x64")}">Windows setup</a>`);
   expect(downloads(bundle(ui))).toContain("hexu-ui-v1.0.0/hexu-ui-windows-x64.exe.sha256");
   expect(windowsDownload(bundle(release()))).not.toContain(".exe");
 });

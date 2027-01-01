@@ -256,7 +256,7 @@ function releaseLinks(release: Release) {
 
 function windowsButton(release: Release, asset: NonNullable<ReturnType<typeof downloadAsset>>) {
   const sum = downloadAsset(release, asset.name + ".sha256");
-  const checksum = sum ? `<p>Before running the file, <a href="${sum.url}">check its SHA-256</a>.</p>` : "";
+  const checksum = sum ? `<p><a href="${sum.url}">Download the SHA-256 checksum</a> and follow <a href="${docUrl("getting-started.md#windows-x64")}">Windows setup</a> to verify the file.</p>` : "";
   return `<a class="button" href="${asset.url}">Download hexu for Windows</a>${checksum}`;
 }
 
