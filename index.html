@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
-<title>hexu: a native Rust desktop for your coding agents</title>
-<meta name="description" content="hexu is a full native Rust rewrite of the Paseo desktop app, without Electron or a WebView. It comes with an experimental daemon that runs without Node.js.">
+<title>hexu: a blazingly fast home for all your coding agents</title>
+<meta name="description" content="hexu is a blazingly fast home for all your coding agents. Native speed with no Electron or WebView, plus an experimental daemon that runs without Node.js.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#04070f" media="(prefers-color-scheme: dark)">
@@ -13,12 +13,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="hexu">
 <meta property="og:url" content="https://hexu.ai/">
-<meta property="og:title" content="hexu: a native Rust desktop for your coding agents">
-<meta property="og:description" content="A full native Rust rewrite of the Paseo desktop app, without Electron or a WebView.">
+<meta property="og:title" content="hexu: a blazingly fast home for all your coding agents">
+<meta property="og:description" content="A blazingly fast home for all your coding agents. No Electron or WebView.">
 <meta property="og:image" content="https://hexu.ai/assets/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="hexu, a native Rust desktop for your coding agents">
+<meta property="og:image:alt" content="hexu, a blazingly fast home for all your coding agents">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/hexu.svg">
@@ -53,8 +53,8 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="pane pitch">
     <img src="assets/hexu.svg" alt="" width="72" height="72">
-    <h1 id="hero-title">Run your coding agents in one native window</h1>
-    <p class="lead">Run a review across several agents, check their changes and test the result in a split terminal. hexu brings the <a href="https://github.com/getpaseo/paseo">Paseo</a> desktop to Rust with fastframe, egui and wgpu. No Electron or WebView.</p>
+    <h1 id="hero-title">A blazingly fast home for <em>all</em> your coding agents</h1>
+    <p class="lead">Run a review across several agents, check their changes and test the result in a split terminal. hexu brings <a href="https://github.com/getpaseo/paseo">Paseo</a> to a blazingly fast native app with fastframe, egui and wgpu. No Electron or WebView.</p>
     <div class="actions">
       <a class="button" href="#install">Install hexu</a>
       <a class="button second tour-link" href="#tour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Launch Interactive Tour</a>
@@ -159,14 +159,14 @@
   </div>
   <div class="pane">
     <svg class="panes" viewBox="0 0 100 100" aria-hidden="true"><rect y="18" width="24" height="64" rx="3"/><rect x="27" y="18" width="73" height="30.5" rx="3"/><rect x="27" y="51.5" width="35" height="30.5" rx="3"/><rect x="65" y="51.5" width="35" height="30.5" rx="3"/></svg>
-    <h3>The desktop app</h3>
-    <p>Written from scratch in Rust for Linux, macOS and Windows. Keep your existing daemon. Use the <a href="#hosts">host picker</a> to switch between local and remote workspaces.</p>
+    <h3>The app</h3>
+    <p>Built from scratch for Linux, macOS and Windows. Keep your existing daemon. Use the <a href="#hosts">host picker</a> to switch between local and remote workspaces.</p>
     <p>hexu remembers your tabs, groups and splits for each daemon. <a href="doc:tpui.md#daemon-compatibility">Check feature support</a></p>
   </div>
   <div class="pane">
     <svg class="payload" viewBox="0 0 100 100" role="img" aria-label="Session payload to scale: TP3 is 2% of the JSON area"><rect width="100" height="100" rx="3"/><rect y="85.6" width="14.4" height="14.4" rx="1"/></svg>
     <h3>The native daemon</h3>
-    <p><strong>No Node.js.</strong> Porffor compiles the experimental Paseo daemon and its workers ahead of time. Run them without Node.js and manage them with the separate Rust CLI, <a href="doc:daemon.md"><code>hexu</code></a>.</p>
+    <p><strong>No Node.js.</strong> Porffor compiles the experimental Paseo daemon and its workers ahead of time. Run them without Node.js and manage them with the separate CLI, <a href="doc:daemon.md"><code>hexu</code></a>.</p>
     <p>With the native daemon, the app can use the TP3 binary protocol. In a <a href="doc:performance-network.md#session-traffic">session benchmark</a>, TP3 sent 7,842 bytes of payload compared with 377,452 for JSON.</p>
   </div>
 </section>
@@ -458,7 +458,7 @@
       </div>
       <div>
         <h3><code>hexu</code></h3>
-        <p>Native Rust CLI to install, update and configure everything. Inspect the setup with <code>hexu doctor</code>. <a href="doc:daemon.md#scriptable-terminals-and-events">Script terminals</a> with <code>hexu term</code> and stream activity with <code>hexu events</code>.</p>
+        <p>Native CLI to install, update and configure everything. Inspect the setup with <code>hexu doctor</code>. <a href="doc:daemon.md#scriptable-terminals-and-events">Script terminals</a> with <code>hexu term</code> and stream activity with <code>hexu events</code>.</p>
         {{cli-release}}
       </div>
       <div>
