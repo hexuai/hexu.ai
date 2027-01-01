@@ -43,7 +43,7 @@ export const tour: Chapter[] = [
     slug: "visual-ask",
     title: "Visual Ask widgets",
     summary: "Coding agents can ask questions visually with seven native widgets: Circle & Point annotation, Layout Nudger, 2D Tradeoff Pad, Swipe Diff & Variants, Flow Sketchpad, Priority Board, and Motion Curve.",
-    guide: "plugins/paseo-visual-ask/README.md#supported-widgets",
+    guide: "plugins/visual-ask/README.md#supported-widgets",
     steps: [
       { label: "All 7 native widgets", slug: "visual-ask-widgets", seconds: 10, visualAsk: true },
     ],
