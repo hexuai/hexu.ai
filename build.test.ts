@@ -336,6 +336,24 @@ test("downloads come from maci0/turbopaseo only while maci0/hexu has no release"
   await expect(latestReleases(answer({ hexu: 404, turbopaseo: 404 }))).rejects.toThrow("No published daemon release");
 });
 
+test("the page still builds after the daemon files were removed from every release", () => {
+  const list = [
+    releaseWithTag("tpui-v1.1.14", ["tpui-linux-x64", "tpui-windows-x64.exe"]),
+    releaseWithTag("tp-v1.1.7", ["tp-linux-x64"]),
+    releaseWithTag("v0.23.2-tp-11", ["tp-linux-x64", "tpui-linux-x64"]),
+  ];
+  const found = selectLatestReleases(list)!;
+  expect(windowsDownload(found.ui)).toContain("tpui-v1.1.14/tpui-windows-x64.exe");
+  const html = downloads(found);
+  expect(html).toContain("tp-v1.1.7/tp-linux-x64");
+  expect(html).toContain('<li class="missing">Daemon<small>Unavailable in v0.23.2-tp-11</small></li>');
+  expect(html).not.toContain("paseo-tp-");
+
+  // An older release that still has the daemon wins over a newer one without it.
+  const older = releaseWithTag("v0.23.2-tp-10", ["paseo-tp-linux-x64"]);
+  expect(selectLatestReleases([...list, older])?.daemon.tag_name).toBe("v0.23.2-tp-10");
+});
+
 test("an address outside the repository is refused", () => {
   const bad = release("hexu-linux-x64");
   bad.assets[0].browser_download_url = "https://example.com/hexu-linux-x64";
