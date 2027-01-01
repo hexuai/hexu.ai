@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 import { BLINK, FIRST_FRAME, MEASURED, METRICS, STACKS } from "./src/benchmarks.ts";
 import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
-import { isRenamed, latestReleases, oldAssetNames, PART_REPOS, type Release, type Releases } from "./src/releases.ts";
+import { isPublished, isRenamed, latestReleases, oldAssetNames, PART_REPOS, type Release, type Releases } from "./src/releases.ts";
 import { demos, looks, slices, vibe, visualAskWidgets, type Demo } from "./scenes.ts";
 import { tour, type Chapter } from "./tour.ts";
 
@@ -222,6 +222,7 @@ function downloadAsset(release: Release, ...names: string[]) {
 }
 
 function releaseLinks(release: Release) {
+  if (!isPublished(release)) return `<small>Not published yet · <a href="https://github.com/${release.repo}">Source</a></small>`;
   const tag = escapeHtml(release.tag_name);
   const sums = downloadAsset(release, "SHA256SUMS")?.url;
   return `<small><a href="https://github.com/${release.repo}/releases/tag/${tag}">${tag}</a>${sums ? ` · <a href="${sums}">SHA256SUMS</a>` : ""}</small>`;
@@ -229,6 +230,8 @@ function releaseLinks(release: Release) {
 
 /** The button for Windows and what to do with the file: the installer, or the app alone while no CLI release has one. */
 export function windowsDownload({ ui, cliReleases }: Releases): string {
+  // The installer gets the app from its release.
+  if (!isPublished(ui)) return "";
   const installer = cliReleases.map((rel) => downloadAsset(rel, WINDOWS_INSTALLER)).find(Boolean);
   if (installer) {
     return `<a class="button" href="${installer.url}">Download hexu for Windows</a>
@@ -251,7 +254,7 @@ export function downloads({ daemon, ui, cliReleases }: Releases): string {
         : [...cliReleases, daemon].find((rel) => rel.assets.some((a) => names.includes(a.name))) ?? cliReleases[0] ?? daemon;
       const asset = downloadAsset(source, ...names);
       if (!asset && file === WINDOWS_INSTALLER) return "";
-      if (!asset) return `<li class="missing">${label}<small>Unavailable in ${escapeHtml(source.tag_name)}</small></li>`;
+      if (!asset) return `<li class="missing">${label}<small>${isPublished(source) ? `Unavailable in ${escapeHtml(source.tag_name)}` : "Not published yet"}</small></li>`;
       const sum = downloadAsset(source, asset.name + ".sha256")?.url;
       const chip = file.split("-darwin-")[1];
       const checksum = sum ? ` · <a href="${sum}" aria-label="SHA-256 for ${asset.name}">SHA-256</a>` : "";
@@ -278,9 +281,19 @@ export function fromFolder(html: string): string {
     `${name}="${value.replace(/(^|, )(?=(?:assets|images|demos)\/|favicon\.ico|apple-touch-icon\.png)/g, "$1../")}"`);
 }
 
+/** Says which parts cannot be installed yet. */
+export function unpublishedNote({ daemon, ui }: Releases): string {
+  const missing = [isPublished(ui) ? "" : "desktop app", isPublished(daemon) ? "" : "background service"].filter(Boolean);
+  if (!missing.length) return "";
+  // The install script needs the service and ends without it. Windows gets the app all the same.
+  const until = isPublished(ui) ? 'On Linux, the install command stops after the CLI until then. Get the app from <a href="#direct">Direct downloads</a>.'
+    : 'Until then, the installers only add the CLI. You can <a href="#source">build the app from source</a>.';
+  return `<p class="notice"><strong>The ${missing.join(" and the ")} ${missing.length > 1 ? "are" : "is"} not published yet.</strong> ${until}</p>`;
+}
+
 /** Gives the old command names while the files on offer are from before the rename. */
 export function renameNote({ daemon, ui, cliReleases }: Releases): string {
-  if ([daemon, ui, ...cliReleases.slice(0, 1)].every(isRenamed)) return "";
+  if ([daemon, ui, ...cliReleases.slice(0, 1)].filter(isPublished).every(isRenamed)) return "";
   return "<p>The downloads are from before the rename to hexu. In them, <code>hexu-ui</code> is called <code>tpui</code>, <code>hexu</code> is <code>tp</code> and <code>hexu-server</code> is <code>paseo-tp</code>. The macOS app is called TurboPaseo.</p>";
 }
 
@@ -451,6 +464,7 @@ export async function build(releases: Releases, installer: string): Promise<void
       .replaceAll("{{ready-electron}}", ready(0))
       .replaceAll("{{ready-hexu}}", ready(2))
       .replace("{{downloads}}", () => downloads(releases))
+      .replace("{{unpublished-note}}", () => unpublishedNote(releases))
       .replace("{{rename-note}}", () => renameNote(releases))
       .replace("{{windows-download}}", () => windowsDownload(releases))
       .replace("{{ui-release}}", () => releaseLinks(ui))

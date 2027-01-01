@@ -17,6 +17,10 @@ export type Release = {
 
 export type Releases = { daemon: Release; ui: Release; cliReleases: Release[] };
 
+/** Stands for a part that has no release yet. */
+const unpublished = (repo: string): Release => ({ repo, tag_name: "", assets: [] });
+export const isPublished = ({ tag_name }: Release): boolean => tag_name !== "";
+
 // Three release tracks: the desktop app, the CLI and the background service. Each pattern also accepts the names from before.
 export const isUiTag = (tag: string): boolean => /^(hexu-ui|tpui)-v\d/.test(tag);
 export const isCliTag = (tag: string): boolean => /^(hexu|tp)-v\d+\.\d+\.\d+(-[1-9]\d*)?$/.test(tag);
@@ -78,12 +82,11 @@ export function selectLatestReleases(releases: Release[]): Releases | undefined 
 }
 
 /** Takes each part from its own repository, and from `old` while that has no files for it. */
-export function selectPartReleases(parts: Record<keyof typeof PART_REPOS, Release[]>, old?: Releases): Releases | undefined {
+function selectPartReleases(parts: Record<keyof typeof PART_REPOS, Release[]>, old?: Releases): Releases {
   const withFiles = (releases: Release[], isTag: (tag: string) => boolean, isAsset: (name: string) => boolean) =>
     newestFirst(releases).filter((rel) => isTag(rel.tag_name) && rel.assets.some((a) => isAsset(a.name)));
-  const ui = withFiles(parts.ui, isUiTag, isUiAsset)[0] ?? old?.ui;
-  const daemon = withFiles(parts.daemon, isDaemonTag, isDaemonAsset)[0] ?? old?.daemon;
-  if (!ui || !daemon) return;
+  const ui = withFiles(parts.ui, isUiTag, isUiAsset)[0] ?? old?.ui ?? unpublished(PART_REPOS.ui);
+  const daemon = withFiles(parts.daemon, isDaemonTag, isDaemonAsset)[0] ?? old?.daemon ?? unpublished(PART_REPOS.daemon);
   const cli = withFiles(parts.cli, isCliTag, isCliAsset);
   const before = old?.cliReleases ?? [];
   // A CLI from before the rename does not go with renamed parts.
@@ -107,7 +110,5 @@ export async function latestReleases(get: Fetch = fetch, token = process.env.GIT
   const [ui, cli, daemon] = await Promise.all([PART_REPOS.ui, PART_REPOS.cli, PART_REPOS.daemon].map(list));
   let old: Releases | undefined;
   for (const repo of OLD_REPOS) if (!old) old = selectLatestReleases(await list(repo));
-  const found = selectPartReleases({ ui, cli, daemon }, old);
-  if (!found) throw new Error(`No published app and service in ${[...Object.values(PART_REPOS), ...OLD_REPOS].join(", ")}`);
-  return found;
+  return selectPartReleases({ ui, cli, daemon }, old);
 }

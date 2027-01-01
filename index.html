@@ -170,6 +170,7 @@
   <div>
     <h2 id="install-title">Install</h2>
     <div class="downloads" id="downloads">
+      {{unpublished-note}}
       <div class="platforms" role="radiogroup" aria-label="Operating system">
         <label><input type="radio" name="os" id="linux" checked>Linux</label>
         <label><input type="radio" name="os" id="macos">macOS</label>
@@ -199,7 +200,7 @@
         </div>
       </div>
       {{rename-note}}
-      <details class="fold">
+      <details class="fold" id="direct">
         <summary>Direct downloads and checksums</summary>
         {{downloads}}
         <div class="components">
