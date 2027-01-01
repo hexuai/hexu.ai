@@ -569,7 +569,8 @@ main {
 
 @media (max-width: 43.99rem) {
   .top nav a[href$="/hexu"] { display: none }
-  .top nav { justify-content: space-between; width: 100%; gap: .35rem; font-size: clamp(.82rem, 3.8vw, 1rem) }
+  .top nav { justify-content: space-between; width: 100%; gap: .35rem; font-size: clamp(.78rem, 3.5vw, 1rem) }
+  .top nav .button { padding-inline: .7rem }
   .slice:nth-of-type(n) button { left: calc(var(--from) + .5rem) }
 }
 
@@ -1714,7 +1715,7 @@ footer {
 }
 
 /* The plugin directory */
-.directory { display: grid; justify-items: start; gap: 1rem }
+.directory { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1rem }
 .directory .lead, #submit-title + .lead { color: var(--quiet) }
 #submit-title ~ p { margin-top: 1rem }
 #submit-title ~ p a + a { margin-left: 1rem }
@@ -1735,7 +1736,7 @@ footer {
 .plugin { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--round); background: var(--pane) }
 .plugin[hidden], .plugins .copy[hidden] { display: none }
 .plugin > .shot { margin: clamp(1rem, 2.4vw, 1.5rem) clamp(1rem, 2.4vw, 1.5rem) 0 }
-.plugin .shot img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; box-shadow: 0 0 0 1px #849bc93d, 0 1.4rem 2.6rem -1.4rem #03122b99 }
+.plugin .shot img { aspect-ratio: 16 / 10; object-fit: contain; background: var(--raised); box-shadow: 0 0 0 1px #849bc93d, 0 1.4rem 2.6rem -1.4rem #03122b99 }
 .plugin .say { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .75rem; padding: clamp(1.2rem, 2.4vw, 1.75rem); font-size: 1rem }
 .plugin h2 { font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.015em }
 .plugin p { color: var(--quiet); overflow-wrap: anywhere }
