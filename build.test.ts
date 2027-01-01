@@ -201,7 +201,7 @@ test("suspending an agent is shown as an experiment, with what it does not keep"
   const tile = (html: string) => html.split("<article").find(part => part.includes("{{pause disk}}"));
   for (const text of [chapter?.summary, tile(page), tile(features)]) {
     expect(text).toContain("This is an experiment.");
-    expect(text).toContain("newer than 1.1.14-2");
+    expect(text?.replace(/<[^>]+>/g, "")).toContain("newer than 1.1.14-2");
   }
   expect(tile(features)).toContain("Commands that were running end.");
   const disk = renderPause("disk");

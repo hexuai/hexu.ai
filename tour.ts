@@ -43,7 +43,7 @@ export const tour: Chapter[] = [
     label: "Suspend",
     slug: "suspend-and-resume",
     title: "Suspend an agent, resume it later",
-    summary: "Click the pause button beside Multi-send or ask Manager. Freeze an agent in memory for a short break, or suspend it to disk and resume after a restart. This is an experiment. It needs a plugin and an app newer than 1.1.14-2.",
+    summary: "Click the pause button in the chat bar or ask Manager. Freeze an agent in memory for a short break, or suspend it to disk and resume after a restart. This is an experiment. It needs a plugin and an app newer than 1.1.14-2.",
     guide: "plugins/agent-freeze/README.md#setup-and-use",
     steps: [
       { label: "Freeze in memory", slug: "freeze-in-memory", seconds: 8, pause: "memory" },

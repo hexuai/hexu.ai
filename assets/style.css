@@ -710,6 +710,8 @@ main {
 }
 .field .demo { box-shadow: 0 0 0 1px #0006, 0 2.4rem 4rem -1.4rem #000b }
 
+.version { white-space: nowrap }
+
 /* What a paused agent keeps. Sizes follow the text, because the tour scales it. */
 .waits { width: 100%; table-layout: fixed; border-spacing: .25em .45em; text-align: left; line-height: 1.25 }
 .waits caption { padding: 0 .25em .5em; font-size: 1.25em; font-weight: 600; font-stretch: 108%; text-align: left }
