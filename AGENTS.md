@@ -9,6 +9,11 @@ This repository holds the website <https://hexu.ai>. [README.md](README.md) expl
 - Show the real app with invented projects, people and agents.
 - Work on a branch and open a pull request. Never force-push a shared branch.
 
+## GitHub Issues
+
+- When you find a bug, missing feature, or mismatch in another `hexuai/*` component, open a GitHub issue in that repository (`gh issue create -R hexuai/<repo>`) with repro steps and expected vs actual behavior (check existing open issues first to avoid duplicates).
+- Regularly check this repository's open GitHub issues (`gh issue list`) and fix issues in scope.
+
 ## Documentation standards
 
 | Rule | In practice |
