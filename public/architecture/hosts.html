@@ -260,6 +260,25 @@
           margin-top: 16px;
         }
       }
+      @media screen and (prefers-color-scheme: dark) {
+        :root { color-scheme: dark }
+        body { background: #101f21; color: #e1eeed }
+        header > span, section p, footer, .hint { color: #abc3c0 }
+        .brand, figcaption b, footer a { color: #7fe2c4 }
+        button, figure { border-color: #587e75 }
+        button:hover { background: #23423d }
+        button[aria-pressed="true"] { background: #7fe2c4; color: #102f30; border-color: #7fe2c4 }
+        figure { background: #152a2a }
+        figcaption { background: #1d3535; border-color: #385551 }
+        svg text { fill: #e1eeed }
+        svg .detail { fill: #b8d0cc }
+        svg .panel { fill: #1d3535; stroke: #587e75 }
+        svg .service { fill: #21463e; stroke: #75c7ae }
+        svg .foreign { fill: #382f49; stroke: #b6a0cc }
+        svg .future { fill: #263737; stroke: #859c9a }
+        svg .link { color: #a3c6c6 }
+        #arrow path { fill: #a3c6c6 }
+      }
     </style>
   </head>
   <body>

@@ -251,6 +251,12 @@ function releaseLinks(release: Release) {
   return `<small><a href="https://github.com/${release.repo}/releases/tag/${tag}">${tag}</a>${sums ? ` · <a href="${sums}">SHA256SUMS</a>` : ""}</small>`;
 }
 
+function windowsButton(release: Release, asset: NonNullable<ReturnType<typeof downloadAsset>>) {
+  const sum = downloadAsset(release, asset.name + ".sha256");
+  const checksum = sum ? `<p>Before running the file, <a href="${sum.url}">check its SHA-256</a>.</p>` : "";
+  return `<a class="button" href="${asset.url}">Download hexu for Windows</a>${checksum}`;
+}
+
 /** The Windows download button and setup instructions for the available file. */
 export function windowsDownload(releases: Releases): string {
   const { ui } = releases;
@@ -258,14 +264,29 @@ export function windowsDownload(releases: Releases): string {
   if (!isPublished(ui)) return "";
   const source = windowsInstallerRelease(releases);
   const installer = source && downloadAsset(source, WINDOWS_INSTALLER);
-  if (installer) {
-    return `<a class="button" href="${installer.url}">Download hexu for Windows</a>
+  if (source && installer) {
+    return `${windowsButton(source, installer)}
             <p>Double-click the downloaded file. It installs the app and CLI, adds hexu to the Start menu and checks for the background service.</p>`;
   }
-  const app = downloadAsset(releaseWith(WINDOWS_APP, [ui, ...releases.earlier ?? []]), WINDOWS_APP);
-  return app ? `<a class="button" href="${app.url}">Download hexu for Windows</a>
+  const appRelease = releaseWith(WINDOWS_APP, [ui, ...releases.earlier ?? []]);
+  const app = downloadAsset(appRelease, WINDOWS_APP);
+  return app ? `${windowsButton(appRelease, app)}
             <p>Double-click the downloaded file to run hexu. <strong>Install hexu</strong> under Settings → Updates adds it to the Start menu. Keep the file in a writable folder for updates.</p>`
     : `<a href="https://github.com/${PART_REPOS.ui}/releases">Check releases for the Windows app</a>`;
+}
+
+/** Show the service releases that actually supply files for the selected platform. */
+export function daemonReleaseLinks({ daemon, earlier = [] }: Releases): string {
+  return DOWNLOADS.map(({ system, files }) => {
+    const sources = new Set<Release>();
+    for (const [file] of files) {
+      if (!file.startsWith("hexu-server-")) continue;
+      const source = releaseWith(file, [daemon, ...earlier]);
+      if (source.assets.some(asset => asset.name === file)) sources.add(source);
+    }
+    const links = sources.size ? [...sources].map(releaseLinks).join("") : "<small>No service download for this platform</small>";
+    return `<div class="service-releases ${system}">${links}</div>`;
+  }).join("");
 }
 
 const versionOf = ({ tag_name }: Release) => tag_name.replace(/^.*-v(?=\d)/, "");
@@ -472,7 +493,7 @@ async function replaceAsync(text: string, pattern: RegExp, make: (...groups: str
 }
 
 export async function build(releases: Releases, installer: string, registry: Registry = snapshot()): Promise<void> {
-  const { daemon, ui, cliReleases } = releases;
+  const { ui, cliReleases } = releases;
   rmSync(OUT, { recursive: true, force: true });
   pictures.clear();
   mkdirSync(join(OUT, "images"), { recursive: true });
@@ -531,7 +552,7 @@ export async function build(releases: Releases, installer: string, registry: Reg
       .replace("{{windows-download}}", () => windowsDownload(releases))
       .replace("{{ui-release}}", () => releaseLinks(ui))
       .replace("{{cli-release}}", () => releaseLinks(cliReleases[0] ?? unpublished(PART_REPOS.cli)))
-      .replace("{{daemon-release}}", () => releaseLinks(daemon))
+      .replace("{{daemon-release}}", () => daemonReleaseLinks(releases))
       .replaceAll("{{measured-paseo}}", MEASURED.paseo)
       .replaceAll("{{measured-hexu}}", MEASURED.hexu);
     const left = html.match(/\{\{[^}]*\}\}|"doc:[^"]*"/);

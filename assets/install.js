@@ -22,7 +22,9 @@ async function selectSystem() {
   radio.checked = true;
   const indicator = document.getElementById("detected");
   radio.closest(".platforms").addEventListener("change", () => { indicator.hidden = !radio.checked; });
-  indicator.textContent = "Detected for your system";
+  const systemName = radio.labels[0].textContent.trim();
+  indicator.textContent = `Detected operating system: ${systemName}`;
+  indicator.hidden = false;
   if (system !== "macos") return;
 
   let architecture;
@@ -34,7 +36,7 @@ async function selectSystem() {
   }
   const chip = macChip(architecture, navigator.platform);
   if (chip) {
-    indicator.textContent += chip === "arm64" ? " · Apple silicon" : " · Intel";
+    indicator.textContent += chip === "arm64" ? " (Apple silicon)" : " (Intel)";
     for (const item of document.querySelectorAll(`[data-chip="${chip}"]`)) {
       item.classList.add("match");
     }
