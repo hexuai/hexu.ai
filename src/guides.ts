@@ -34,6 +34,10 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
     path: "docs/README.md",
     headings: [],
   },
+  "getting-started.md": {
+    path: "docs/user/getting-started.md",
+    headings: ["connect-to-an-existing-backend", "windows-x64"],
+  },
   "performance-network.md": {
     path: "docs/performance/performance-network.md",
     headings: [

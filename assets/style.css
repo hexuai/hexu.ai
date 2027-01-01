@@ -1292,6 +1292,7 @@ figcaption { margin-top: .75rem }
   outline-offset: 3px;
 }
 
+.platform-prompt,
 #detected {
   margin-top: 0.5rem;
   color: var(--quiet);
@@ -1299,6 +1300,7 @@ figcaption { margin-top: .75rem }
 }
 
 @media (max-width: 43.99rem) {
+  .platforms label { padding-inline: .8rem }
   :is(.hero, .ways) .command { flex-direction: column }
   :is(.hero, .ways) .command pre {
     flex: auto;
@@ -1314,6 +1316,14 @@ figcaption { margin-top: .75rem }
   padding-inline: 0.65rem;
   font-size: 0.85rem;
 }
+
+:root:not([data-install-system="linux"]):not([data-install-system="macos"]) .hero .quick-install,
+.downloads:has(.platforms :checked) :is(.platform-prompt, .files-platform),
+.downloads:not(:has(.platforms :checked)) :is(.ways, .components) {
+  display: none;
+}
+
+.files-platform { margin-top: 1.5rem }
 
 .command-url { white-space: nowrap }
 
@@ -1359,6 +1369,8 @@ figcaption { margin-top: .75rem }
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+
+.files .checksum { white-space: nowrap }
 
 .files .match {
   padding-left: 0.75rem;
@@ -1739,7 +1751,7 @@ footer {
 #submit-title ~ p a + a { margin-left: 1rem }
 .browse { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; width: 100% }
 .browse[hidden] { display: none }
-.browse .filter { margin-top: 0 }
+.browse .filter { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible }
 .browse input {
   flex: 1 1 14rem;
   max-width: 24rem;

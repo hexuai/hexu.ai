@@ -314,15 +314,17 @@ const release = (...names: string[]): Release => releaseWithTag("v1.0.0", names)
 /** One release that serves all three tracks. */
 const bundle = (rel: Release): Releases => ({ daemon: rel, ui: rel, cliReleases: [] });
 
-test("the OS selector defaults to Linux and keeps the shell installer on macOS", () => {
+test("the OS selector starts without a choice and offers a shell installer on macOS", () => {
   const html = page.split('id="install"')[1].split("</section>")[0];
   expect(html).toContain('role="radiogroup" aria-label="Operating system"');
   expect(html.match(/name="os" id="\w+"(?: checked)?/g)).toEqual([
-    'name="os" id="linux" checked', 'name="os" id="macos"', 'name="os" id="windows"',
+    'name="os" id="linux"', 'name="os" id="macos"', 'name="os" id="windows"',
   ]);
+  expect(html).toContain('class="platform-prompt"');
   expect(html).toContain('class="unix"');
   expect(html.replace(/<[^>]+>/g, "")).toContain("curl -fsSL https://hexu.ai/install.sh | sh");
   expect(html).toContain("{{windows-download}}");
+  expect(html).toMatch(/<details class="fold">\s*<summary>Direct downloads and checksums<\/summary>\s*<div id="direct" tabindex="-1">\{\{downloads\}\}<\/div>/);
   expect(html).not.toMatch(/rename it|powershell/i);
   expect(html).toContain("<h3><code>hexu-ui</code></h3>");
   expect(html).toContain("<h3><code>hexu</code></h3>");
@@ -333,9 +335,13 @@ test("the OS selector defaults to Linux and keeps the shell installer on macOS",
   for (const text of [page, features]) expect(text).not.toMatch(/tokio|porffor/i);
 });
 
-test("platform hints detect desktop systems and leave the default alone when unknown", () => {
+test("platform hints detect desktop systems and leave the choice open for other devices", () => {
   expect(detectSystem({ platform: "Win32" })).toBe("windows");
-  expect(detectSystem({ platform: "MacIntel" })).toBe("macos");
+  expect(detectSystem({ platform: "MacIntel", maxTouchPoints: 0 })).toBe("macos");
+  expect(detectSystem({ platform: "MacIntel", maxTouchPoints: 5 })).toBeUndefined();
+  expect(detectSystem({ platform: "Linux x86_64", userAgent: "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0)" })).toBeUndefined();
+  expect(detectSystem({ platform: "Linux x86_64", userAgentData: { mobile: true } })).toBeUndefined();
+  expect(detectSystem({ platform: "Linux x86_64", userAgentData: { platform: "Windows" } })).toBe("windows");
   expect(detectSystem({ userAgentData: { platform: "macOS" } })).toBe("macos");
   expect(detectSystem({ userAgent: "Mozilla/5.0 (X11; Linux x86_64)" })).toBe("linux");
   expect(detectSystem({ platform: "Linux armv8l", userAgentData: { platform: "Android" } })).toBeUndefined();
@@ -351,6 +357,8 @@ test("platform hints detect desktop systems and leave the default alone when unk
 test("the standalone Windows app remains available without an installer", () => {
   const ui = releaseWithTag("hexu-ui-v1.0.0", ["hexu-ui-windows-x64.exe", "hexu-ui-windows-x64.exe.sha256"]);
   expect(windowsDownload(bundle(ui))).toContain('hexu-ui-v1.0.0/hexu-ui-windows-x64.exe">Download hexu for Windows</a>');
+  expect(windowsDownload(bundle(ui))).toContain('hexu-ui-v1.0.0/hexu-ui-windows-x64.exe.sha256">Download the SHA-256 checksum</a>');
+  expect(windowsDownload(bundle(ui))).toContain(`href="${docUrl("getting-started.md#windows-x64")}">Windows setup</a>`);
   expect(downloads(bundle(ui))).toContain("hexu-ui-v1.0.0/hexu-ui-windows-x64.exe.sha256");
   expect(windowsDownload(bundle(release()))).not.toContain(".exe");
 });
@@ -434,13 +442,37 @@ test("a release that has only some files yet leaves the others on the release be
   expect(html).toContain("hexu-server-v1.0.0/hexu-server-darwin-arm64");
   const summaries = daemonReleaseLinks(found);
   expect(summaries).toContain('class="service-releases linux"><small><a href="https://github.com/hexuai/hexu-server/releases/tag/hexu-server-v1.0.1"');
-  expect(summaries).toContain('class="service-releases macos"><small><a href="https://github.com/hexuai/hexu-server/releases/tag/hexu-server-v1.0.0"');
+  expect(summaries).toContain('class="service-releases macos"><small>Apple silicon · <a href="https://github.com/hexuai/hexu-server/releases/tag/hexu-server-v1.0.0"');
+  expect(summaries).toContain("<small>Intel · No service download</small>");
   expect(summaries).toContain('hexu-server-v1.0.0/SHA256SUMS');
   expect(summaries).toContain('class="service-releases windows"><small>No service download for this platform</small>');
   expect(html).toContain("Background service · Intel<small>Unavailable in hexu-server-v1.0.1</small>");
   expect(windowsDownload(found)).toContain("hexu-ui-v1.1.14-2/hexu-ui-windows-x64.exe.sha256");
   expect(unpublishedNote(found)).toContain("The background service for Windows is not published yet.</strong> Until then, the installers there add the app");
   expect(unpublishedNote(found)).not.toContain("On a Mac");
+});
+
+test("Mac service downloads identify the release for each chip when releases differ", async () => {
+  const server = (version: string, ...files: string[]) => releaseWithTag(`hexu-server-v${version}`, files, { repo: "hexuai/hexu-server" });
+  const releases = await latestReleases(answer({
+    "hexu-server": [
+      server("1.0.5", "hexu-server-darwin-x64", "hexu-server-darwin-x64.sha256"),
+      server("1.0.0", "hexu-server-darwin-arm64", "hexu-server-darwin-arm64.sha256"),
+    ],
+  }));
+  const summary = daemonReleaseLinks(releases);
+  expect(summary).toContain('<small>Apple silicon · <a href="https://github.com/hexuai/hexu-server/releases/tag/hexu-server-v1.0.0"');
+  expect(summary).toContain('<small>Intel · <a href="https://github.com/hexuai/hexu-server/releases/tag/hexu-server-v1.0.5" aria-label="Intel background service 1.0.5">1.0.5</a>');
+  const html = downloads(releases);
+  expect(html).toContain('hexu-server-darwin-arm64</a> · 1.0.0 ·');
+  expect(html).toContain('hexu-server-darwin-x64</a> · 1.0.5 ·');
+  expect(html).toContain('hexu-server-v1.0.0/hexu-server-darwin-arm64.sha256');
+  expect(html).toContain('hexu-server-v1.0.5/hexu-server-darwin-x64.sha256');
+  const common = await latestReleases(answer({
+    "hexu-server": [server("1.0.6", "hexu-server-darwin-x64", "hexu-server-darwin-arm64")],
+  }));
+  expect(daemonReleaseLinks(common)).not.toContain("Apple silicon ·");
+  expect(daemonReleaseLinks(common)).not.toContain("Intel ·");
 });
 
 test("both Windows links prefer the newest published umbrella installer and fall back to the CLI", async () => {
@@ -646,9 +678,16 @@ test("a build that cannot reach the registry uses the snapshot", async () => {
   expect((await latestRegistry(async () => Response.json(index(listing)))).plugins[0].id).toBe("studio/build-tool");
 });
 
-test("a plugin that the background service includes says so", () => {
-  const note = "already includes this plugin";
-  expect(renderCards(readRegistry(index({ ...listing, id: "maci0/alias" })))).toContain(note);
+test("bundled plugins offer their settings and reserve the CLI command for separate installs", () => {
+  const note = "Included with hexu-server.";
+  for (const id of ["maci0/alias", "maci0/subscriptions", "maci0/yolo"]) {
+    const card = renderCards(readRegistry(index({ ...listing, id })));
+    expect(card).toContain(note);
+    expect(card).toContain("Settings → Plugins");
+    expect(card).not.toContain(installUrl(id));
+    expect(card).toContain("For a compatible daemon that needs a separate install");
+    expect(card).toContain("hexu plugin add");
+  }
   expect(renderCards(readRegistry(index(listing)))).not.toContain(note);
 });
 
@@ -679,9 +718,13 @@ test("desktop packages fall back per file while raw downloads stay on the UI rel
   }
   expect(after).not.toContain("AppImage</a> · 1.2.0 ·");
   const partial = await render([releaseWithTag("hexu-packages-v1.1.9", assets.slice(0, 4))]);
-  expect(partial).toContain("AppImage</a> · 1.1.9 ·");
-  for (const asset of assets.slice(4)) {
+  for (const asset of assets) {
     expect(partial).toContain(`hexuai/hexu-ui/releases/download/hexu-ui-v1.2.0/${asset}"`);
   }
+  const newer = await render([releaseWithTag("hexu-packages-v1.2.1", assets.slice(0, 4))]);
+  for (const asset of assets.slice(0, 4)) {
+    expect(newer).toContain(`hexuai/hexu/releases/download/hexu-packages-v1.2.1/${asset}"`);
+  }
+  expect(newer).toContain("hexu-ui-v1.2.0/hexu-ui-macos.dmg");
   expect(after).toContain('hexuai/hexu-ui/releases/download/hexu-ui-v1.2.0/hexu-ui-linux-x64"');
 });

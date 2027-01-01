@@ -3,7 +3,7 @@
 export const REGISTRY = "https://hexuai.github.io/hexu-plugins";
 const LISTING = "https://github.com/hexuai/hexu-plugins/tree/main/plugins";
 const HIGH_RISK = ["auto-approve", "credentials", "dynamic-code", "process"];
-// Built into hexu-server 1.0.0. A second copy would run beside the built-in one.
+// Registry entries for plugins shipped with hexu-server since 1.0.0.
 const INCLUDED = ["maci0/alias", "maci0/subscriptions", "maci0/yolo"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*\/[a-z0-9]+(-[a-z0-9]+)*$/;
 const RUNTIMES = { wasm: "WASM", ts: "TS", native: "Native" };
@@ -62,7 +62,7 @@ export function installCommand({ remote, path, commit }) {
 }
 
 const copyButton = (value, label) =>
-  `<button type="button" class="copy" data-copy="${escape(value)}" data-needs-script hidden>${label}</button>`;
+  `<button type="button" class="copy" data-copy="${escape(value)}" aria-live="polite" data-needs-script hidden>${label}</button>`;
 
 function card(plugin, labels) {
   const { id, name, media, permissions, commit, remote, digest } = plugin;
@@ -82,12 +82,14 @@ function card(plugin, labels) {
     <p>${escape(plugin.description)}</p>
     <ul class="badges" aria-label="Runtime, license and review">${badges.join("")}</ul>
     ${pills.length ? `<ul class="badges permissions" aria-label="Permissions">${pills.join("")}</ul>` : ""}
-    ${included ? "<p><strong>The background service already includes this plugin.</strong></p>" : ""}
-    <a class="button${included ? " second" : ""}" href="${installUrl(id)}">Install in hexu</a>
+    ${included
+      ? "<p><strong>Included with hexu-server.</strong> Manage it in Settings → Plugins.</p>"
+      : `<a class="button" href="${installUrl(id)}">Install in hexu</a>`}
     <details>
-      <summary>Details and command line</summary>
+      <summary>${included ? "Details" : "Details and command line"}</summary>
       ${media.length > 1 ? `<div class="gallery">${media.slice(1).map((url, i) => picture(url, i + 1)).join("")}</div>` : ""}
       <p class="overview" data-overview hidden></p>
+      ${included ? "<p>For a compatible daemon that needs a separate install:</p>" : ""}
       <div class="command"><pre><code>${escape(installCommand(plugin))}</code></pre>${copyButton(installCommand(plugin), "Copy")}</div>
       ${plugin.requires.length ? `<p>Needs ${escape(plugin.requires.join(", "))}.</p>` : ""}
       <p class="pin">Commit <a href="${escape(`${remote}/commit/${commit}`)}"><code>${commit}</code></a></p>
@@ -128,21 +130,26 @@ async function getJson(path) {
 
 function start(grid) {
   const filter = document.querySelector(".filter");
+  const browse = filter.closest(".browse");
   const search = document.querySelector("#plugin-search");
   const count = document.querySelector("[data-count]");
+  const reset = document.querySelector("[data-reset-search]");
   let topic = "";
 
   const reveal = () => {
     for (const element of document.querySelectorAll("[data-needs-script]")) element.hidden = false;
   };
   const apply = () => {
+    const plugins = grid.querySelectorAll(".plugin");
+    browse.hidden = plugins.length === 0;
     let shown = 0;
-    for (const plugin of grid.querySelectorAll(".plugin")) {
+    for (const plugin of plugins) {
       plugin.hidden = !matches(plugin.dataset, topic, search.value);
       if (!plugin.hidden) shown++;
     }
     for (const button of filter.children) button.ariaPressed = String(button.dataset.topic === topic);
-    count.textContent = `${shown} ${shown === 1 ? "plugin" : "plugins"}`;
+    count.textContent = shown === 0 ? "No matching plugins" : `${shown} ${shown === 1 ? "plugin" : "plugins"}`;
+    reset.hidden = shown !== 0;
   };
 
   filter.addEventListener("click", event => {
@@ -152,19 +159,11 @@ function start(grid) {
     apply();
   });
   search.addEventListener("input", apply);
-
-  grid.addEventListener("click", async event => {
-    const button = event.target.closest("[data-copy]");
-    if (!button) return;
-    const label = (button.dataset.label ??= button.textContent);
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy);
-      button.textContent = "Copied";
-    } catch {
-      getSelection().selectAllChildren(button.parentElement.querySelector("code"));
-      button.textContent = "Press Ctrl+C";
-    }
-    setTimeout(() => (button.textContent = label), 2000);
+  reset.addEventListener("click", () => {
+    topic = "";
+    search.value = "";
+    search.focus();
+    apply();
   });
 
   // The overview is only in the plugin's own document, which loads when its details open.
