@@ -34,6 +34,35 @@ export const demos = {
 
 export type Demo = keyof typeof demos;
 
+/**
+ * What goes on, waits or ends when an agent is paused. `pause` and `resume` are the names of the buttons in the app.
+ * Each row holds the state before, during and after the pause. A state that starts with `-` has ended, one with `~` waits.
+ */
+export const pauses = {
+  memory: {
+    caption: "Everything waits in memory",
+    pause: "Freeze in memory",
+    resume: "Resume",
+    rows: [
+      ["Conversation", "Active", "~Waits", "Goes on"],
+      ["Running commands", "Active", "~Wait", "Go on"],
+      ["Computer", "On", "Stays on", "On"],
+    ],
+  },
+  disk: {
+    caption: "The conversation survives a restart",
+    pause: "Suspend to disk",
+    resume: "Resume from disk",
+    rows: [
+      ["Conversation", "Active", "~Saved", "Goes on"],
+      ["Running commands", "Active", "-End", "-"],
+      ["Computer", "On", "~Can restart", "On"],
+    ],
+  },
+};
+
+export type Pause = keyof typeof pauses;
+
 /** The themes that visitors can try on, first the one shown at the start. The id is the `hexu-ui --theme` value. */
 export const looks = [
   {

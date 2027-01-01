@@ -1,4 +1,4 @@
-import type { Demo } from "./scenes.ts";
+import type { Demo, Pause } from "./scenes.ts";
 
 type Step = {
   label: string;
@@ -10,6 +10,7 @@ type Step = {
   | { demo: Demo }
   | { vibe: "full" | "dock" | "menu" | "restore" | "end" }
   | { visualAsk: true }
+  | { pause: Pause }
   | { chart: true }
 );
 
@@ -36,6 +37,17 @@ export const tour: Chapter[] = [
       { label: "Organize tabs by voice", slug: "organize-tabs-by-voice", seconds: 14, demo: "organize-tabs" },
       { label: "Find a past chat", slug: "find-a-past-chat", seconds: 12, demo: "past-chat" },
       { label: "Installed plugins", slug: "installed-plugins", seconds: 5, shot: "plugins", gallery: true, alt: "User asks pinned Manager to show installed plugins, and Manager lists four enabled plugins with descriptions" },
+    ],
+  },
+  {
+    label: "Suspend",
+    slug: "suspend-and-resume",
+    title: "Suspend an agent, resume it later",
+    summary: "Click the pause button in the chat bar or ask Manager. Freeze an agent in memory for a short break, or suspend it to disk and resume after a restart. This is an experiment. It needs a plugin and an app newer than 1.1.14-2.",
+    guide: "plugins/agent-freeze/README.md#setup-and-use",
+    steps: [
+      { label: "Freeze in memory", slug: "freeze-in-memory", seconds: 8, pause: "memory" },
+      { label: "Suspend to disk", slug: "suspend-to-disk", seconds: 10, pause: "disk" },
     ],
   },
   {

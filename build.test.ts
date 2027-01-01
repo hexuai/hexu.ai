@@ -13,6 +13,7 @@ import {
   race,
   renameNote,
   renderLooks,
+  renderPause,
   renderSlices,
   renderTour,
   renderVisualAsk,
@@ -112,8 +113,8 @@ test("the showcase and tour share HD video and poster pairs", async () => {
   }
 });
 
-test("the home page shows six features and leaves the rest to the features page", () => {
-  expect(page.match(/<article class="tile/g)?.length).toBe(6);
+test("the home page shows seven features and leaves the rest to the features page", () => {
+  expect(page.match(/<article class="tile/g)?.length).toBe(7);
   expect(features.match(/<article class="tile/g)!.length).toBeGreaterThan(30);
   for (const part of ["{{gallery}}", "{{visual-ask}}", "{{benchmarks}}"]) {
     expect(page).not.toContain(part);
@@ -146,7 +147,7 @@ test("every link within and between the two pages has a target", () => {
 
 test("old addresses of the home page lead to the features page", () => {
   const moved = movedSections(page, features);
-  for (const id of ["features", "manager", "visual-ask", "hive", "microvm", "quick-terminal", "vertical-tabs", "remote", "timeline",
+  for (const id of ["features", "manager", "visual-ask", "hive", "microvm", "quick-terminal", "vertical-tabs", "remote", "timeline", "suspend",
     "sortie", "resources", "frame-timing", "hosts", "past-chat", "local-dictation", "organize-tabs", "zen", "parts", "benchmarks"]) {
     expect(moved).toContain(id);
   }
@@ -180,10 +181,10 @@ test("a changed file gets a new address", () => {
   }
 });
 
-test("the tour has 63 stops on one stage and no recording loads by itself", () => {
+test("the tour has 65 stops on one stage and no recording loads by itself", () => {
   const html = renderTour();
   const steps = tour.flatMap(chapter => chapter.steps);
-  expect(steps.length).toBe(63);
+  expect(steps.length).toBe(65);
   expect(html).toContain(`Stop <b>1</b> of ${steps.length}`);
   expect(html.match(/data-seconds="/g)?.length).toBe(steps.length);
   expect(html.match(/class="stage"/g)?.length).toBe(1);
@@ -193,6 +194,20 @@ test("the tour has 63 stops on one stage and no recording loads by itself", () =
   expect(html).not.toMatch(/<video[^>]* src=/);
   expect(html).not.toContain("autoplay");
   expect(html).toContain('poster="{{poster vibe-full}}" data-src="demos/vibe.webm"');
+});
+
+test("suspending an agent is shown as an experiment, with what it does not keep", () => {
+  const chapter = tour.find(({ slug }) => slug === "suspend-and-resume");
+  const tile = (html: string) => html.split("<article").find(part => part.includes("{{pause disk}}"));
+  for (const text of [chapter?.summary, tile(page), tile(features)]) {
+    expect(text).toContain("This is an experiment.");
+    expect(text?.replace(/<[^>]+>/g, "")).toContain("newer than 1.1.14-2");
+  }
+  expect(tile(features)).toContain("Commands that were running end.");
+  const disk = renderPause("disk");
+  expect(disk).toContain("Resume from disk</th>");
+  expect(disk).toContain('<tr><th scope="row">Running commands</th><td class="on">Active</td><td class="ended">End</td><td></td></tr>');
+  expect(renderPause("memory")).toContain('<tr><th scope="row">Computer</th><td class="on">On</td><td class="on">Stays on</td><td class="on">On</td></tr>');
 });
 
 test("Visual Ask highlights all 7 interactive widgets with Liquid Glass, Dark, Light, and reduced motion", () => {

@@ -298,6 +298,7 @@ html:has(#tour.theater) { overflow: hidden }
 [data-scene="chart"] { background: var(--ground); color: var(--ink) }
 .numbers { width: 90%; font-size: 2.15cqw }
 .numbers p { margin: .2em 0 0; color: var(--quiet) }
+.numbers .waits { font-size: 1.15em }
 .numbers .bars { margin-bottom: 1em }
 .numbers .bars caption { font-size: 1.2em }
 .numbers .bars :is(th,td) { padding: .14em 0 }

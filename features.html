@@ -82,6 +82,16 @@
       <div class="say"><h3>See who is busy</h3><p>In Stroll, running agents walk the promenade, idle ones doze, and finished agents wait with balloons. Click a character to open its chat. <a href="doc:hexu-ui.md#stroll">About Stroll</a></p></div>
     </article>
 
+    <article class="tile wide" data-topic="agents" id="suspend">
+      <div class="say">
+        <h3>Suspend an agent, resume it later</h3>
+        <p>Click the pause button in the chat bar, next to Multi-send, or ask Manager. <strong>Freeze in memory</strong> stops the agent and its processes until you resume. Open connections can time out meanwhile.</p>
+        <p><strong>Suspend to disk</strong> saves the session, so the conversation goes on even after a restart. Commands that were running end. On Linux, a worker started with <code>hexu-agent-freeze launch</code> can be saved with its memory. In a test, a small worker went on after its VM restarted.</p>
+        <p>This is an experiment. It needs a plugin, which is built with Rust, and an app newer than <span class="version">1.1.14-2</span>. It has not been tested on a Mac or with a real microVM yet. <a href="doc:plugins/agent-freeze/README.md#engines">What each system supports</a></p>
+        <p><a href="doc:plugins/agent-freeze/README.md#setup-and-use">Set up Agent Freeze</a></p>
+      </div>
+      <div class="field night">{{pause disk}}{{pause memory}}</div>
+    </article>
     <article class="tile wide flip" data-topic="agents" id="hive">
       <div class="say">
         <h3>Follow a team at work</h3>
