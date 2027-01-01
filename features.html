@@ -52,7 +52,7 @@
   <div class="pane intro">
     <h1 id="all-title">All features</h1>
     <p>Recordings and screenshots, by topic. For a guided version, take the <a href="../#tour">tour</a>. Further down: <a href="#manager">Manager</a>, <a href="#visual-ask">Visual Ask</a>, <a href="#appearance">themes and Zen</a>, <a href="#parts">app and daemon</a> and <a href="#benchmarks">benchmarks</a>.</p>
-    <p class="source-note">Recordings use sample data. Some were made before the app was renamed and still show its old name. Some features on <a href="../#source">main</a> may be newer than the <a href="../#downloads">downloads</a>.</p>
+    <p class="source-note">Recordings use sample data. Some features on <a href="../#source">main</a> may be newer than the <a href="../#downloads">downloads</a>.</p>
     <fieldset class="filter" aria-label="Show features about" data-needs-script hidden>
       <button type="button" data-topic="" aria-pressed="true">Everything</button>
       <button type="button" data-topic="play" aria-pressed="false">Sound and play</button>
@@ -92,6 +92,18 @@
       </div>
       <div class="field night">{{pause disk}}{{pause memory}}</div>
     </article>
+    <article class="tile third" data-topic="agents">
+      {{demo freeze}}
+      <div class="say"><h3>Pause from the chat bar</h3><p>Open the menu beside Multi-send to choose how to pause. The same button resumes the agent. Manager can check support, save the session and resume it on request. <a href="../#tour/suspend-and-resume/pause-menu">See the experimental controls and Manager tools</a></p></div>
+    </article>
+    <article class="tile third" data-topic="agents" id="sidebar">
+      {{demo sidebar}}
+      <div class="say"><h3>Choose your sidebar tools</h3><p>Expand a category to find its tools. Open Settings, then Sidebar, to choose which tools and categories appear beside your workspaces.</p></div>
+    </article>
+    <article class="tile third" data-topic="agents">
+      {{demo hive-text}}
+      <div class="say"><h3>Read Hive as an outline</h3><p>In the development build, follow the bees across the wax cells or choose Text to read the same run as an outline. Indentation shows how the tasks fit together.</p></div>
+    </article>
     <article class="tile wide flip" data-topic="agents" id="hive">
       <div class="say">
         <h3>Follow a team at work</h3>
@@ -115,7 +127,7 @@
     </article>
     <article class="tile third" data-topic="agents">
       {{demo graph}}
-      <div class="say"><h3>See who talks to whom</h3><p>The agent graph shows each agent and its messages. Press Space to replay the Classic galaxy in 2D or 3D. Switch to Guild Hall for portraits, Platinum for desktop icons, Sortie for activity or Hive for parent connections. <a href="doc:hexu-ui.md#agent-graph">About the graph</a></p></div>
+      <div class="say"><h3>See who talks to whom</h3><p>In the development build, watch messages cross the Sortie network operations center, find agents by portrait in Guild Hall or fly over the UNIX 3D landscape inspired by <code>fsn</code>. Press Space to replay. <a href="doc:hexu-ui.md#agent-graph">About the graph</a></p></div>
     </article>
     <article class="tile third" data-topic="agents" id="past-chat">
       {{demo past-chat}}
@@ -149,7 +161,7 @@
     </article>
     <article class="tile third" data-topic="agents">
       {{shot plugins | Manager lists four enabled plugins and what each one does | (min-width: 704px) 530px, 92vw}}
-      <div class="say"><h3>Manage plugins and skills</h3><p>Ask Manager what’s enabled. Check a <a href="doc:hexu-ui.md#plugins-and-yolo-mode">plugin’s source and capabilities</a> before installing it. Update <a href="doc:hexu-ui.md#skills">bundled skills</a> and check where hexu saved the previous copies.</p></div>
+      <div class="say"><h3>Manage plugins and skills</h3><p>Ask Manager what’s enabled. Check a <a href="doc:hexu-ui.md#plugins-and-yolo-mode">plugin’s source and capabilities</a> before installing it. Update <a href="doc:hexu-ui.md#skills">bundled skills</a> and check where hexu saved the previous copies. <a href="../architecture/#wasm">Trace a button click in the experimental WebAssembly preview</a>.</p></div>
     </article>
     <article class="tile third" data-topic="agents">
       {{demo schedules}}
@@ -247,7 +259,7 @@
       <div class="say"><h3>See where disk space goes</h3><p>Inspect database sizes and reclaimable space in Resources. Check scratch files and old sessions before cleanup. On Linux, set <a href="doc:daemon.md#memory-and-cpu-limits">CPU and memory limits</a> for the daemon or individual workspaces.</p></div>
     </article>
     <article class="tile" data-topic="system">
-      {{shot statistics | Daily cost and usage by provider over the past month | (min-width: 704px) 530px, 92vw}}
+      {{shot statistics | Daily cost, total tokens and requests over the past month | (min-width: 704px) 530px, 92vw}}
       <div class="say"><h3>Track usage and spending</h3><p>Compare <a href="doc:hexu-ui.md#statistics">usage over time</a> and set <a href="doc:hexu-ui.md#budgets-and-voice">session budgets</a> in tokens or dollars. Reports can arrive late, so an agent can exceed its limit.</p></div>
     </article>
     <article class="tile" data-topic="system">
@@ -327,7 +339,7 @@
   <div class="pane">
     <svg class="payload" viewBox="0 0 100 100" role="img" aria-label="Session payload to scale: TP3 is 2% of the JSON area"><rect width="100" height="100" rx="3"/><rect y="85.6" width="14.4" height="14.4" rx="1"/></svg>
     <h3>The background service</h3>
-    <p><strong>No Node.js.</strong> It is optional and experimental. Porffor compiles it and its Paseo backend ahead of time. Manage it with the command line tool, <a href="doc:daemon.md"><code>hexu</code></a>.</p>
+    <p>In hexu 1.0, the <a href="../architecture/">Tokio gateway</a> forwards local TCP connections to the Paseo backend. The server bundle includes precompiled built-in plugins, so you can start without a compiler or Node.js. Manage it with the command line tool, <a href="doc:daemon.md"><code>hexu</code></a>.</p>
     <p>With it, the app can use a binary protocol, TP3, that sends less data. In a <a href="doc:performance-network.md#session-traffic">session benchmark</a>, TP3 sent 7,842 bytes of payload compared with 377,452 for JSON.</p>
   </div>
 </section>

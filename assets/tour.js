@@ -302,6 +302,7 @@ import { fullscreen, load, playback } from "./demo.js";
     if (event.key === "Tab") pointed = false;
     const open = tour.classList.contains("theater");
     if (!open && !tour.contains(event.target)) return;
+    if (event.key !== "Escape" && event.target.closest("[data-va-root]")) return;
     if (event.altKey || event.metaKey || event.ctrlKey) return;
     if (event.key === " " && event.repeat) return;
     if (event.key === "ArrowLeft") event.shiftKey ? jump(chapter - 1) : go(at - 1);
@@ -316,9 +317,13 @@ import { fullscreen, load, playback } from "./demo.js";
     event.preventDefault();
   });
 
+  stage.addEventListener("pointerdown", event => {
+    if (playing && event.target.closest("[data-va-root]")) inspect();
+  });
+
   let touch;
   stage.addEventListener("touchstart", event => {
-    touch = event.touches.length === 1 ? event.touches[0] : undefined;
+    touch = event.touches.length === 1 && !event.target.closest("[data-va-root]") ? event.touches[0] : undefined;
   }, { passive: true });
   stage.addEventListener("touchend", event => {
     if (!touch) return;

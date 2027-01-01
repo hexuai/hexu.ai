@@ -8,7 +8,7 @@ Install [Bun](https://bun.sh) 1.4.5 or newer. There are no packages to install.
 
 ```sh
 bun test
-bun build.ts        # writes dist/
+bun run build       # runs bun build.ts and writes dist/
 bun build.ts serve  # http://127.0.0.1:8080/, set PORT for another port
 ```
 
@@ -25,12 +25,12 @@ The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub l
 | Quoted measurements | `src/benchmarks.ts` and the numbers in `index.html` and `features.html` |
 | Links to guides | `src/guides.ts`. Each path and heading has to exist in the hexu repository. |
 | Download names and release tags | `src/releases.ts` and `DOWNLOADS` in `build.ts` |
-| [Architecture atlas](https://hexu.ai/architecture/) | `public/architecture/`. Mirror the HTML from `docs/research/daemon-atlas/` in the hexu repository. Print from the pages to export current diagrams. |
+| [Architecture atlas](https://hexu.ai/architecture/) | `public/architecture/`. Check routes and component paths against the product repositories. Use Print all after changing a route and save the result as `architecture.pdf`. |
 | Logo and font | The brand repository, `maci0/hexu-brand`. Run `bun run sync site PATH` there, which also writes `brand-source.json`. Then remake `public/favicon.ico`, `public/apple-touch-icon.png` and `assets/card.png` (from `brand/card.html`) |
 
 ## Recordings
 
-Each video is `demos/NAME.webm` with its first picture, `demos/NAME.webp`. Film the real app, built from the current `hexu-ui`, with an empty `HEXU_HOME` and invented projects, people and machines. Show one thing per video.
+Each video is `demos/NAME.webm` with its poster, `demos/NAME.webp`. Film the real app, built from the current `hexu-ui`, with an empty `HEXU_HOME` and invented projects, people and machines. Show one thing per video.
 
 - Size: 1152 × 752 points at twice the density, so 2304 × 1504 pixels. A video has to stay under 3 MB.
 - Theme: the app's dark theme, unless the scene is about another one.
@@ -41,17 +41,20 @@ ffmpeg -i film.mkv -vf format=yuv420p -c:v libvpx-vp9 -b:v 0 -crf 21 -row-mt 1 -
 ffmpeg -ss SECOND -i film.mkv -frames:v 1 -c:v libwebp -lossless 1 demos/NAME.webp
 ```
 
-Then describe what happens in `scenes.ts`, and set the length in `tour.ts`.
+Describe the scene in `scenes.ts`, add `{{demo NAME}}` to `features.html` and set the clip length in `tour.ts`. Keep existing stop slugs so saved tour links still work.
+
+Check the poster with reduced motion enabled. Play the recording through the loop and check the text in the window title, chat, menus and terminal.
 
 ## Downloads
 
 | Part | Repository | Tags |
 | --- | --- | --- |
 | Desktop app | `maci0/hexu-ui` | `hexu-ui-v*` |
-| CLI and Windows installer | `maci0/hexu-cli` | `hexu-v*` |
-| Background service | `maci0/hexu-server` | `hexu-server-v*`, `v*-hexu-*` |
+| CLI | `maci0/hexu-cli` | `hexu-v*` |
+| Windows installer | `maci0/hexu` | `hexu-installer-v*` |
+| Background service | `maci0/hexu-server` | `hexu-server-v*` |
 
-Links point to the newest release of each part. Until a repository has files for its part, the build takes them from `maci0/hexu`, then `maci0/turbopaseo`, and the page explains the old command names. A part without any release is shown as not published yet.
+The build reads each repository separately and ignores drafts, prereleases and releases with only checksums. Each platform gets its newest published CLI. If the installer has no release, the site checks the CLI releases for it. Missing files have no download link.
 
 ## Publish
 

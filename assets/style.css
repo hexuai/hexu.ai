@@ -299,6 +299,7 @@ main {
 
 .slices {
   position: relative;
+  overflow: clip;
   min-width: 0;
   height: clamp(21rem, 82vw, 34rem);
   container-type: size;
@@ -1404,6 +1405,7 @@ figcaption { margin-top: .75rem }
 
 /* Visual Ask showcase (Liquid Glass, Dark, Light, and reduced motion) */
 .visual-ask {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 1.5rem;
 }
@@ -1484,12 +1486,12 @@ figcaption { margin-top: .75rem }
 
 .va-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
   gap: 0.9rem;
 }
 
 .va-grid-compact {
-  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13.5rem, 100%), 1fr));
   gap: 0.65rem;
 }
 
@@ -1556,6 +1558,8 @@ figcaption { margin-top: .75rem }
 .va-pin-text { fill: #ffffff; font: 700 11px var(--mono) }
 .va-grid-line { stroke: var(--va-card-border); stroke-width: 1 }
 .va-cross { stroke: var(--va-accent); stroke-width: 1; stroke-dasharray: 3 3 }
+.va-pad-svg, [data-va-motion] .va-puck { touch-action: none; cursor: grab }
+.va-puck:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
 .va-puck { fill: var(--va-accent); stroke: #ffffff; stroke-width: 1.5 }
 .va-divider { stroke: var(--va-accent); stroke-width: 2 }
 .va-wire { fill: none; stroke: var(--va-accent); stroke-width: 2.2 }
@@ -1637,6 +1641,8 @@ figcaption { margin-top: .75rem }
 }
 
 .va-motion-track {
+  container-type: inline-size;
+  overflow: hidden;
   position: relative;
   height: 1.4rem;
   border-radius: 999px;
@@ -1656,19 +1662,19 @@ figcaption { margin-top: .75rem }
 
 @media (prefers-reduced-motion: no-preference) {
   .va-motion-dot {
-    animation: va-glide 2.2s cubic-bezier(0.2, 0.9, 0.25, 1) infinite alternate;
+    animation: va-glide 2.2s var(--easing, cubic-bezier(0.2, 0.9, 0.25, 1)) infinite alternate;
   }
 }
 
 @keyframes va-glide {
   from { transform: translateX(0); }
-  to { transform: translateX(9rem); }
+  to { transform: translateX(calc(100cqw - 100% - 8px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .va-motion-dot {
     animation: none;
-    transform: translateX(4.5rem);
+    transform: translateX(calc(50cqw - 50% - 4px));
   }
 }
 
@@ -1703,7 +1709,8 @@ footer {
 
 :where(footer) p:last-child {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
 }
 
 /* After every other rule for links */

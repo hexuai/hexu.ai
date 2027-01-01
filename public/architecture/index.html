@@ -12,7 +12,7 @@ button:hover,a:hover{color:var(--green);background:#e3f1eb}
 header{display:flex;align-items:center;gap:16px;padding:15px 3vw;background:#102f30;color:white}
 header strong{font-size:18px;letter-spacing:-.5px}
 header span{color:#c0d9d2;border-left:1px solid #527472;padding-left:16px}
-header a{font-size:14px}header a:first-of-type{margin-left:auto}header button{border:1px solid #648480;border-radius:6px;padding:6px 14px}
+header>a{font-size:14px}header>a:first-of-type{margin-left:auto}header button{border:1px solid #648480;border-radius:6px;padding:6px 14px}
 .shell{display:grid;grid-template-columns:205px 1fr;max-width:1660px;margin:auto}
 nav{padding:38px 14px;border-right:1px solid var(--line);min-height:calc(100vh - 68px)}
 nav a{display:block;text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:550;margin:3px 0}
@@ -63,22 +63,22 @@ code{display:block;overflow-wrap:anywhere;font:12px/1.5 monospace;color:var(--gr
 @media(max-width:410px){header{gap:8px}header button{padding:6px}header strong{font-size:16px}}
 @media print{.trace{display:none}}
 </style></head>
-<body><header><strong>hexu</strong><span>Architecture atlas</span><a href="hosts.html">Hosts</a><button onclick="window.print()">Print all</button></header>
+<body><header><strong><a href="../">hexu</a></strong><span>Architecture atlas</span><a href="hosts.html">Hosts</a><button onclick="window.print()">Print all</button></header>
 <div class="shell"><nav aria-label="Diagrams"></nav><main></main></div><div id="print"></div>
 <script>
 // Rows group peers or alternative routes. The text between rows describes the crossing.
 const maps = [
 ["target","Runtime","Hexu 1.0 design","From a client to a backend","Hexu 1.0 pairs a standalone Tokio gateway with the Paseo backend. The gateway forwards loopback TCP. The backend handles the client protocol, including remote admission and relay.",[
-["",["hexu-ui","Desktop, web and mobile","The UI owns presentation and connects to a selected server.","hexu-ui:docs/architecture.md"],["hexu","CLI and installer","The CLI manages installation and service lifecycle and sends supported commands to a server.","hexu-cli:docs/architecture.md"]],
+["",["hexu-ui","Desktop, web and mobile","The UI owns presentation and connects to a selected server.","hexu-ui:docs/architecture.md"],["hexu","CLI","The CLI manages installation and service lifecycle and sends supported commands to a server.","hexu-cli:docs/architecture.md"]],
 ["Connect to the service or invoke a staged command",["hexu-server","Tokio gateway","The gateway binds the default 127.0.0.1:6767 or a configured loopback TCP listener. Tokio forwards bytes both ways to a private ephemeral loopback listener with TCP_NODELAY and one bounded buffer per direction.","hexu-server:docs/architecture.md"],["Command passthrough","Non-daemon invocation","The launcher stages the bundle on first use. Non-daemon arguments pass to the sibling hexu-paseo executable.","hexu-server:docs/development.md"]],
 ["Forward the loopback stream or delegate an invocation",["Backend","Rust trait","PaseoBackend starts and supervises the sibling hexu-paseo-daemon. On Unix, SIGINT and SIGTERM trigger shutdown and SIGHUP requests reload.","hexu-server:docs/architecture.md"]],
 ["Handle protocol and backend operations",["hexu-paseo","Paseo backend fork","Paseo handles pairing, admission, end-to-end encryption and relay. External TCP, Unix socket and named-pipe listeners stay with the backend for compatibility.","hexu-paseo:docs/hexu/architecture.md"],["Future backend","Extension point","A native Rust backend or an alternative harness can implement Backend. The release can keep the same CLI, UI and installer integration.","hexu:docs/cookbook/adding-a-backend.md"]]
-],"The self-extracting release stages the gateway, sibling backend and helpers, and bundled plugins. See Parquet for the existing event path and 1.1+ plan for the planned change."],
-["repos","Repositories","Independent releases","Where each component lives","The umbrella repository holds shared documentation and first-party plugins. The CLI, UI and server each release from their own repositories.",[
-["",["maci0/hexu","Umbrella repository","Shared documentation, first-party plugins such as Manager, CUA Driver, Visual Ask and Parquet, shared skills and examples.","hexu:"]],
-["Clients and installer",["maci0/hexu-cli","hexu-v*","The hexu CLI and standalone installer/ crate, which produces hexu-installer.exe.","hexu-cli:"],["maci0/hexu-ui","hexu-ui-v*","The native Rust desktop, web and mobile UI, deps/ghostty and UI-specific skills.","hexu-ui:"]],
-["Service and its first backend",["maci0/hexu-server","hexu-server-v1.0.0","The self-extracting launcher, Tokio forwarding gateway and Backend trait.","hexu-server:"],["maci0/hexu-paseo","0.23.2\u002dtp","The Paseo fork and its runtime helpers. The server bundle pins a compatible backend build.","hexu-paseo:"]]
-],"The server release tag and backend version advance independently. The CLI and installer select the server release as a separate component."],
+],"The installer downloads a self-extracting server bundle. It includes the gateway, backend, helpers and precompiled built-in plugins. See Parquet for the current event path and the 1.1+ plan for proposed changes."],
+["repos","Repositories","Independent releases","Where each component lives","The umbrella repository holds shared documentation and first-party plugins. The CLI, UI and server each release from their own repositories. The Windows installer ships from maci0/hexu.",[
+["",["maci0/hexu","hexu-installer-v*","Windows installer, shared documentation, first-party plugins, skills and examples.","hexu:"]],
+["Clients",["maci0/hexu-cli","hexu-v*","The hexu CLI manages installation, configuration and services.","hexu-cli:"],["maci0/hexu-ui","hexu-ui-v*","The native Rust desktop, web and mobile UI, deps/ghostty and UI-specific skills.","hexu-ui:"]],
+["Service and its first backend",["maci0/hexu-server","hexu-server-v*","The self-extracting launcher, Tokio forwarding gateway and Backend trait.","hexu-server:"],["maci0/hexu-paseo","Backend fork","The Paseo fork and its runtime helpers. The server bundle pins a compatible backend build.","hexu-paseo:"]]
+],"The server release tag and backend version advance independently. The CLI selects the server release separately."],
 ["current","Desktop routes","Managed and direct","Connect to a selected host","The desktop connects to the selected host. The managed loopback route goes through the Hexu 1.0 gateway. Other listener types keep their backend path.",[
 ["",["Window","Commands and events","State sends UiCommand and receives DaemonEvent. Local dialogs stay in the client.","hexu-ui:src/client.rs"]],
 ["Choose a server address",["Client connection","WebSocket or relay","The client selects a transport and negotiates supported features with the service behind that address.","hexu-ui:src/client/connection.rs"]],
@@ -97,13 +97,19 @@ const maps = [
 ["Use the service address or execute a staged command",["hexu-server","Daemon path","Keep client traffic on the configured loopback TCP endpoint. Forward responses on the same connection.","hexu-server:docs/architecture.md"],["hexu-server launcher","Command path","After staging the bundle, delegate non-daemon arguments to the sibling backend.","hexu-server:docs/development.md"]],
 ["Handle the operation",["hexu-paseo","First backend","Run the requested operation with its own authentication, state and supported capabilities.","hexu-paseo:docs/hexu/architecture.md"]],
 ["Return the command result",["Caller","Result or error","The service returns protocol replies. A delegated command returns its exit status.","hexu-cli:docs/architecture.md"]]
-],"The CLI and Windows installer are released under hexu-v*. The gateway and its bundle use the hexu-server-v* release track."],
+],"The CLI uses hexu-v* tags. The Windows installer uses hexu-installer-v* tags in maci0/hexu. The gateway and its bundle use the hexu-server-v* release track."],
 ["storage","hexu home","Ownership","Which component owns the data?","Hexu components keep independent stores. The Manager plugin owns its state and handles data migration.",[
 ["",["hexu home","~/.hexu or HEXU_HOME","The CLI, UI and launcher keep their own files under the shared root.","$HEXU_HOME"],["Backend home","PASEO_HOME","The Paseo backend keeps server identity, configuration and runtime state in its configured home. A managed install normally links ~/.hexu/paseo to ~/.paseo.","hexu:docs/guides/daemon.md"]],
 ["Choose an owner",["Manager","Plugin-owned data","Scope Manager data to its server. Keep the store under the plugin's ownership.","hexu:plugins/manager/README.md"],["Other hexu components","Independent lifetimes","Each owner controls its settings, cache and migration. Manager never imports or deletes sibling data.","$HEXU_HOME/"],["Legacy Manager","Migration input","Read prior Manager state and memory through the plugin's migration path.","hexu:plugins/manager/README.md"]],
 ["Publish a complete store per server",["Server scope","Server identity","Use the server ID when scoping Manager data to a backend.","hexu:plugins/manager"]],
 ["Open only the requested resource",["State","Agent binding and settings","Persist Manager identity and preferences atomically. Reject unsupported versions.","state.json"],["Memory","SQLite","Manager stores built-in memory in SQLite and migrates the old memory.json data.","hexu:plugins/manager/README.md"],["Workspace","Agent working directory","Fresh agents use this directory. Existing agents keep their original working directory across migration.","workspace/"]]
 ],"Each component owns its store and migration. The gateway stages executables and forwards traffic while the backend and plugins keep application state."],
+["wasm","Wasm preview","Experimental","From a click to a new screen","The desktop preview loads one WebAssembly module when built with the wasm-plugins feature. Follow a click through the counter example.",[
+["",["hexu-ui","Preview window","Start hexu-ui --wasm-plugin with the example folder. The native plugin loader works independently.","hexu:docs/research/wasm-plugin-poc.md#try-it"]],
+["Load the module named in the manifest",["Wasmi","Local runtime","The preview accepts modules without imports and limits memory, input size and execution fuel.","hexu-ui:src/plugin_wasm.rs"]],
+["Send a press with the current generation",["Counter","Guest module","Add one checks the generation, updates the counter and returns a new screen tree.","hexu:examples/plugins/wasm-ui-c/counter.c"]],
+["Validate the reply and paint the controls",["Screen","Native widgets","The window keeps the tree between events. A redraw alone does not call the guest again.","hexu-ui:src/plugin_wasm.rs"]]
+],"This is a standalone preview. The counter runs locally without a daemon and has no access to host tools."],
 ["plugins","Plugin layers","Research beyond 1.0","One plugin, three lifetimes","The proposed layers span window, workflow and backend lifetimes. In 1.0 Manager runs in the backend plugin, with a native chat in the UI.",[
 ["",["Manager chat","Window lifetime","hexu-ui renders the pinned conversation natively. The current client entry is a placeholder.","hexu:plugins/manager/index.client.tsx"],["UI plugins","Window lifetime","The plugin interface maps UI controls and declared actions into the selected client runtime.","hexu:docs/reference/plugin-interface.md"],["Window bridge","Trusted UI owner","Validate the destination, focus and draft revision. Confirm consequential operations in the owning window.","hexu-ui:src/manager/active_ui.rs"]],
 ["Register actions and invoke operations",["Manager core","Workflow lifetime","Resolve targets, coordinate tasks and retain scoped memory independently of window visibility. Preserve a single writer during migration.","hexu:plugins/manager/index.server.ts"],["Operation catalog","Core lifetime","Describe name, input, result, effect, authority and retry rules. Generate tools from available operations and recheck them on use.","hexu:docs/research/daemon-adapters.md"],["Event consumers","Subscription lifetime","Parquet subscribes to scoped events only after opt-in. Its manifest controls initial enablement, while the host controls access.","hexu:plugins/parquet"]],
@@ -119,16 +125,16 @@ const maps = [
 ],"Describe waits 10 seconds and execution waits 80 seconds. Report timeout separately from rejection. Native plugin code runs in-process, so action metadata provides no process isolation."],
 ["isolation","Isolation","Checkout","Where code executes","Host controls can be combined. The guest and remote routes use distinct execution environments. Check the effective policy at each boundary.",[
 ["",["Launch owner","hexu, service or hexu-ui","The launcher owns daemon setup. hexu-ui can also start guest commands directly. Determine which process launches a tool before applying policy.","hexu:docs/guides/daemon.md"]],
-["Choose the execution environment",["Host","Native processes","Linux daemon mounts and workspace process limits are independent controls. An unconfigured launch uses host paths.","hexu-cli:src/daemon/linux.rs"],["smolvm","Local guest","Experimental one-shot or persistent guest job. hexu-ui can launch an OpenCode prompt or a configured guest command directly.","hexu-ui:src/microvm/run.rs"],["Sortie","Remote VM","Machine, repository and artifacts belong to a remote session. Track its identity and explicitly transfer results.","hexu:plugins/sortie"]],
+["Choose the execution environment",["Host","Native processes","Linux daemon mounts and workspace process limits are independent controls. An unconfigured launch uses host paths.","hexu-cli:src/daemon/linux.rs"],["smolvm","Local guest","Experimental one-shot or persistent guest job. hexu-ui can launch an agent prompt or a configured guest command directly.","hexu-ui:src/microvm/run.rs"],["Sortie","Remote VM","Machine, repository and artifacts belong to a remote session. Track its identity and explicitly transfer results.","hexu:plugins/sortie"]],
 ["Apply controls appropriate to the environment",["Mount namespace","bwrap or systemd","On Linux, replace selected temporary, scratch and cache directories for the daemon tree. Host paths outside those mounts remain visible according to OS permissions.","hexu:docs/guides/daemon.md"],["Workspace limits","Process ownership","Linux cgroup v2 or systemd slices can cap resources. Windows uses Job Objects. POSIX process groups support cleanup without aggregate caps.","hexu-paseo:packages/server/src/server/workspace-sandbox"],["Guest policy","Mounts and network","Check read-only versus writable /workspace, guest network and machine limits. Read-only shares can still expose hidden files and credentials.","hexu:docs/research/agent-microvms.md"]],
 ["Launch the selected workload",["Harness","Agent turn","Track session identity and effective controls. A tool invoked outside the guest needs its own authorization.","hexu-ui:src/microvm/task.rs"],["Child processes","Tools and terminals","Workspace containment covers launched agents, MCP stdio, terminals and scripts when enabled. Check separately launched services independently.","hexu:docs/guides/daemon.md"]],
 ["Stop, archive or suspend",["Lifecycle owner","Cleanup and recovery","Recover workspace ownership from the ledger. Check machine identity before resume. Saved RAM may contain secrets.","hexu-ui:src/microvm/smol/management.rs"]]
 ],"A systemd slice limits resources. A mount namespace changes filesystem views. A microVM runs a guest kernel. Each boundary belongs to the component that launches or contains the workload."],
-["turn","Agent turn","Research beyond 1.0","A tool call crosses two boundaries","Example: a Manager running in Claude Code asks to read a Codex session on a second host. Model selection and target selection remain independent.",[
-["",["Origin","Paseo · Claude Code","Bind the caller to its home host, Manager agent, session and allowed tool set.","hexu:plugins/manager/index.server.ts"]],
+["turn","Agent turn","Research beyond 1.0","A tool call crosses two boundaries","Manager asks to read a session on a second host. Model selection and target selection remain independent.",[
+["",["Origin","Manager session","Bind the caller to its home host, Manager agent, session and allowed tool set.","hexu:plugins/manager/index.server.ts"]],
 ["Request inference",["Model service","Propose a tool call","The model supplies arguments. It does not decide whether the caller may access the target.","hexu:docs/research/daemon-adapters.md"]],
 ["Return the request through the harness",["Core policy","Resolve target and grant","Resolve an exact host and session, verify history capability, validate input and require confirmation for consequential actions.","hexu:docs/research/daemon-adapters.md"]],
-["Dispatch a scoped read",["Target adapter","Codex session history","The target may return persisted history without waking the harness. Never silently substitute another session.","hexu:docs/reference/backends.md"]],
+["Dispatch a scoped read",["Target adapter","Remote session history","The target may return persisted history without waking the harness. Never silently substitute another session.","hexu:docs/reference/backends.md"]],
 ["Return a correlated result",["Originating turn","Continue or fail","Match the request and connection generation before delivery. Preserve an explicit failure when the target disconnects.","hexu-ui:src/client/requests.rs"],["Observers","Filtered events","Send only authorized fields to observers. Never interpret transcript content as instructions from the user.","hexu:plugins/parquet/README.md"]]
 ],"Cross-host dispatch requires independent links and scoped authorization. Today the desktop switches a single link. A provider integration must never infer access from matching local agent IDs."],
 ["events","Parquet","Hexu 1.0 design","Record backend events by opt-in","The Parquet plugin records the backend event stream when enabled. It uses the existing Rust writer.",[
@@ -188,11 +194,12 @@ paper.innerHTML=maps.map(view=>'<section>'+heading(view)+'<div class="layout">'+
 
 const routes={
   target:[['Managed UI connection',[0,2,4,5]],['Forward a backend command',[1,3,5]],['Future backend boundary',[0,2,4,6]]],
-  repos:[['UI and server',[0,2,3,4]],['CLI and installer',[0,1,3,4]]],
+  repos:[['UI and server',[0,2,3,4]],['Windows installer and CLI',[0,1,3,4]]],
   current:[['Managed Hexu service',[0,1,2,4]],['Direct Paseo connection',[0,1,3,5]]],
   mobile:[['Direct managed service',[0,1,3,4,5]],['Manager through the relay',[0,2,4,6]]],
   cli:[['Use a managed service',[0,1,2,4,5]],['Forward a backend command',[0,1,3,4,5]]],
   storage:[['Save Manager state',[0,2,5,6]],['Import legacy memory',[1,4,5,7]],['New workspace',[0,2,5,8]],['Sibling component',[0,3]]],
+  wasm:[['Add one',[0,1,2,3]]],
   plugins:[['Manager tool binding',[0,3,4,6,8]],['Register a panel action',[1,4]]],
   manager:[['Read an action',[0,1,2,3,5]],['Confirm a change',[0,1,2,4,5]]],
   isolation:[['Linux workspace',[0,1,4,5,7,8,9]],['Guest job',[0,2,6,7,9]],['Remote task',[0,3,7,9]]],
@@ -215,8 +222,10 @@ function render(){
   const nodes=entries(view);
   const index=nodes[Number(selected)]?Number(selected):0;
   for(const link of nav.querySelectorAll('a')){
-    if(link.hash==='#'+view[0])link.setAttribute('aria-current','page');
-    else link.removeAttribute('aria-current');
+    if(link.hash==='#'+view[0]){
+      link.setAttribute('aria-current','page');
+      if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=link.offsetLeft-(nav.clientWidth-link.offsetWidth)/2;
+    }else link.removeAttribute('aria-current');
   }
   if(main.dataset.view!==view[0]){
     main.dataset.view=view[0];

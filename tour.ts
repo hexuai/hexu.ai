@@ -46,8 +46,10 @@ export const tour: Chapter[] = [
     summary: "Click the pause button in the chat bar or ask Manager. Freeze an agent in memory for a short break, or suspend it to disk and resume after a restart. This is an experiment. It needs a plugin and an app newer than 1.1.14-2.",
     guide: "plugins/agent-freeze/README.md#setup-and-use",
     steps: [
+      { label: "Chat bar controls", slug: "pause-menu", seconds: 12, demo: "freeze" },
       { label: "Freeze in memory", slug: "freeze-in-memory", seconds: 8, pause: "memory" },
       { label: "Suspend to disk", slug: "suspend-to-disk", seconds: 10, pause: "disk" },
+      { label: "Ask Manager", slug: "manager-freeze", seconds: 6, shot: "manager-freeze", gallery: true, alt: "Manager explains what a session checkpoint keeps, then suspends Checkout totals to disk" },
     ],
   },
   {
@@ -95,16 +97,17 @@ export const tour: Chapter[] = [
     guide: "hexu-ui.md#computer-use",
     steps: [
       { label: "Take control and hand back", slug: "take-control-and-hand-back", seconds: 8, demo: "cua" },
-      { label: "Control the desktop", slug: "control-the-desktop", seconds: 5, shot: "control", alt: "Computer Use shows the isolated desktop and the Hand back button" },
+      { label: "Control the desktop", slug: "control-the-desktop", seconds: 5, shot: "control", alt: "Computer Use shows a calculator on the desktop and the Hand back button" },
     ],
   },
   {
     label: "Hive",
     slug: "hive",
     title: "Trace a Hive run",
-    summary: "Open the workspace tab and switch from Activity to Execution timeline. Compare nested tasks and the time spent on each worker and review attempt. Right-click a task to inspect the result or open its chat.",
+    summary: "The development build adds bees and a Text outline. Switch from Activity to Execution timeline. Compare nested tasks and the time spent on each worker and review attempt. Right-click a task to inspect the result or open its chat.",
     guide: "hexu-ui.md#hive",
     steps: [
+      { label: "Bees and Text", slug: "hive-text", seconds: 10, demo: "hive-text" },
       { label: "Timeline and task menus", slug: "execution-timeline", seconds: 13, demo: "spydr-timeline" },
       { label: "Run options and vertical tabs", slug: "run-options", seconds: 5, shot: "spydr-launch", alt: "The compact Hive form beside the vertical tabs, with split depth, worker counts and task limits expanded" },
     ],
@@ -141,17 +144,17 @@ export const tour: Chapter[] = [
       { label: "Drag to split", slug: "drag-to-split", seconds: 4, shot: "split-pane", alt: "Dragging a chat tab to the edge of the current pane" },
       { label: "Swap panes", slug: "swap-panes", seconds: 4, shot: "reorder-pane", alt: "Two chats side by side after swapping pane positions" },
       { label: "Quake-style Quick Terminal", slug: "quake-style-quick-terminal", seconds: 12, demo: "quick-terminal" },
-      { label: "Review the checkout fix", slug: "review-the-checkout-fix", seconds: 5, shot: "split", alt: "A checkout conversation beside the order summary in a browser and the passing tests in a terminal" },
+      { label: "Review the checkout fix", slug: "review-the-checkout-fix", seconds: 5, shot: "split", alt: "A checkout conversation beside five passing tests in a terminal" },
     ],
   },
   {
     label: "Agents",
     slug: "agents",
     title: "Run a team of agents",
-    summary: "Split the work, trace messages and let a judge compare two answers. Each author keeps a distinct pixel portrait on the Workspace Board.",
+    summary: "Preview Sortie, Guild Hall and UNIX 3D in the development build. Split the work or let a judge compare two answers. Each author keeps a distinct pixel portrait on the Workspace Board.",
     guide: "hexu-ui.md#workspace-board",
     steps: [
-      { label: "Agent Graph", slug: "agent-graph", seconds: 8, demo: "graph" },
+      { label: "Agent Graph", slug: "agent-graph", seconds: 18, demo: "graph" },
       { label: "Agent Arena", slug: "agent-arena", seconds: 16, demo: "arena" },
       { label: "Hive", slug: "hive", seconds: 19.5, demo: "spydr" },
       { label: "Workspace Board", slug: "workspace-board", seconds: 10.5, demo: "board" },
@@ -172,9 +175,10 @@ export const tour: Chapter[] = [
     label: "Workspaces",
     slug: "workspaces",
     title: "Manage workspaces",
-    summary: "Check live host status in the sidebar. Start a fresh agent on a schedule or send a heartbeat to an existing agent. Review quiet workspaces in Sweep after a week.",
+    summary: "Choose tool categories in Sidebar settings and check live host status. Start a fresh agent on a schedule or send a heartbeat to an existing agent. Review quiet workspaces in Sweep after a week.",
     guide: "hexu-ui.md#schedules",
     steps: [
+      { label: "Sidebar tools and categories", slug: "sidebar-tools", seconds: 10, demo: "sidebar" },
       { label: "Live host status", slug: "host-picker", seconds: 9, demo: "hosts" },
       { label: "Schedules and heartbeats", slug: "schedules-and-heartbeats", seconds: 9, demo: "schedules" },
       { label: "Sweep idle workspaces", slug: "sweep-idle-workspaces", seconds: 8, demo: "sweep" },
@@ -187,8 +191,8 @@ export const tour: Chapter[] = [
     summary: "Compare five-hour and weekly limits across accounts. See which account gets the next agent and when each quota resets.",
     guide: "hexu-ui.md#subscriptions",
     steps: [
-      { label: "Dark", slug: "subscriptions-dark", seconds: 5, theme: "dark", shot: "subscriptions", alt: "Accounts with quotas, credits and a banked reset" },
-      { label: "Light", slug: "subscriptions-light", seconds: 5, theme: "light", shot: "subscriptions-light", alt: "Account limits, routing priorities and reset times in the light theme" },
+      { label: "Dark", slug: "subscriptions-dark", seconds: 5, theme: "dark", shot: "subscriptions", alt: "Accounts with usage bars and quota reset times" },
+      { label: "Light", slug: "subscriptions-light", seconds: 5, theme: "light", shot: "subscriptions-light", alt: "Account limits and reset times in the light theme" },
     ],
   },
   {
@@ -228,7 +232,7 @@ export const tour: Chapter[] = [
     summary: "Find the backend in the starred row. On Linux, follow memory pressure, filter the Auto-optimize log and restore priority. Inspect cgroup limits and database storage.",
     guide: "hexu-ui.md#resources-and-cleanup",
     steps: [
-      { label: "Pressure, decisions and Restore", slug: "inspect-resource-use", seconds: 14, demo: "resources" },
+      { label: "Pressure and scheduling decisions", slug: "inspect-resource-use", seconds: 14, demo: "resources" },
       { label: "Daemon limits", slug: "daemon-limits", seconds: 5, shot: "daemon-limits", gallery: true, alt: "CPU and memory caps in Local daemon settings" },
       { label: "Workspace limits", slug: "workspace-limits", seconds: 5, shot: "workspace-limits", gallery: true, alt: "A Linux control group limits memory, CPU, swap and tasks per workspace" },
       { label: "Database details", slug: "database-details", seconds: 5, shot: "database", gallery: true, alt: "Database sizes, reclaimable space and maintenance controls in Resources" },
@@ -241,11 +245,11 @@ export const tour: Chapter[] = [
     summary: "Start with a crash log or file a bug with screenshots. An agent investigates in a separate checkout. hexu redacts reports before publishing.",
     guide: "hexu-ui.md#bug-reports",
     steps: [
-      { label: "From crash log to draft PR", slug: "from-crash-log-to-draft-pr", seconds: 16, demo: "triage" },
-      { label: "Crash log", slug: "crash-log", seconds: 4, shot: "triage-crash", gallery: true, alt: "A crash report for closing the last tab with the option to investigate" },
-      { label: "Reproduce and diagnose", slug: "reproduce-and-diagnose", seconds: 5, shot: "triage-cause", gallery: true, alt: "A reproduced crash, its cause and an issue draft with two private paths removed" },
+      { label: "From crash log to draft PR", slug: "from-crash-log-to-draft-pr", seconds: 20, demo: "triage" },
+      { label: "Crash log", slug: "crash-log", seconds: 4, shot: "triage-crash", gallery: true, alt: "A crash log with the option to investigate an arithmetic overflow" },
+      { label: "Reproduce and diagnose", slug: "reproduce-and-diagnose", seconds: 5, shot: "triage-cause", gallery: true, alt: "A draft issue with steps to reproduce the crash and one path removed" },
       { label: "Request a fix", slug: "request-a-fix", seconds: 4, shot: "triage-fix", gallery: true, alt: "The open issue and the prompt to write a fix in a separate checkout" },
-      { label: "Review the draft PR", slug: "review-the-draft-pr", seconds: 5, shot: "triage-pr", gallery: true, alt: "Proposed pull request text and a change ready for review" },
+      { label: "Review the draft PR", slug: "review-the-draft-pr", seconds: 5, shot: "triage-pr", gallery: true, alt: "The proposed change to keep a tab open, ready for review before opening a pull request" },
     ],
   },
   {
