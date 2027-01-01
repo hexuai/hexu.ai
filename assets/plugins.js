@@ -128,21 +128,26 @@ async function getJson(path) {
 
 function start(grid) {
   const filter = document.querySelector(".filter");
+  const browse = filter.closest(".browse");
   const search = document.querySelector("#plugin-search");
   const count = document.querySelector("[data-count]");
+  const reset = document.querySelector("[data-reset-search]");
   let topic = "";
 
   const reveal = () => {
     for (const element of document.querySelectorAll("[data-needs-script]")) element.hidden = false;
   };
   const apply = () => {
+    const plugins = grid.querySelectorAll(".plugin");
+    browse.hidden = plugins.length === 0;
     let shown = 0;
-    for (const plugin of grid.querySelectorAll(".plugin")) {
+    for (const plugin of plugins) {
       plugin.hidden = !matches(plugin.dataset, topic, search.value);
       if (!plugin.hidden) shown++;
     }
     for (const button of filter.children) button.ariaPressed = String(button.dataset.topic === topic);
-    count.textContent = `${shown} ${shown === 1 ? "plugin" : "plugins"}`;
+    count.textContent = shown === 0 ? "No matching plugins" : `${shown} ${shown === 1 ? "plugin" : "plugins"}`;
+    reset.hidden = shown !== 0;
   };
 
   filter.addEventListener("click", event => {
@@ -152,6 +157,12 @@ function start(grid) {
     apply();
   });
   search.addEventListener("input", apply);
+  reset.addEventListener("click", () => {
+    topic = "";
+    search.value = "";
+    search.focus();
+    apply();
+  });
 
   grid.addEventListener("click", async event => {
     const button = event.target.closest("[data-copy]");
