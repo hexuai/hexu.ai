@@ -339,7 +339,7 @@
   <div class="pane">
     <svg class="payload" viewBox="0 0 100 100" role="img" aria-label="Session payload to scale: TP3 is 2% of the JSON area"><rect width="100" height="100" rx="3"/><rect y="85.6" width="14.4" height="14.4" rx="1"/></svg>
     <h3>The background service</h3>
-    <p>In hexu 1.0, the <a href="../architecture/">Tokio gateway</a> forwards local TCP connections to the Paseo backend. The server bundle includes precompiled built-in plugins, so you can start without a compiler or Node.js. Manage it with the command line tool, <a href="doc:daemon.md"><code>hexu</code></a>.</p>
+    <p><strong>No Node.js.</strong> It runs your agents and terminals. The built-in plugins are precompiled, so you can start without a compiler. It is optional. Manage it with the command line tool, <a href="doc:daemon.md"><code>hexu</code></a>. <a href="../architecture/">See how it works</a>.</p>
     <p>With it, the app can use a binary protocol, TP3, that sends less data. In a <a href="doc:performance-network.md#session-traffic">session benchmark</a>, TP3 sent 7,842 bytes of payload compared with 377,452 for JSON.</p>
   </div>
 </section>
