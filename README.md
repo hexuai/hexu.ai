@@ -28,6 +28,21 @@ The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub l
 | [Architecture atlas](https://hexu.ai/architecture/) | `public/architecture/`, a copy of `docs/research/daemon-atlas/` in the hexu repository |
 | Logo and font | The brand repository, `maci0/hexu-brand`. Run `bun run sync site PATH` there, which also writes `brand-source.json`. Then remake `public/favicon.ico`, `public/apple-touch-icon.png` and `assets/card.png` (from `brand/card.html`) |
 
+## Recordings
+
+Each video is `demos/NAME.webm` with its first picture, `demos/NAME.webp`. Film the real app, built from the current `hexu-ui`, with an empty `HEXU_HOME` and invented projects, people and machines. Show one thing per video.
+
+- Size: 1152 × 752 points at twice the density, so 2304 × 1504 pixels. A video has to stay under 3 MB.
+- Theme: the app's dark theme, unless the scene is about another one.
+- Encoding: VP9 without sound, and a lossless WebP picture from a moment that explains the scene.
+
+```sh
+ffmpeg -i film.mkv -vf format=yuv420p -c:v libvpx-vp9 -b:v 0 -crf 21 -row-mt 1 -an demos/NAME.webm
+ffmpeg -ss SECOND -i film.mkv -frames:v 1 -c:v libwebp -lossless 1 demos/NAME.webp
+```
+
+Then describe what happens in `scenes.ts`, and set the length in `tour.ts`.
+
 ## Downloads
 
 | Part | Repository | Tags |
