@@ -29,7 +29,7 @@ export const demos = {
   reload: "Reload the daemon from a terminal and continue testing in the same shell",
   "frame-timing": "Hover over the frame counter for timing details, then open quick settings, select 360 FPS and toggle Motion",
   themes: "Switch a shipping conversation from Aero to Liquid Glass, Windows 2000, XP Luna, Mac OS 9 Platinum, Light and Dark",
-  zen: "Enter Zen Mode as the panels slide away and the glass fades to gray, then restore the full workspace",
+  zen: "Enter Zen Mode as the panels slide away and the window turns to paper, then restore the full workspace",
 };
 
 export type Demo = keyof typeof demos;

@@ -272,7 +272,7 @@ test("the OS selector defaults to Linux and keeps the shell installer on macOS",
   expect(html).toContain("<h3><code>hexu</code></h3>");
   expect(html).toContain("hexu term");
   expect(html).toContain("hexu events");
-  expect(html).toContain("<h3><code>hexud</code></h3>");
+  expect(html).toContain("<h3>Background service</h3>");
   expect(html).toContain("Its backend is Paseo, compiled with Porffor.");
 });
 

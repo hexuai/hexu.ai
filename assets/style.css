@@ -352,18 +352,9 @@ main {
     radial-gradient(70% 70% at 30% 100%, #7f8cf5, transparent 72%),
     #a9c6f7;
 }
-.slice.dark {
-  background:
-    radial-gradient(60% 50% at 38% 0%, #3b3fc4, transparent 72%),
-    radial-gradient(60% 55% at 62% 100%, #0f8f8c, transparent 72%),
-    #090d24;
-}
-.slice.light {
-  background:
-    radial-gradient(60% 60% at 100% 0%, #ffd84a, transparent 72%),
-    radial-gradient(70% 60% at 90% 100%, #ff6a1c, transparent 75%),
-    #ffa63d;
-}
+.slice.dark { background: var(--navy) }
+/* No amber here: the pane below has it. */
+.slice.light { background: #d3dae7 }
 .slice button { bottom: .8rem; height: 2.1rem; border-radius: 2rem; background: #ffffff8c; box-shadow: inset 0 0 0 1px #ffffff8c, 0 6px 20px #0a112233; color: #121b2c }
 .slice.dark button { background: #0a112299; box-shadow: inset 0 0 0 1px #ffffff38; color: #fff }
 
@@ -437,7 +428,6 @@ main {
   background: linear-gradient(112deg, #ffcb1a, #ff9a14 48%, #ff6a1c);
   color: var(--ink);
 }
-.amber h2 { max-width: none; font-size: clamp(2.6rem, 6.4vw, 6.6rem); letter-spacing: -.055em; line-height: .92 }
 .amber .race { margin-top: clamp(2rem, 5vw, 4.5rem) }
 .amber .foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem }
 .amber .replay { border: 0; border-radius: 3rem; background: var(--ink); color: #fff }
@@ -464,16 +454,15 @@ main {
 }
 
 /* Choose your setup */
-.parts h3 { margin-top: auto; font-size: 1.5rem }
+.parts h3 { margin-top: auto }
 .parts h3 ~ p { color: var(--quiet) }
 .parts :is(strong) { color: var(--ink) }
 
 /* Pinned Manager */
 .spotlight, .mirror { display: grid; gap: clamp(2rem, 4vw, 3.5rem) }
 .spotlight { overflow: hidden }
-.mirror h3 { font-size: clamp(1.6rem, 2.1vw, 2.1rem); font-stretch: 110%; font-weight: 560; letter-spacing: -.03em; line-height: 1.1 }
 .spotlight .say > p:not(.ask), .details p { color: var(--quiet) }
-.ask { margin-block: 1rem 1.25rem; font-size: 1.45rem; line-height: 1.25; text-wrap: balance; color: #8ff0dd }
+.ask { margin-block: 1rem 1.25rem; font-size: 1.45rem; line-height: 1.25; text-wrap: balance }
 .details { display: grid; gap: 1.75rem 3rem }
 .details h3 { font-size: 1.0625rem }
 .details p { margin-top: .35rem; font-size: 1rem }
@@ -705,10 +694,11 @@ main {
   border-radius: .7rem;
 }
 
-/* A wide tile is two panes: the text, and the window on the wallpaper of one of the themes. */
+/* A wide tile is two panes: the text, and the window. */
 .tile.wide { display: grid; gap: var(--gap); border-radius: 0; background: none; overflow: visible }
 .tile.wide > .say { border-radius: var(--round); background: var(--pane) }
-.tile.wide h3 { font-size: clamp(1.6rem, 2.1vw, 2.1rem); font-stretch: 110%; font-weight: 560; letter-spacing: -.03em; line-height: 1.1 }
+/* The size of a section, at its smallest: these headings stand in a narrow column. */
+:is(.tile.wide, .mirror, .preview) h3 { font-size: 1.9rem; font-stretch: 112%; font-weight: 560; letter-spacing: -.035em; line-height: 1.06 }
 .tile.wide .say h3 + p { margin-top: .9rem }
 .field {
   display: grid;
@@ -716,32 +706,9 @@ main {
   min-width: 0;
   padding: clamp(1rem, 4.5vw, 4.5rem);
   border-radius: var(--round);
+  background: var(--navy);
 }
 .field .demo { box-shadow: 0 0 0 1px #0006, 0 2.4rem 4rem -1.4rem #000b }
-.night-sky { background: radial-gradient(60% 80% at 80% 10%, #3547a8, transparent 70%), radial-gradient(70% 90% at 10% 100%, #0e7f80, transparent 70%), #0a0f2c }
-.aurora {
-  background:
-    radial-gradient(60% 90% at 12% 0%, rgb(31 209 165 / 0.55), transparent 70%),
-    radial-gradient(55% 110% at 62% 100%, rgb(15 124 158 / 0.9), transparent 72%),
-    radial-gradient(40% 70% at 96% 8%, rgb(60 214 246 / 0.5), transparent 70%),
-    #071321;
-}
-.glass {
-  background:
-    radial-gradient(38% 60% at 18% 24%, #ffffff, transparent 70%),
-    radial-gradient(42% 80% at 84% 90%, #97adf0, transparent 72%),
-    radial-gradient(36% 60% at 60% 10%, #d9e9fb, transparent 70%),
-    #bdd0ea;
-}
-.luna {
-  background:
-    radial-gradient(26% 9% at 22% 12%, #ffffffb8, transparent 72%),
-    radial-gradient(24% 8% at 80% 20%, #ffffff8a, transparent 72%),
-    radial-gradient(90% 42% at 84% 112%, #4f952d 97%, transparent 98%),
-    radial-gradient(100% 46% at 12% 112%, #7cba44 97%, transparent 98%),
-    linear-gradient(#2f6fdd, #a7d4fb 78%);
-}
-.platinum { background: repeating-conic-gradient(#768ab5 0 25%, #8196c0 0 50%) 0 0 / 4px 4px }
 
 @media (min-width: 44rem) {
   .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)) }
@@ -1183,7 +1150,6 @@ figcaption { margin-top: .75rem }
 
 .preview { display: grid; gap: 2rem clamp(2rem, 5vw, 5rem) }
 .preview .say p { color: var(--quiet) }
-.preview h3 { font-size: clamp(1.6rem, 2.1vw, 2.1rem); font-weight: 560; letter-spacing: -.03em }
 
 @media (max-width: 61.99rem) {
   .look { align-items: start; padding-bottom: 15.5rem }
