@@ -196,6 +196,7 @@ function windowsInstallerRelease({ installerRelease, cliReleases }: Releases): R
 const DOWNLOADS = [
   {
     system: "linux",
+    title: "Linux x64",
     files: [
       ["hexu-ui-linux-x64", "Desktop app"],
       ["hexu-ui-linux-x64.AppImage", "Desktop app as AppImage"],
@@ -207,6 +208,7 @@ const DOWNLOADS = [
   },
   {
     system: "macos",
+    title: "macOS",
     files: [
       ["hexu-ui-macos.dmg", "Desktop app for Apple silicon and Intel"],
       ["hexu-darwin-arm64", "CLI · Apple silicon"],
@@ -218,6 +220,7 @@ const DOWNLOADS = [
   },
   {
     system: "windows",
+    title: "Windows x64",
     files: [
       [WINDOWS_INSTALLER, "Windows installer"],
       ["hexu-ui-windows-x64.exe", "Desktop app"],
@@ -295,7 +298,7 @@ const versionOf = ({ tag_name }: Release) => tag_name.replace(/^.*-v(?=\d)/, "")
 export function downloads(releases: Releases): string {
   const { daemon, ui, earlier = [], cliReleases } = releases;
   const installer = windowsInstallerRelease(releases);
-  const columns = DOWNLOADS.map(({ system, files, note }) => {
+  const columns = DOWNLOADS.map(({ system, title, files, note }) => {
     const items = files.map(([file, label]) => {
       const isInstaller = file === WINDOWS_INSTALLER;
       if (isInstaller && !installer) return "";
@@ -316,7 +319,7 @@ export function downloads(releases: Releases): string {
         <strong>${label}</strong><small><a href="${asset.url}">${asset.name}</a>${version} · ${asset.size} MB${checksum}</small>
       </li>`;
     });
-    return `<div class="files ${system}"><ul>${items.join("")}</ul>${note ? `<p>${escapeHtml(note)}</p>` : ""}</div>`;
+    return `<div class="files ${system}"><h3 class="files-platform">${title}</h3><ul>${items.join("")}</ul>${note ? `<p>${escapeHtml(note)}</p>` : ""}</div>`;
   });
   return columns.join("");
 }

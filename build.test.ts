@@ -314,12 +314,13 @@ const release = (...names: string[]): Release => releaseWithTag("v1.0.0", names)
 /** One release that serves all three tracks. */
 const bundle = (rel: Release): Releases => ({ daemon: rel, ui: rel, cliReleases: [] });
 
-test("the OS selector defaults to Linux and keeps the shell installer on macOS", () => {
+test("the OS selector starts without a choice and offers a shell installer on macOS", () => {
   const html = page.split('id="install"')[1].split("</section>")[0];
   expect(html).toContain('role="radiogroup" aria-label="Operating system"');
   expect(html.match(/name="os" id="\w+"(?: checked)?/g)).toEqual([
-    'name="os" id="linux" checked', 'name="os" id="macos"', 'name="os" id="windows"',
+    'name="os" id="linux"', 'name="os" id="macos"', 'name="os" id="windows"',
   ]);
+  expect(html).toContain('class="platform-prompt"');
   expect(html).toContain('class="unix"');
   expect(html.replace(/<[^>]+>/g, "")).toContain("curl -fsSL https://hexu.ai/install.sh | sh");
   expect(html).toContain("{{windows-download}}");
@@ -334,9 +335,13 @@ test("the OS selector defaults to Linux and keeps the shell installer on macOS",
   for (const text of [page, features]) expect(text).not.toMatch(/tokio|porffor/i);
 });
 
-test("platform hints detect desktop systems and leave the default alone when unknown", () => {
+test("platform hints detect desktop systems and leave the choice open for other devices", () => {
   expect(detectSystem({ platform: "Win32" })).toBe("windows");
-  expect(detectSystem({ platform: "MacIntel" })).toBe("macos");
+  expect(detectSystem({ platform: "MacIntel", maxTouchPoints: 0 })).toBe("macos");
+  expect(detectSystem({ platform: "MacIntel", maxTouchPoints: 5 })).toBeUndefined();
+  expect(detectSystem({ platform: "Linux x86_64", userAgent: "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0)" })).toBeUndefined();
+  expect(detectSystem({ platform: "Linux x86_64", userAgentData: { mobile: true } })).toBeUndefined();
+  expect(detectSystem({ platform: "Linux x86_64", userAgentData: { platform: "Windows" } })).toBe("windows");
   expect(detectSystem({ userAgentData: { platform: "macOS" } })).toBe("macos");
   expect(detectSystem({ userAgent: "Mozilla/5.0 (X11; Linux x86_64)" })).toBe("linux");
   expect(detectSystem({ platform: "Linux armv8l", userAgentData: { platform: "Android" } })).toBeUndefined();

@@ -1,6 +1,8 @@
-export function detectSystem({ userAgentData, platform, userAgent }) {
-  const hints = [platform, userAgentData?.platform, userAgent];
-  if (hints.some(hint => /android|iphone|ipad|ipod/i.test(hint))) return;
+export function detectSystem({ userAgentData, platform, userAgent, maxTouchPoints }) {
+  const hints = [userAgentData?.platform, platform, userAgent];
+  if (userAgentData?.mobile || hints.some(hint => /android|iphone|ipad|ipod|\bcros\b|chrome ?os/i.test(hint))) return;
+  // iPadOS can identify as a Mac in desktop browsing mode.
+  if (platform === "MacIntel" && maxTouchPoints > 1) return;
   for (const hint of hints) {
     if (!hint) continue;
     if (/windows|^win/i.test(hint)) return "windows";
@@ -18,13 +20,15 @@ export function macChip(architecture, platform) {
 async function selectSystem() {
   const system = detectSystem(navigator);
   if (!system) return;
+  document.documentElement.dataset.installSystem = system;
   const radio = document.getElementById(system);
-  radio.checked = true;
+  const platforms = radio.closest(".platforms");
+  if (!platforms.querySelector(":checked")) radio.checked = true;
   const indicator = document.getElementById("detected");
-  radio.closest(".platforms").addEventListener("change", () => { indicator.hidden = !radio.checked; });
+  platforms.addEventListener("change", () => { indicator.hidden = !radio.checked; });
   const systemName = radio.labels[0].textContent.trim();
   indicator.textContent = `Detected operating system: ${systemName}`;
-  indicator.hidden = false;
+  indicator.hidden = !radio.checked;
   if (system !== "macos") return;
 
   let architecture;

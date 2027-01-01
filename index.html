@@ -61,8 +61,8 @@
       <a class="button" href="#install">Install hexu</a>
       <a class="button second tour-link" href="#tour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Take the tour</a>
     </div>
-    <div class="command"><pre><code>curl -fsSL <span class="command-url">https://hexu.ai/install.sh</span> | sh</code></pre></div>
-    <p class="small">For Linux x64 and macOS 13 or newer. <a href="#install">Windows and other downloads</a></p>
+    <div class="command quick-install"><pre><code>curl -fsSL <span class="command-url">https://hexu.ai/install.sh</span> | sh</code></pre></div>
+    <p class="small quick-install">For Linux x64 and macOS 13 or newer. <a href="#install">Windows and other downloads</a></p>
   </div>
   <section class="slices" aria-label="One hexu window across three themes">
     {{slices}}
@@ -181,10 +181,11 @@
     <div class="downloads" id="downloads">
       {{unpublished-note}}
       <div class="platforms" role="radiogroup" aria-label="Operating system">
-        <label><input type="radio" name="os" id="linux" checked>Linux</label>
+        <label><input type="radio" name="os" id="linux">Linux</label>
         <label><input type="radio" name="os" id="macos">macOS</label>
         <label><input type="radio" name="os" id="windows">Windows</label>
       </div>
+      <p class="platform-prompt">Choose the operating system of the computer where you’ll install Hexu.</p>
       <p id="detected" hidden></p>
       <div class="ways">
         <div>

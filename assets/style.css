@@ -1292,6 +1292,7 @@ figcaption { margin-top: .75rem }
   outline-offset: 3px;
 }
 
+.platform-prompt,
 #detected {
   margin-top: 0.5rem;
   color: var(--quiet);
@@ -1314,6 +1315,14 @@ figcaption { margin-top: .75rem }
   padding-inline: 0.65rem;
   font-size: 0.85rem;
 }
+
+:root:not([data-install-system="linux"]):not([data-install-system="macos"]) .hero .quick-install,
+.downloads:has(.platforms :checked) :is(.platform-prompt, .files-platform),
+.downloads:not(:has(.platforms :checked)) :is(.ways, .components) {
+  display: none;
+}
+
+.files-platform { margin-top: 1.5rem }
 
 .command-url { white-space: nowrap }
 
