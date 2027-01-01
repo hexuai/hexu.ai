@@ -18,10 +18,11 @@ The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub l
 
 | To change | Edit |
 | --- | --- |
-| Text and sections | `index.html` |
+| Home page | `index.html`. Keep it short: it is a pitch, and everything else belongs on the features page. |
+| [Features page](https://hexu.ai/features/) | `features.html`. Old addresses such as `/#hive` lead to sections that moved there. |
 | Recordings, themes and Visual Ask cards | `scenes.ts`, `demos/`, `images/` |
 | Tour chapters | `tour.ts` |
-| Quoted measurements | `src/benchmarks.ts` and the numbers in `index.html` |
+| Quoted measurements | `src/benchmarks.ts` and the numbers in `index.html` and `features.html` |
 | Links to guides | `src/guides.ts`. Each path and heading has to exist in the hexu repository. |
 | Download names and release tags | `src/releases.ts` and `DOWNLOADS` in `build.ts` |
 | [Architecture atlas](https://hexu.ai/architecture/) | `public/architecture/`, a copy of `docs/research/daemon-atlas/` in the hexu repository |
