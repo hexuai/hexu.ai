@@ -236,7 +236,7 @@ export function windowsDownload({ ui, cliReleases }: Releases): string {
   }
   const app = downloadAsset(ui, ...assetNames(WINDOWS_APP));
   return app ? `<a class="button" href="${app.url}">Download hexu for Windows</a>
-            <p>Double-click the downloaded file to run hexu. No installer required. Keep the file in a writable folder for updates.</p>`
+            <p>Double-click the downloaded file to run hexu. <strong>Install hexu</strong> under Settings → Updates adds it to the Start menu. Keep the file in a writable folder for updates.</p>`
     : `<a href="https://github.com/${PART_REPOS.ui}/releases">Check releases for the Windows app</a>`;
 }
 

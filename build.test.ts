@@ -271,7 +271,7 @@ test("the OS selector defaults to Linux and keeps the shell installer on macOS",
   expect(html).toContain("<h3><code>hexu</code></h3>");
   expect(html).toContain("hexu term");
   expect(html).toContain("hexu events");
-  expect(html).toContain("<h3><code>hexu-server</code></h3>");
+  expect(html).toContain("<h3>Background service</h3>");
   expect(html).toContain("Its backend is Paseo, compiled with Porffor.");
 });
 
@@ -411,7 +411,7 @@ test("each part comes from its own repository as soon as that has files for it",
   const before = await latestReleases(answer({ hexu: shared }));
   expect(tags(before)).toEqual(["tpui-v1.1.14", "hexu-v1.1.7-1", "v0.23.2-tp-11"]);
   expect(downloads(before)).not.toContain("Installer");
-  expect(windowsDownload(before)).toContain("No installer required");
+  expect(windowsDownload(before)).toContain("Install hexu</strong> under Settings");
   // The old repositories are not needed once every part has its own release.
   expect(tags(await latestReleases(answer(own)))).toEqual(tags(all));
   await expect(latestReleases(answer({ ...own, "hexu-server": 500, hexu: shared }))).rejects.toThrow("500 for the releases of maci0/hexu-server");

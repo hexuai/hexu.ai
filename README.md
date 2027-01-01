@@ -1,6 +1,6 @@
 # hexu.ai
 
-The website of [hexu](https://github.com/maci0/hexu), served by GitHub Pages at <https://hexu.ai>.
+The website of [hexu](https://github.com/maci0/hexu), a fast home for all your coding agents. GitHub Pages serves it at <https://hexu.ai>.
 
 ## Build
 

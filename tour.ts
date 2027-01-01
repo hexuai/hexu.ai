@@ -28,11 +28,11 @@ export const tour: Chapter[] = [
   {
     label: "Manager",
     slug: "manager",
-    title: "Pinned Manager",
-    summary: "Hold Ctrl+Space to ask Manager for a setting. Follow the radar ping or ask Manager to change it, open Auto-optimize or bring up a timeline. Review saved preferences in Memory.",
+    title: "Ask Manager",
+    summary: "Hold Ctrl+Space to ask Manager for a setting. Simple requests run as you let go. Follow the radar ping or ask Manager to change it, open Auto-optimize or bring up a timeline. Review saved preferences in Memory.",
     guide: "hexu-ui.md#manager",
     steps: [
-      { label: "Dictation, radar and Memory", slug: "dictation-radar-and-memory", seconds: 17, demo: "manager" },
+      { label: "Voice and radar", slug: "dictation-radar-and-memory", seconds: 12, demo: "manager" },
       { label: "Organize tabs by voice", slug: "organize-tabs-by-voice", seconds: 14, demo: "organize-tabs" },
       { label: "Find a past chat", slug: "find-a-past-chat", seconds: 12, demo: "past-chat" },
       { label: "Installed plugins", slug: "installed-plugins", seconds: 5, shot: "plugins", gallery: true, alt: "User asks pinned Manager to show installed plugins, and Manager lists four enabled plugins with descriptions" },
@@ -41,7 +41,7 @@ export const tour: Chapter[] = [
   {
     label: "Visual Ask",
     slug: "visual-ask",
-    title: "Visual Ask widgets",
+    title: "Answer with a drawing",
     summary: "Coding agents can ask questions visually with seven native widgets: Circle & Point annotation, Layout Nudger, 2D Tradeoff Pad, Swipe Diff & Variants, Flow Sketchpad, Priority Board, and Motion Curve.",
     guide: "plugins/visual-ask/README.md#supported-widgets",
     steps: [
@@ -55,7 +55,7 @@ export const tour: Chapter[] = [
     summary: "Each agent gets a groove. Minimize the record to keep listening. Click the orb to restore it or right-click for more options.",
     guide: "hexu-ui.md#vibe-mode",
     steps: [
-      { label: "From vinyl to orb", slug: "from-vinyl-to-orb", seconds: 6.5, demo: "vibe" },
+      { label: "Listen, then go back", slug: "from-vinyl-to-orb", seconds: 7, demo: "vibe" },
       { label: "Try Vibe Mode", slug: "try-vibe-mode", seconds: 5, vibe: "full" },
       { label: "Minimize to the footer", slug: "minimize-to-the-footer", seconds: 4, vibe: "dock" },
       { label: "Open the orb menu", slug: "open-the-orb-menu", seconds: 3, vibe: "menu" },
@@ -90,7 +90,7 @@ export const tour: Chapter[] = [
     label: "Hive",
     slug: "hive",
     title: "Trace a Hive run",
-    summary: "Open the workspace tab and switch from Activity to Execution Timeline. Compare nested tasks and the time spent on each worker and review attempt. Right-click a task to inspect the result or open its chat.",
+    summary: "Open the workspace tab and switch from Activity to Execution timeline. Compare nested tasks and the time spent on each worker and review attempt. Right-click a task to inspect the result or open its chat.",
     guide: "hexu-ui.md#hive",
     steps: [
       { label: "Timeline and task menus", slug: "execution-timeline", seconds: 16, demo: "spydr-timeline" },
@@ -100,7 +100,7 @@ export const tour: Chapter[] = [
   {
     label: "Sortie",
     slug: "sortie",
-    title: "Sortie cockpit",
+    title: "Watch your machines",
     summary: "Compare CPU and RAM across the fleet. Check a machine’s backend and active profile. Inspect saved hardware and network details for Libvirt machines. Open Sortie Manager in the built-in browser for the full dashboard.",
     guide: "plugins/sortie/README.md#live-stats",
     steps: [
@@ -110,7 +110,7 @@ export const tour: Chapter[] = [
   {
     label: "Chat",
     slug: "chat",
-    title: "Execution Timeline",
+    title: "See where the time went",
     summary: "Follow the reasoning in a checkout chat. Watch a subagent review overlap two test runs, then check their timing on the ruler. In the vertical rail, collapse a colored tab group and keep Manager pinned above it.",
     guide: "hexu-ui.md#agents-and-changes",
     steps: [
@@ -121,7 +121,7 @@ export const tour: Chapter[] = [
   {
     label: "Split panes",
     slug: "split-panes",
-    title: "Unified split panes",
+    title: "Put things side by side",
     summary: "Drag an agent, terminal, browser or Computer Use tab to a pane edge to split it. Drop a pane header on another pane’s center to swap them. Press Ctrl+backtick (Cmd+backtick on macOS) to toggle Quick Terminal over the split.",
     guide: "hexu-ui.md#terminals-and-browser-tabs",
     steps: [
@@ -139,10 +139,10 @@ export const tour: Chapter[] = [
     summary: "Split the work, trace messages and let a judge compare two answers. Each author keeps a distinct pixel portrait on the Workspace Board.",
     guide: "hexu-ui.md#workspace-board",
     steps: [
-      { label: "Agent Graph", slug: "agent-graph", seconds: 5, demo: "graph" },
-      { label: "Agent Arena", slug: "agent-arena", seconds: 10, demo: "arena" },
-      { label: "Hive", slug: "hive", seconds: 18, demo: "spydr" },
-      { label: "Workspace Board", slug: "workspace-board", seconds: 9, demo: "board" },
+      { label: "Agent Graph", slug: "agent-graph", seconds: 8, demo: "graph" },
+      { label: "Agent Arena", slug: "agent-arena", seconds: 16, demo: "arena" },
+      { label: "Hive", slug: "hive", seconds: 19.5, demo: "spydr" },
+      { label: "Workspace Board", slug: "workspace-board", seconds: 10.5, demo: "board" },
       { label: "Stroll", slug: "stroll", seconds: 7, demo: "stroll" },
     ],
   },
@@ -182,8 +182,8 @@ export const tour: Chapter[] = [
   {
     label: "Themes",
     slug: "themes",
-    title: "Themes and Zen Mode",
-    summary: "Watch the same conversation change themes. Enter Zen Mode to tuck away the panels and fade to gray. Pick a theme below for its launch command.",
+    title: "Make it look like yours",
+    summary: "Watch the same conversation change themes. Enter Zen Mode to hide the panels and turn the window to paper. Pick a theme below for its launch command.",
     guide: "hexu-ui.md#appearance-and-motion",
     steps: [
       { label: "Watch the themes switch", slug: "watch-the-themes-switch", seconds: 13, demo: "themes" },
@@ -200,7 +200,7 @@ export const tour: Chapter[] = [
   {
     label: "Terminals",
     slug: "terminals",
-    title: "Remote terminals",
+    title: "Work on a remote machine",
     summary: "Watch two tunnels reconnect in the Processes tab. Check the exit code on the terminal tab. Use hexu ssh with a ~/.ssh/config alias and resume after a network change. Watch a file drop that uploads the file and inserts its quoted path. Clipboard sync is opt-in.",
     guide: "hexu-ui.md#terminals-and-browser-tabs",
     steps: [
@@ -212,7 +212,7 @@ export const tour: Chapter[] = [
   {
     label: "Resources",
     slug: "resources",
-    title: "Resources and Auto-optimize",
+    title: "Keep your computer responsive",
     summary: "Find the backend in the starred row. On Linux, follow memory pressure, filter the Auto-optimize log and restore priority. Inspect cgroup limits and database storage.",
     guide: "hexu-ui.md#resources-and-cleanup",
     steps: [
@@ -225,7 +225,7 @@ export const tour: Chapter[] = [
   {
     label: "Triage",
     slug: "bug-triage",
-    title: "Automatic bug and crash triage",
+    title: "Turn a crash into a fix",
     summary: "Start with a crash log or file a bug with screenshots. An agent investigates in a separate checkout. hexu redacts reports before publishing.",
     guide: "hexu-ui.md#bug-reports",
     steps: [
@@ -239,7 +239,7 @@ export const tour: Chapter[] = [
   {
     label: "Speed",
     slug: "native-speed",
-    title: "Frame Timing",
+    title: "Choose your frame rate",
     summary: "Hover over layout time for the whole frame. Click the counter to choose an animation cap, VSync and Motion. Then watch hexu reload hand over a live terminal.",
     guide: "performance-hexu-ui.md#full-stack-comparison-electron-ui-vs-hexu-ui-sortie-vm",
     steps: [
