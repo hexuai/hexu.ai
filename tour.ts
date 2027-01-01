@@ -213,7 +213,7 @@ export const tour: Chapter[] = [
     label: "Resources",
     slug: "resources",
     title: "Resources and Auto-optimize",
-    summary: "Find Paseo in the starred row. On Linux, follow memory pressure, filter the Auto-optimize log and restore priority. Inspect cgroup limits and database storage.",
+    summary: "Find the backend in the starred row. On Linux, follow memory pressure, filter the Auto-optimize log and restore priority. Inspect cgroup limits and database storage.",
     guide: "hexu-ui.md#resources-and-cleanup",
     steps: [
       { label: "Pressure, decisions and Restore", slug: "inspect-resource-use", seconds: 14, demo: "resources" },

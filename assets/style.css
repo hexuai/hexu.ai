@@ -263,7 +263,7 @@ main {
 .top nav .button { color: var(--page) }
 .button[hidden] { display: none }
 
-/* Hero: the pitch and one window across four themes */
+/* Hero: the pitch and one window across three themes */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -467,30 +467,6 @@ main {
 .parts h3 { margin-top: auto; font-size: 1.5rem }
 .parts h3 ~ p { color: var(--quiet) }
 .parts :is(strong) { color: var(--ink) }
-.highlights:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem;
-  margin-top: auto;
-  padding-top: 2.5rem;
-}
-.highlights a {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  min-height: 2.5rem;
-  padding: .3rem 1rem;
-  border-radius: 3rem;
-  background: var(--raised);
-  color: var(--ink);
-  text-decoration: none;
-}
-.highlights a::before {
-  content: "";
-  border-block: .3rem solid transparent;
-  border-left: .48rem solid var(--bar-native);
-}
-.highlights a:hover { background: var(--line) }
 
 /* Pinned Manager */
 .spotlight, .mirror { display: grid; gap: clamp(2rem, 4vw, 3.5rem) }
@@ -602,7 +578,7 @@ main {
 }
 
 @media (max-width: 43.99rem) {
-  .top nav a:is([href="#benchmarks"], [href$="/hexu"]) { display: none }
+  .top nav a[href$="/hexu"] { display: none }
   .top nav { justify-content: space-between; width: 100%; gap: .35rem; font-size: clamp(.82rem, 3.8vw, 1rem) }
   .slice:nth-of-type(n) button { left: calc(var(--from) + .5rem) }
 }
@@ -709,6 +685,15 @@ main {
 
 /* Scenes run to the edge of their pane. Work views keep their window. */
 .tile.night > .demo { margin: 0; border-radius: 0; box-shadow: none }
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+  padding-block: clamp(1.35rem, 2.6vw, 2.25rem);
+}
 
 .shot {
   display: block;
@@ -1078,7 +1063,7 @@ figcaption { margin-top: .75rem }
   transition: background-color .3s;
 }
 
-.taskbar legend, .announce {
+.taskbar legend, .announce, .unseen {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1395,10 +1380,12 @@ figcaption { margin-top: .75rem }
   background: var(--pane);
 }
 
-.components {
-  padding-block: 2rem;
-  border-block: 1px solid var(--line);
-}
+.downloads > :is(.ways, p) { margin-bottom: 2rem }
+.fold { border-top: 1px solid var(--line) }
+.fold summary { padding-block: 1.1rem; cursor: pointer; font-weight: 580 }
+.fold summary:hover { text-decoration: underline; text-underline-offset: .18em }
+.fold > :last-child { margin-bottom: 1.5rem }
+.fold > .command { margin-top: .75rem }
 
 .components > div {
   display: flex;

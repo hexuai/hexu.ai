@@ -1,3 +1,5 @@
+import { fullscreen, load, playback } from "./demo.js";
+
 (() => {
   const tour = document.querySelector("#tour");
   const link = document.querySelector(".tour-link");
@@ -39,89 +41,7 @@
   let pointed = false;
   let linkActive = false;
 
-  // Assign sources on demand so reduced motion and unvisited chapters cost only a poster.
-  function load(video) {
-    if (!video.hasAttribute("src")) video.src = video.dataset.src;
-  }
-
-  function playback(video, run) {
-    if (!run) {
-      video.pause();
-      return;
-    }
-    load(video);
-    video.play().catch(error => {
-      if (error.name === "AbortError") return;
-      // Autoplay may be blocked. Keep the poster and let the visitor start playback.
-      if (video === clip && playing && visible && !document.hidden && video.paused) toggle();
-    });
-  }
-
-  function fullscreen(container, button, label) {
-    if (!document.fullscreenEnabled || !container.requestFullscreen) return;
-    const update = () => {
-      button.title = document.fullscreenElement === container ? "Exit full screen" : "View full screen";
-      button.ariaLabel = button.title + ". " + label;
-    };
-    button.hidden = false;
-    button.onclick = event => {
-      if (button.href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
-      event.preventDefault();
-      if (document.fullscreenElement === container) document.exitFullscreen();
-      else container.requestFullscreen().catch(() => {
-        if (button.href) location.assign(button.href);
-        else button.hidden = true;
-      });
-    };
-    container.addEventListener("fullscreenchange", update);
-    update();
-  }
-
   fullscreen(tour, tour.querySelector("[data-fullscreen]"), "Feature Tour");
-  for (const demo of document.querySelectorAll(".demo")) {
-    const video = demo.querySelector("video");
-    const button = demo.querySelector("button");
-    const seek = demo.querySelector("input");
-    const expand = demo.querySelector("a");
-    let enabled = !reduced.matches;
-    let onscreen = false;
-    const refresh = () => playback(video, enabled && onscreen && !document.hidden);
-    const update = () => {
-      demo.classList.toggle("running", !video.paused);
-      button.title = video.paused ? "Play demo" : "Pause demo";
-      button.ariaLabel = button.title + ". " + video.ariaLabel;
-    };
-    const place = () => {
-      const part = video.currentTime / video.duration || 0;
-      seek.value = part;
-      seek.style.setProperty("--at", `${100 * part}%`);
-      seek.ariaValueText = `${Math.floor(video.currentTime)} of ${Math.round(video.duration || 0)} seconds`;
-    };
-    fullscreen(demo, expand, video.ariaLabel);
-    update();
-    button.hidden = seek.hidden = false;
-    video.onclick = button.onclick = () => {
-      enabled = video.paused;
-      refresh();
-    };
-    video.onplay = video.onpause = update;
-    video.onloadedmetadata = () => seek.disabled = false;
-    video.ontimeupdate = place;
-    seek.oninput = () => {
-      video.currentTime = seek.value * video.duration;
-      place();
-    };
-    reduced.addEventListener("change", () => {
-      enabled = !reduced.matches;
-      refresh();
-    });
-    document.addEventListener("visibilitychange", refresh);
-    new IntersectionObserver(([entry]) => {
-      onscreen = entry.isIntersecting;
-      refresh();
-    }).observe(video);
-  }
-
   // The recording changes views after the opening disc animation.
   disc.addEventListener("timeupdate", () => {
     if (disc.currentTime >= 3) disc.currentTime = 0;
@@ -186,7 +106,13 @@
     tour.classList.toggle("playing", playing);
     play.ariaLabel = playing ? "Pause tour" : "Play tour";
     updateSound();
-    if (clip) playback(clip, playing && !asleep);
+    if (clip) {
+      const video = clip;
+      // Autoplay may be blocked. Keep the poster and let the visitor start playback.
+      playback(video, playing && !asleep, () => {
+        if (video === clip && playing && visible && !document.hidden && video.paused) toggle();
+      });
+    }
     const discVisible = views[at] === vibe && ["full", "restore"].includes(vibe.dataset.mode);
     playback(disc, discVisible && !asleep && !reduced.matches && !tour.classList.contains("paused"));
     if (reduced.matches && disc.hasAttribute("src")) {
@@ -443,15 +369,6 @@
     event.preventDefault();
     openTour(0);
   };
-  for (const highlight of document.querySelectorAll(".highlights a")) {
-    const chapter = pills.findIndex(pill => highlight.hash === "#tour/" + pill.dataset.slug);
-    if (chapter < 0) continue;
-    highlight.onclick = event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      openTour(chapter);
-    };
-  }
   function openFromHash() {
     const raw = location.hash.slice(1).toLowerCase();
     if (raw !== "tour" && !raw.startsWith("tour/")) {
