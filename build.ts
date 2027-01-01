@@ -269,6 +269,8 @@ export function windowsDownload(releases: Releases): string {
 }
 
 /** Link each file to its own release and list missing files without a link. */
+const versionOf = ({ tag_name }: Release) => tag_name.replace(/^.*-v(?=\d)/, "");
+
 export function downloads(releases: Releases): string {
   const { daemon, ui, earlier = [], cliReleases } = releases;
   const installer = windowsInstallerRelease(releases);
@@ -280,15 +282,15 @@ export function downloads(releases: Releases): string {
         : file.startsWith("hexu-ui-") ? ui
         : file.startsWith("hexu-server-") ? daemon
         : cliReleases[0] ?? unpublished(PART_REPOS.cli);
-      const source = desktopPackage.test(file) && releases.packages?.length
-        ? releaseWith(file, releases.packages)
-        : releaseWith(file, [newest, ...newest === ui || newest === daemon ? earlier : cliReleases]);
+      const packages = desktopPackage.test(file) ? releases.packages ?? [] : [];
+      const previous = newest === ui || newest === daemon ? earlier : cliReleases;
+      const source = releaseWith(file, [...packages, newest, ...previous]);
       const asset = downloadAsset(source, file);
       if (!asset) return `<li class="missing">${label}<small>${isPublished(source) ? `Unavailable in ${escapeHtml(source.tag_name)}` : "Not published yet"}</small></li>`;
       const sum = downloadAsset(source, asset.name + ".sha256")?.url;
       const chip = file.split("-darwin-")[1];
       const checksum = sum ? ` · <a href="${sum}" aria-label="SHA-256 for ${asset.name}">SHA-256</a>` : "";
-      const version = source === newest ? "" : ` · ${escapeHtml(source.tag_name.replace(/^.*-v(?=\d)/, ""))}`;
+      const version = versionOf(source) === versionOf(newest) ? "" : ` · ${escapeHtml(versionOf(source))}`;
       return `<li${chip ? ` data-chip="${chip}"` : ""}>
         <strong>${label}</strong><small><a href="${asset.url}">${asset.name}</a>${version} · ${asset.size} MB${checksum}</small>
       </li>`;

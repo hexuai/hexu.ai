@@ -643,7 +643,7 @@ test("the plugin page is built with its cards, fingerprints and registry access"
   expect(readFileSync(join(import.meta.dir, "dist/index.html"), "utf8")).toContain('href="plugins/"');
 }, 120_000);
 
-test("desktop packages move together while raw downloads stay on the UI release", async () => {
+test("desktop packages fall back per file while raw downloads stay on the UI release", async () => {
   const files = ["hexu-ui-linux-x64.AppImage", "hexu-ui-linux-x64.flatpak", "hexu-ui-macos.dmg"];
   const assets = files.flatMap(file => [file, file + ".sha256"]);
   const ui = releaseWithTag("hexu-ui-v1.2.0", ["hexu-ui-linux-x64", ...assets], { repo: "hexuai/hexu-ui" });
@@ -655,6 +655,12 @@ test("desktop packages move together while raw downloads stay on the UI release"
   for (const asset of assets) {
     expect(before).toContain(`hexuai/hexu-ui/releases/download/hexu-ui-v1.2.0/${asset}"`);
     expect(after).toContain(`hexuai/hexu/releases/download/hexu-packages-v1.2.0/${asset}"`);
+  }
+  expect(after).not.toContain("AppImage</a> · 1.2.0 ·");
+  const partial = await render([releaseWithTag("hexu-packages-v1.1.9", assets.slice(0, 4))]);
+  expect(partial).toContain("AppImage</a> · 1.1.9 ·");
+  for (const asset of assets.slice(4)) {
+    expect(partial).toContain(`hexuai/hexu-ui/releases/download/hexu-ui-v1.2.0/${asset}"`);
   }
   expect(after).toContain('hexuai/hexu-ui/releases/download/hexu-ui-v1.2.0/hexu-ui-linux-x64"');
 });
