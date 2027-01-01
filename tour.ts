@@ -32,7 +32,7 @@ export const tour: Chapter[] = [
     summary: "Hold Ctrl+Space to ask Manager for a setting. Simple requests run as you let go. Follow the radar ping or ask Manager to change it, open Auto-optimize or bring up a timeline. Review saved preferences in Memory.",
     guide: "hexu-ui.md#manager",
     steps: [
-      { label: "Dictation, radar and Memory", slug: "dictation-radar-and-memory", seconds: 17, demo: "manager" },
+      { label: "Voice and radar", slug: "dictation-radar-and-memory", seconds: 12, demo: "manager" },
       { label: "Organize tabs by voice", slug: "organize-tabs-by-voice", seconds: 14, demo: "organize-tabs" },
       { label: "Find a past chat", slug: "find-a-past-chat", seconds: 12, demo: "past-chat" },
       { label: "Installed plugins", slug: "installed-plugins", seconds: 5, shot: "plugins", gallery: true, alt: "User asks pinned Manager to show installed plugins, and Manager lists four enabled plugins with descriptions" },
@@ -55,7 +55,7 @@ export const tour: Chapter[] = [
     summary: "Each agent gets a groove. Minimize the record to keep listening. Click the orb to restore it or right-click for more options.",
     guide: "hexu-ui.md#vibe-mode",
     steps: [
-      { label: "From vinyl to orb", slug: "from-vinyl-to-orb", seconds: 6.5, demo: "vibe" },
+      { label: "Listen, then go back", slug: "from-vinyl-to-orb", seconds: 7, demo: "vibe" },
       { label: "Try Vibe Mode", slug: "try-vibe-mode", seconds: 5, vibe: "full" },
       { label: "Minimize to the footer", slug: "minimize-to-the-footer", seconds: 4, vibe: "dock" },
       { label: "Open the orb menu", slug: "open-the-orb-menu", seconds: 3, vibe: "menu" },
@@ -139,10 +139,10 @@ export const tour: Chapter[] = [
     summary: "Split the work, trace messages and let a judge compare two answers. Each author keeps a distinct pixel portrait on the Workspace Board.",
     guide: "hexu-ui.md#workspace-board",
     steps: [
-      { label: "Agent Graph", slug: "agent-graph", seconds: 5, demo: "graph" },
-      { label: "Agent Arena", slug: "agent-arena", seconds: 10, demo: "arena" },
-      { label: "Hive", slug: "hive", seconds: 18, demo: "spydr" },
-      { label: "Workspace Board", slug: "workspace-board", seconds: 9, demo: "board" },
+      { label: "Agent Graph", slug: "agent-graph", seconds: 8, demo: "graph" },
+      { label: "Agent Arena", slug: "agent-arena", seconds: 16, demo: "arena" },
+      { label: "Hive", slug: "hive", seconds: 19.5, demo: "spydr" },
+      { label: "Workspace Board", slug: "workspace-board", seconds: 10.5, demo: "board" },
       { label: "Stroll", slug: "stroll", seconds: 7, demo: "stroll" },
     ],
   },

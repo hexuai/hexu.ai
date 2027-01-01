@@ -1384,7 +1384,7 @@ figcaption { margin-top: .75rem }
   list-style: none;
 }
 
-:where(.docs li) a {
+:where(.docs li) > a {
   font-size: 1.3rem;
   font-weight: 580;
   letter-spacing: -.015em;

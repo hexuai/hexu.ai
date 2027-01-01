@@ -327,7 +327,7 @@ html:has(#tour.theater) { overflow: hidden }
   background: transparent;
 }
 #tour .vibe-frame button:is(:hover,:focus-visible) { box-shadow: 0 0 0 2px var(--amber) }
-.vibe .minimize { width: 4%; height: 6%; top: 4%; right: 3.5% }
+.vibe .minimize { width: 3%; height: 6%; top: .6%; right: 3.6% }
 #tour .vibe-frame .orb-options { display: none }
 @media (pointer: coarse) {
   #tour .vibe-frame .orb-options {
@@ -340,8 +340,8 @@ html:has(#tour.theater) { overflow: hidden }
     font-size: .75rem;
   }
 }
-.vibe .orb { width: 4%; height: 5%; left: 11%; bottom: 3.5%; transform: translate(-50%,50%) }
-.orb-menu button { width: 22.5%; left: 10.2%; height: 3.7%; transform: translateY(-50%) }
+.vibe .orb { width: 4%; height: 5%; left: 8.4%; bottom: 3.3%; transform: translate(-50%,50%) }
+.orb-menu button { width: 22.5%; left: 8%; height: 3.7%; transform: translateY(-50%) }
 .orb-menu [data-vibe="restore"] { top: 60.2% }
 .orb-menu [data-vibe="end"] { top: 92.4% }
 .vibe .sound { position: absolute; bottom: 4%; right: 3% }

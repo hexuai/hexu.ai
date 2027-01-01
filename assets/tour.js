@@ -44,7 +44,7 @@ import { fullscreen, load, playback } from "./demo.js";
   fullscreen(tour, tour.querySelector("[data-fullscreen]"), "Feature tour");
   // The recording changes views after the opening disc animation.
   disc.addEventListener("timeupdate", () => {
-    if (disc.currentTime >= 3) disc.currentTime = 0;
+    if (disc.currentTime >= 2.8) disc.currentTime = 0;
   });
 
   function updateSound() {
