@@ -7,7 +7,7 @@ import { BLINK, FIRST_FRAME, MEASURED, METRICS, STACKS } from "./src/benchmarks.
 import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
 import { compareReleases, isPublished, isRenamed, latestReleases, oldAssetNames, PART_REPOS, type Release, type Releases } from "./src/releases.ts";
-import { demos, looks, slices, vibe, visualAskWidgets, type Demo } from "./scenes.ts";
+import { demos, looks, pauses, slices, vibe, visualAskWidgets, type Demo, type Pause } from "./scenes.ts";
 import { tour, type Chapter } from "./tour.ts";
 
 const DOMAIN = "hexu.ai";
@@ -103,6 +103,20 @@ export function race(start: number): string {
   return `<table class="bars race"><tbody>${row("blink", longest, "Eye blink", [longest, shortest], BLINK.join("–"))}${row("hexu", start, "hexu", [start], String(start))}</tbody></table>`;
 }
 
+/** A table that shows what a paused agent keeps. */
+export function renderPause(kind: Pause): string {
+  const { caption, pause, resume, rows } = pauses[kind];
+  const icon = (shape: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${shape}</svg>`;
+  const drive = icon('<path d="M3 13h18v6H3zM3 13l4-8h10l4 8M7 16h.01"/>');
+  const [stop, go] = kind === "disk" ? [drive, drive]
+    : ['<path d="M10 9v6M14 9v6"/>', '<path d="m10 8 6 4-6 4z"/>'].map((mark) => icon(`<circle cx="12" cy="12" r="9"/>${mark}`));
+  const cell = (state: string) => state === "-" ? "<td></td>"
+    : `<td class="${state.startsWith("-") ? "ended" : state.startsWith("~") ? "waiting" : "on"}">${escapeHtml(state.replace(/^[-~]/, ""))}</td>`;
+  return `<table class="waits"><caption>${escapeHtml(caption)}</caption>
+      <thead><tr><td></td><th scope="col">Before</th><th scope="col">${stop}${escapeHtml(pause)}</th><th scope="col">${go}${escapeHtml(resume)}</th></tr></thead>
+      <tbody>${rows.map(([name, ...states]) => `<tr><th scope="row">${escapeHtml(name)}</th>${states.map(cell).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
 export function validateTour(chapters: Chapter[]) {
   if (!chapters.length) throw new Error("Empty tour");
   const chapterSlugs = new Set<string>();
@@ -156,6 +170,7 @@ export function renderTour(): string {
     if ("shot" in step) content = `{{shot ${step.shot} | ${step.alt} | (min-width: 1200px) 800px, (min-width: 860px) 60vw, 94vw}}`;
     else if ("demo" in step) content = demo(step.demo, true);
     else if ("visualAsk" in step) content = renderVisualAsk(true);
+    else if ("pause" in step) content = `<div class="numbers">${renderPause(step.pause)}</div>`;
     else content = `<div class="numbers">${benchmarks(true)}
         <p>Linux VM medians. Shorter is better. <a href="features/#benchmarks">Test setup</a></p>
         <p>In a separate <a href="doc:performance-hexu-ui.md#1-whole-frame-latency-retained-gpu-panels-paners">Linux frame test</a>, median UI CPU time was under 1 ms at load 9 to 13.</p></div>`;
@@ -513,7 +528,8 @@ export async function build(releases: DownloadReleases, installer: string): Prom
       .replace("{{slices}}", renderSlices)
       .replace("{{race}}", () => race(FIRST_FRAME))
       .replaceAll("{{first-frame}}", `${Math.round(FIRST_FRAME)} ms`)
-      .replace("{{looks}}", renderLooks);
+      .replace("{{looks}}", renderLooks)
+      .replace(/\{\{pause (memory|disk)\}\}/g, (_, kind: Pause) => renderPause(kind));
     html = await replaceAsync(html, /\{\{(shot|frame|hero) ([^|}]+)\|([^|}]+)\|([^|}]+)\}\}/g,
       (kind, name, alt, sizes) => shot(name, alt, sizes, kind === "shot", kind === "hero"));
     html = await replaceAsync(html, /\{\{poster ([^}]+)\}\}/g, async name => (await picture(name)).full);

@@ -90,6 +90,14 @@
   <div class="tiles">
     <article class="tile wide">
       <div class="say">
+        <h3>Suspend an agent, resume it after a restart</h3>
+        <p>Save an agent to disk and switch the computer off. Resume it later, and the conversation goes on. For a short break, freeze it in memory, and its commands go on too.</p>
+        <p>This is an experiment. It needs a plugin and an app newer than 1.1.14-2. <a href="features/#suspend">How it works and its limits</a></p>
+      </div>
+      <div class="field night">{{pause disk}}</div>
+    </article>
+    <article class="tile wide flip">
+      <div class="say">
         <h3>Put several agents on one task</h3>
         <p>Hive splits a task among workers. Reviewers check each result, then you approve the combined answer or send it back.</p>
         <p><a href="features/#hive">See a Hive run</a></p>
@@ -104,7 +112,7 @@
       {{demo quick-terminal}}
       <div class="say"><h3>Keep a terminal at hand</h3><p>Split the window into chats, terminals and browser tabs, or slide a <a href="features/#quick-terminal">Quick Terminal</a> down over your chats.</p></div>
     </article>
-    <article class="tile wide flip">
+    <article class="tile wide">
       <div class="say">
         <h3>Ask Manager</h3>
         <p>“Where can I change the terminal font size?” Hold <kbd>Ctrl+Space</kbd> and ask, or type. Manager points to the setting, changes it for you or tidies your tabs.</p>

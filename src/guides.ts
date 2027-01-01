@@ -59,6 +59,13 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
       "hexu-ui-cold-start",
     ],
   },
+  "plugins/agent-freeze/README.md": {
+    path: "plugins/agent-freeze/README.md",
+    headings: [
+      "engines",
+      "setup-and-use",
+    ],
+  },
   "plugins/manager/README.md": {
     path: "plugins/manager/README.md",
     headings: [
