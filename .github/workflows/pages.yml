@@ -49,7 +49,8 @@ jobs:
           sh -n dist/install.sh
           grep -q 'href="assets/style.css?v=' dist/index.html
           grep -q 'href="../assets/style.css?v=' dist/features/index.html
-          grep -q 'href="hexu://plugin/install/' dist/plugins/index.html
+          # Bundled plugins open Settings. The test suite checks install links with a separate plugin fixture.
+          grep -Fq 'src="../assets/plugins.js?v=' dist/plugins/index.html
           grep -q 'from "./demo.js?v=' dist/assets/tour.js
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: github.event_name != 'pull_request'
