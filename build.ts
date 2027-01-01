@@ -247,11 +247,15 @@ function releaseWith(file: string, releases: Release[]): Release {
   return releases.find((release) => release.assets.some(({ name }) => name === file)) ?? releases[0]!;
 }
 
-function releaseLinks(release: Release) {
+const versionOf = ({ tag_name }: Release) => tag_name.replace(/^.*-v(?=\d)/, "");
+
+function releaseLinks(release: Release, label?: string) {
   if (!isPublished(release)) return `<small>Not published yet · <a href="https://github.com/${release.repo}">Source</a></small>`;
   const tag = escapeHtml(release.tag_name);
   const sums = downloadAsset(release, "SHA256SUMS")?.url;
-  return `<small><a href="https://github.com/${release.repo}/releases/tag/${tag}">${tag}</a>${sums ? ` · <a href="${sums}">SHA256SUMS</a>` : ""}</small>`;
+  const title = label ? escapeHtml(versionOf(release)) : tag;
+  const name = label ? ` aria-label="${escapeHtml(label)} background service ${title}"` : "";
+  return `<small>${label ? `${escapeHtml(label)} · ` : ""}<a href="https://github.com/${release.repo}/releases/tag/${tag}"${name}>${title}</a>${sums ? ` · <a href="${sums}">SHA256SUMS</a>` : ""}</small>`;
 }
 
 function windowsButton(release: Release, asset: NonNullable<ReturnType<typeof downloadAsset>>) {
@@ -280,19 +284,22 @@ export function windowsDownload(releases: Releases): string {
 
 /** Show the service releases that actually supply files for the selected platform. */
 export function daemonReleaseLinks({ daemon, earlier = [] }: Releases): string {
+  const releases = [daemon, ...earlier.filter(release => release.repo === daemon.repo)];
   return DOWNLOADS.map(({ system, files }) => {
-    const sources = new Set<Release>();
-    for (const [file] of files) {
-      if (!file.startsWith("hexu-server-")) continue;
-      const source = releaseWith(file, [daemon, ...earlier]);
-      if (source.assets.some(asset => asset.name === file)) sources.add(source);
-    }
-    const links = sources.size ? [...sources].map(releaseLinks).join("") : "<small>No service download for this platform</small>";
+    const entries = files.filter(([file]) => file.startsWith("hexu-server-")).map(([file, label]) => ({
+      source: releases.find(release => release.assets.some(asset => asset.name === file)),
+      chip: label.split(" · ")[1] ?? label,
+    }));
+    const first = entries[0]?.source;
+    const split = entries.some(({ source }) => source !== first);
+    const links = split
+      ? entries.map(({ source, chip }) => source
+        ? releaseLinks(source, chip)
+        : `<small>${escapeHtml(chip)} · No service download</small>`).join("")
+      : first ? releaseLinks(first) : "<small>No service download for this platform</small>";
     return `<div class="service-releases ${system}">${links}</div>`;
   }).join("");
 }
-
-const versionOf = ({ tag_name }: Release) => tag_name.replace(/^.*-v(?=\d)/, "");
 
 /** Link each file to its own release and list missing files without a link. */
 export function downloads(releases: Releases): string {
@@ -316,7 +323,8 @@ export function downloads(releases: Releases): string {
       const sum = downloadAsset(source, asset.name + ".sha256")?.url;
       const chip = file.split("-darwin-")[1];
       const checksum = sum ? ` · <a class="checksum" href="${sum}" aria-label="SHA-256 for ${asset.name}">SHA-256</a>` : "";
-      const version = versionOf(source) === versionOf(newest) ? "" : ` · ${escapeHtml(versionOf(source))}`;
+      const showVersion = file.startsWith("hexu-server-") || versionOf(source) !== versionOf(newest);
+      const version = showVersion ? ` · ${escapeHtml(versionOf(source))}` : "";
       return `<li${chip ? ` data-chip="${chip}"` : ""}>
         <strong>${label}</strong><small><a href="${asset.url}">${asset.name}</a>${version} · ${asset.size} MB${checksum}</small>
       </li>`;

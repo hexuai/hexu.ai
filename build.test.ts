@@ -442,13 +442,37 @@ test("a release that has only some files yet leaves the others on the release be
   expect(html).toContain("hexu-server-v1.0.0/hexu-server-darwin-arm64");
   const summaries = daemonReleaseLinks(found);
   expect(summaries).toContain('class="service-releases linux"><small><a href="https://github.com/hexuai/hexu-server/releases/tag/hexu-server-v1.0.1"');
-  expect(summaries).toContain('class="service-releases macos"><small><a href="https://github.com/hexuai/hexu-server/releases/tag/hexu-server-v1.0.0"');
+  expect(summaries).toContain('class="service-releases macos"><small>Apple silicon · <a href="https://github.com/hexuai/hexu-server/releases/tag/hexu-server-v1.0.0"');
+  expect(summaries).toContain("<small>Intel · No service download</small>");
   expect(summaries).toContain('hexu-server-v1.0.0/SHA256SUMS');
   expect(summaries).toContain('class="service-releases windows"><small>No service download for this platform</small>');
   expect(html).toContain("Background service · Intel<small>Unavailable in hexu-server-v1.0.1</small>");
   expect(windowsDownload(found)).toContain("hexu-ui-v1.1.14-2/hexu-ui-windows-x64.exe.sha256");
   expect(unpublishedNote(found)).toContain("The background service for Windows is not published yet.</strong> Until then, the installers there add the app");
   expect(unpublishedNote(found)).not.toContain("On a Mac");
+});
+
+test("Mac service downloads identify the release for each chip when releases differ", async () => {
+  const server = (version: string, ...files: string[]) => releaseWithTag(`hexu-server-v${version}`, files, { repo: "hexuai/hexu-server" });
+  const releases = await latestReleases(answer({
+    "hexu-server": [
+      server("1.0.5", "hexu-server-darwin-x64", "hexu-server-darwin-x64.sha256"),
+      server("1.0.0", "hexu-server-darwin-arm64", "hexu-server-darwin-arm64.sha256"),
+    ],
+  }));
+  const summary = daemonReleaseLinks(releases);
+  expect(summary).toContain('<small>Apple silicon · <a href="https://github.com/hexuai/hexu-server/releases/tag/hexu-server-v1.0.0"');
+  expect(summary).toContain('<small>Intel · <a href="https://github.com/hexuai/hexu-server/releases/tag/hexu-server-v1.0.5" aria-label="Intel background service 1.0.5">1.0.5</a>');
+  const html = downloads(releases);
+  expect(html).toContain('hexu-server-darwin-arm64</a> · 1.0.0 ·');
+  expect(html).toContain('hexu-server-darwin-x64</a> · 1.0.5 ·');
+  expect(html).toContain('hexu-server-v1.0.0/hexu-server-darwin-arm64.sha256');
+  expect(html).toContain('hexu-server-v1.0.5/hexu-server-darwin-x64.sha256');
+  const common = await latestReleases(answer({
+    "hexu-server": [server("1.0.6", "hexu-server-darwin-x64", "hexu-server-darwin-arm64")],
+  }));
+  expect(daemonReleaseLinks(common)).not.toContain("Apple silicon ·");
+  expect(daemonReleaseLinks(common)).not.toContain("Intel ·");
 });
 
 test("both Windows links prefer the newest published umbrella installer and fall back to the CLI", async () => {
