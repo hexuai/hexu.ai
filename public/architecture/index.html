@@ -184,7 +184,7 @@ function reference(path){
   if(split<0) return '<code>'+path+'</code>';
   const repo=path.slice(0,split), file=path.slice(split+1);
   const base='https://github.com/hexuai/'+repo;
-  const branch=repo==='hexu-paseo'?'0.23.2\u002dtp':'main';
+  const branch=repo==='hexu-paseo'?'0.23.3-hexu':'main';
   const type=/\.[a-z0-9]+$/i.test(file.split('#')[0])?'blob':'tree';
   const url=file?base+'/'+type+'/'+branch+'/'+file:base;
   return '<a href="'+url+'"><code>'+repo+(file?'/'+file:'')+'</code></a>';
