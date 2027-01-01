@@ -26,10 +26,12 @@
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/tour.css">
+<script src="assets/moved.js" data-moved="{{moved}}"></script>
 <script type="module" src="assets/install.js"></script>
 <script src="assets/copy.js" defer></script>
-<script src="assets/tour.js" defer></script>
+<script type="module" src="assets/tour.js"></script>
 <script src="assets/showcase.js" defer></script>
+<script src="assets/home.js" defer></script>
 <script src="assets/visual-ask.js" defer></script>
 </head>
 <body>
@@ -39,9 +41,8 @@
     <a class="brand" href="#main"><img src="assets/hexu.svg" alt="" width="32" height="32">hexu</a>
     <nav aria-label="Main">
       <a href="#tour" data-needs-script hidden>Tour</a>
-      <a href="#features">Features</a>
+      <a href="features/">Features</a>
       <a href="#themes">Themes</a>
-      <a href="#benchmarks">Benchmarks</a>
       <a href="#docs">Docs</a>
       <a href="https://github.com/maci0/hexu">GitHub</a>
       <a class="button" href="#install">Install</a>
@@ -54,7 +55,7 @@
   <div class="pane pitch">
     <img src="assets/hexu.svg" alt="" width="72" height="72">
     <h1 id="hero-title">A blazingly fast home for <em>all</em> your coding agents</h1>
-    <p class="lead">Run a review across several agents, check their changes and test the result in a split terminal. hexu brings <a href="https://github.com/getpaseo/paseo">Paseo</a> to a blazingly fast native app with fastframe, egui and wgpu. No Electron or WebView.</p>
+    <p class="lead">Run several agents, review their changes and test the result in one native window. No Electron or WebView.</p>
     <div class="actions">
       <a class="button" href="#install">Install hexu</a>
       <a class="button second tour-link" href="#tour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Launch Interactive Tour</a>
@@ -72,48 +73,68 @@
     <h2>Starts in {{first-frame}}</h2>
     <p>The human eye takes <a href="https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706">100 to 400 ms</a> to blink. Here is the race, five times slower.</p>
     {{race}}
-    <p class="foot"><button type="button" class="replay" data-needs-script hidden>Race again</button> <a href="#benchmarks">See all measurements</a></p>
-    <p class="fine">Median from launch to first frame, for a build of main on a <a href="doc:performance.md#hexu-ui-cold-start">Linux desktop</a> with files in memory. Read from disk, it takes 41 ms. The app connects to the daemon in the background. In a slower Linux VM, it is ready and connected in {{ready-hexu}}, and Paseo with Electron in {{ready-electron}}.</p>
+    <p class="foot"><button type="button" class="replay" data-needs-script hidden>Race again</button> <a href="features/#benchmarks">See all measurements</a></p>
+    <p class="fine">Median from launch to first frame, for a build of main on a <a href="doc:performance.md#hexu-ui-cold-start">Linux desktop</a> with files in memory. Read from disk, it takes 41 ms.</p>
   </div>
   <div class="pane frame">
     <h2>Buttery smooth</h2>
-    <p>A 120 Hz display shows a new picture every 8.3 ms. hexu typically needs less than 1 ms of CPU time to prepare it, which leaves plenty of room for fluid scrolling and animation.</p>
+    <p>A 120 Hz display shows a new picture every 8.3 ms. hexu typically needs less than 1 ms of CPU time to prepare it.</p>
     <svg class="budget" viewBox="0 0 100 12" aria-hidden="true"><rect width="100" height="12" rx="1.5"/><rect width="12" height="12" rx="1.5"/></svg>
     <p class="scale"><span><strong>hexu</strong> under 1 ms</span> <span>Time for one picture 8.3 ms</span></p>
     <p class="fine">Median in <a href="doc:performance-hexu-ui.md#1-whole-frame-latency-retained-gpu-panels-paners">Linux frame tests</a>.</p>
-    <p class="foot"><strong>27 themes</strong> run on the same renderer, from Mac OS 9 Platinum to Liquid Glass, plus Auto. <a href="#themes">Try the themes</a></p>
   </div>
 </section>
 
-<section id="manager" class="pane night spotlight" aria-labelledby="manager-title">
-  <div class="say">
-    <h2 id="manager-title">Pinned Manager</h2>
-    <p class="ask">“Where can I change the terminal font size?”</p>
-    <p>Tap <kbd>Ctrl+Space</kbd> to dictate to Manager, then tap again to send after transcription. You can also hold and release to send. Turn on Review before sending in Settings to keep a draft. Ask for a setting and follow the radar ping to the control.</p>
-    <p><a href="doc:plugins/manager/README.md#action-reference">Manager actions</a></p>
+<section class="features" aria-labelledby="work-title">
+  <h2 class="unseen" id="work-title">What you can do with hexu</h2>
+  <div class="tiles">
+    <article class="tile wide">
+      <div class="say">
+        <h3>Put several agents on one task</h3>
+        <p>Hive splits a task among workers. Reviewers check each result, then you approve the combined answer or send it back.</p>
+        <p><a href="features/#hive">See a Hive run</a></p>
+      </div>
+      <div class="field aurora">{{demo spydr}}</div>
+    </article>
+    <article class="tile">
+      {{shot changes | A conversation with the diff of three changed files beside it | (min-width: 704px) 46vw, 92vw}}
+      <div class="say"><h3>Review what agents changed</h3><p>Open a diff beside the conversation. Click a line to quote it in your next message.</p></div>
+    </article>
+    <article class="tile">
+      {{demo quick-terminal}}
+      <div class="say"><h3>Keep a terminal at hand</h3><p>Split the window into chats, terminals and browser tabs, or slide a <a href="features/#quick-terminal">Quick Terminal</a> down over your chats.</p></div>
+    </article>
+    <article class="tile wide flip">
+      <div class="say">
+        <h3>Ask Manager</h3>
+        <p>“Where can I change the terminal font size?” Ask by voice or text. Manager points to the setting, changes it for you or tidies your tabs.</p>
+        <p><a href="features/#manager">What Manager can do</a></p>
+      </div>
+      <div class="field glass">{{demo manager}}</div>
+    </article>
+    <article class="tile">
+      {{demo hosts}}
+      <div class="say"><h3>Switch between machines</h3><p>Pick a local or remote host in the sidebar. hexu remembers your tabs, groups and splits for each one. <a href="features/#remote">Remote terminals</a></p></div>
+    </article>
+    <article class="tile night">
+      {{demo vibe}}
+      <div class="say"><h3>Listen to your agents</h3><p>Just for fun: in Vibe Mode, each groove on the record follows one agent, and a repeating phrase signals a question.</p></div>
+    </article>
   </div>
-  {{demo manager}}
-  <div class="mirror" id="organize-tabs">
-    <div class="say">
-      <h3>Tidy your tabs by asking</h3>
-      <p class="ask">“Can you organize my tabs, please?”</p>
-      <p>Manager reads the tab titles, sorts related chats into named groups and tells you when it’s done. hexu gives each group a color. Tabs that fit nowhere stay as they are, and your chats keep running.</p>
-    </div>
-    {{demo organize-tabs}}
-  </div>
-  <div class="details">
-    <div><h3>Always in reach</h3><p>With the Manager plugin enabled, your chat stays pinned above workspaces and <a href="#vertical-tabs">vertical tabs</a>. Manager can check the connected daemon, plugins, tabs, Zen and Vibe modes, Resources and Hive.</p></div>
-    <div><h3>Control the workspace</h3><p>Ask Manager to change live settings, split a chat, launch a Sortie VM or open <a href="#hive">Execution Timeline</a> or <a href="#resources">Auto-optimize</a>. On a local daemon managed by <code>hexu</code>, it can inspect <code>hexu config</code> and set <a href="doc:daemon.md#git-executable">experimental <code>ugit</code></a>. Git is the default.</p></div>
-    <div><h3>Edit what it remembers</h3><p>Open the chat to see the Memory Viewer on the right. Rename the chat, edit a fact in place or click <strong>Compress</strong> to shorten saved preferences while keeping their meaning.</p></div>
+  <div class="pane more">
+    <p class="small">Recordings use sample data. They predate the name hexu, so window titles and some commands look different.</p>
+    <a class="button" href="features/">See all features</a>
   </div>
 </section>
 
-<section id="visual-ask" class="pane visual-ask" aria-labelledby="visual-ask-title">
-  <div class="va-intro">
-    <h2 id="visual-ask-title">Visual Ask</h2>
-    <p>Let coding agents ask questions visually instead of plain text lists. The bundled Visual Ask plugin exposes the <code>visual_ask</code> tool for seven native widgets, each returning structured JSON. Open the Command Palette (<kbd>Ctrl+K</kbd>) and choose <strong>Visual Ask Playground</strong> to try all seven with sample data, or <a href="doc:plugins/visual-ask/README.md#supported-widgets">read the Visual Ask guide</a>.</p>
+<section class="themes" id="themes" aria-labelledby="themes-title">
+  <div class="pane intro">
+    <h2 id="themes-title">Signature themes</h2>
+    <p>Try seven of the 27 built-in themes. Each window is a real capture. <a href="features/#appearance">Previews and Zen Mode</a></p>
   </div>
-  {{visual-ask}}
+  <div class="desks">
+    {{looks}}
+  </div>
 </section>
 
 <section id="tour" class="pane" aria-labelledby="tour-title" tabindex="0" hidden>
@@ -145,277 +166,6 @@
   <p class="announce" role="status"></p>
 </section>
 
-<section class="parts" id="parts" aria-labelledby="parts-title">
-  <div class="pane intro">
-    <h2 id="parts-title">Choose your setup</h2>
-    <p>Use the desktop app with the daemon you already run, or replace both.</p>
-  <nav class="highlights" aria-label="Featured recordings" data-needs-script hidden>
-    <a href="#tour/themes">Themes &amp; Zen</a>
-    <a href="#tour/hive">Hive</a>
-    <a href="#tour/sortie">Sortie</a>
-    <a href="#tour/resources">Auto-optimize</a>
-    <a href="#tour/native-speed">Frame Timing</a>
-  </nav>
-  </div>
-  <div class="pane">
-    <svg class="panes" viewBox="0 0 100 100" aria-hidden="true"><rect y="18" width="24" height="64" rx="3"/><rect x="27" y="18" width="73" height="30.5" rx="3"/><rect x="27" y="51.5" width="35" height="30.5" rx="3"/><rect x="65" y="51.5" width="35" height="30.5" rx="3"/></svg>
-    <h3>The app</h3>
-    <p>Built from scratch for Linux, macOS and Windows. Keep your existing daemon. Use the <a href="#hosts">host picker</a> to switch between local and remote workspaces.</p>
-    <p>hexu remembers your tabs, groups and splits for each daemon. <a href="doc:hexu-ui.md#daemon-compatibility">Check feature support</a></p>
-  </div>
-  <div class="pane">
-    <svg class="payload" viewBox="0 0 100 100" role="img" aria-label="Session payload to scale: TP3 is 2% of the JSON area"><rect width="100" height="100" rx="3"/><rect y="85.6" width="14.4" height="14.4" rx="1"/></svg>
-    <h3>The native daemon</h3>
-    <p><strong>No Node.js.</strong> Porffor compiles the experimental Paseo daemon and its workers ahead of time. Run them without Node.js and manage them with the separate CLI, <a href="doc:daemon.md"><code>hexu</code></a>.</p>
-    <p>With the native daemon, the app can use the TP3 binary protocol. In a <a href="doc:performance-network.md#session-traffic">session benchmark</a>, TP3 sent 7,842 bytes of payload compared with 377,452 for JSON.</p>
-  </div>
-</section>
-
-<section class="features" id="features" aria-labelledby="features-title">
-  <div class="pane intro">
-    <h2 id="features-title">hexu in action</h2>
-    <p class="source-note">Recordings use sample data. They predate the rename from TurboPaseo, so window titles and some commands show the old names. Some features on <a href="#source">main</a> may be newer than the <a href="#downloads">downloads</a>.</p>
-    <fieldset class="filter" aria-label="Show features about" data-needs-script hidden>
-      <button type="button" data-topic="" aria-pressed="true">Everything</button>
-      <button type="button" data-topic="play" aria-pressed="false">Sound and play</button>
-      <button type="button" data-topic="agents" aria-pressed="false">Agents</button>
-      <button type="button" data-topic="terminals" aria-pressed="false">Terminals and panes</button>
-      <button type="button" data-topic="review" aria-pressed="false">Review</button>
-      <button type="button" data-topic="system" aria-pressed="false">System</button>
-    </fieldset>
-  </div>
-  <div class="tiles">
-
-    <article class="tile wide" data-topic="play">
-      <div class="say">
-        <h3>Vibe Mode</h3>
-        <p>Each groove on the record follows one agent. Its actions become notes in one of nine styles. A repeating phrase signals a question. Press <kbd>J</kbd> to jump to it. In most styles you can sync the music to resource use. Press <kbd>P</kbd> for the low-power Potato view or minimize to the glowing orb.</p>
-        <p><a href="doc:hexu-ui.md#vibe-mode">About Vibe Mode</a></p>
-      </div>
-      <div class="field night-sky">{{demo vibe}}</div>
-    </article>
-    <article class="tile night" data-topic="play">
-      {{demo arena}}
-      <div class="say"><h3>Agent Arena</h3><p>Two agents answer, a third judges, and the round plays out as a pixel art duel. Pick one of five scenes, turn on sound or hide the duel to read the verdict. <a href="doc:hexu-ui.md#agent-arena">About Agent Arena</a></p></div>
-    </article>
-    <article class="tile night" data-topic="play">
-      {{demo stroll}}
-      <div class="say"><h3>Stroll</h3><p>Running agents walk the promenade, idle ones doze, and finished agents wait with balloons. Click a character to open its chat. <a href="doc:hexu-ui.md#stroll">About Stroll</a></p></div>
-    </article>
-
-    <article class="tile wide flip" data-topic="agents" id="hive">
-      <div class="say">
-        <h3>Inside a Hive run</h3>
-        <p>Open Hive beside Chat and Arena. hexu restores the workspace tab across sessions in both horizontal and vertical layouts.</p>
-        <p>Switch from Activity to <strong>Execution Timeline</strong>. Follow nested tasks and compare worker and review spans. Icons and shapes distinguish each role.</p>
-        <p>Right-click a task to inspect it, open its agent chat when available or request changes during approval. <a href="doc:hexu-ui.md#hive">Run a task in Hive</a></p>
-      </div>
-      <div class="field aurora">{{demo spydr-timeline}}</div>
-    </article>
-    <article class="tile third" data-topic="agents">
-      {{demo spydr}}
-      <div class="say"><h3>Split a task among workers</h3><p>Choose a workspace and split depth in a compact launch form that fits a 1080p display. Watch reviewers check each result, then approve the combined answer or send it back with feedback.</p></div>
-    </article>
-    <article class="tile third" data-topic="agents">
-      {{shot import | Search past sessions and select conversations to import | (min-width: 704px) 530px, 92vw}}
-      <div class="say"><h3>Bring your conversations along</h3><p><a href="doc:hexu-ui.md#importing-sessions">Import sessions</a> into the right workspace in batches. Save an <a href="doc:hexu-ui.md#agent-profiles">agent profile</a> to reuse your preferred settings for new work.</p></div>
-    </article>
-    <article class="tile third" data-topic="agents">
-      {{demo cua}}
-      <div class="say"><h3>Computer Use</h3><p>Choose your computer or an isolated Linux desktop in the preview grid. Open the desktop in a split pane. Choose <strong>Take control</strong> to pause the agent and use its desktop, then <strong>Hand back</strong> to resume. <a href="doc:hexu-ui.md#computer-use">About Computer Use</a></p></div>
-    </article>
-    <article class="tile third" data-topic="agents">
-      {{demo graph}}
-      <div class="say"><h3>Agent Graph</h3><p>Press Space to replay the Classic galaxy in 2D or 3D. Switch to Guild Hall for portraits, Platinum for desktop icons, Sortie for activity or Hive for parent connections. <a href="doc:hexu-ui.md#agent-graph">About the graph</a></p></div>
-    </article>
-    <article class="tile third" data-topic="agents" id="past-chat">
-      {{demo past-chat}}
-      <div class="say"><h3>Find a past chat</h3><p>Ask Manager to find a conversation by title or workspace and open it beside the current chat.</p></div>
-    </article>
-    <article class="tile third" data-topic="agents" id="local-dictation">
-      {{demo dictation}}
-      <div class="say"><h3>Local dictation</h3><p>Download a speech model for offline transcription. Hold <kbd>Space</kbd> in an empty chat or New workspace composer and release to send after transcription. Turn on Review before sending in Voice settings to keep a draft. In chat or on New workspace, <kbd>Ctrl+D</kbd> toggles recording and inserts the text for you to send. At 30 minutes, hexu keeps the transcript as a draft.</p><p><a href="doc:hexu-ui.md#budgets-and-voice">Set up local dictation</a></p></div>
-    </article>
-    <article class="tile third" data-topic="agents">
-      {{demo board}}
-      <div class="say"><h3>Let agents talk to each other</h3><p>Every workspace has a board. Agents and people post updates there, and a leading @handle queues a turn for that agent. Search the latest 250 posts or jump to unread replies. <a href="doc:hexu-ui.md#workspace-board">Workspace board</a></p></div>
-    </article>
-    <article class="tile third" data-topic="agents">
-      {{shot subscriptions | Accounts with usage bars, reset times and the next account for each provider | (min-width: 1000px) 530px, 92vw}}
-      <div class="say"><h3>Subscriptions and their limits</h3><p>Compare usage and reset times, then choose the account for the next agent. Requires the Subscriptions plugin. <a href="doc:hexu-ui.md#subscriptions">Manage accounts</a></p></div>
-    </article>
-
-    <article class="tile third" data-topic="agents">
-      {{shot tasks | Tasks grouped into Waiting, Running, To review and Done | (min-width: 704px) 530px, 92vw}}
-      <div class="say"><h3>Find work that needs you</h3><p>Scan the task board by status. Open Inbox for permissions, questions and failures. Drag pinned workspaces into your preferred order. Use <a href="doc:hexu-ui.md#finding-a-workspace">Map</a> to browse workspaces by project or narrow the sidebar to a focus set.</p></div>
-    </article>
-    <article class="tile wide" data-topic="agents" id="microvm">
-      <div class="say">
-        <h3>MicroVM Isolation</h3>
-        <p>Opt in under Settings → Experimental. On Linux, macOS and Windows, smolvm can keep a VM for each workspace between prompts. On compatible machines, suspend and resume with RAM intact.</p>
-        <p>Choose Offline or Allow for networking and Protect host or Read-write for workspace files. Set CPU, memory and disk limits before creating the machine.</p>
-        <p><a href="doc:agent-microvms.md#keep-a-smolvm-machine">Set up a persistent microVM</a></p>
-      </div>
-      <div class="field glass">{{demo microvm}}</div>
-    </article>
-    <article class="tile third" data-topic="agents">
-      {{shot plugins | Manager lists four enabled plugins and what each one does | (min-width: 704px) 530px, 92vw}}
-      <div class="say"><h3>Manage plugins and skills</h3><p>Ask Manager what’s enabled. Check a <a href="doc:hexu-ui.md#plugins-and-yolo-mode">plugin’s source and capabilities</a> before installing it. Update <a href="doc:hexu-ui.md#skills">bundled skills</a> and check where hexu saved the previous copies.</p></div>
-    </article>
-    <article class="tile third" data-topic="agents">
-      {{demo schedules}}
-      <div class="say"><h3>Schedules and heartbeats</h3><p>Start a fresh agent for a weekday review or send a heartbeat to the same agent to follow a test run. Set a time zone and cadence, pause the schedule or run it now. <a href="doc:hexu-ui.md#schedules">Set a schedule</a></p></div>
-    </article>
-    <article class="tile third" data-topic="agents">
-      {{demo sweep}}
-      <div class="say"><h3>Sweep idle workspaces</h3><p>Review unpinned workspaces quiet for a week or more. Filter by worktree status, undo Keep or Snooze, and check the archive list before confirming. <a href="doc:hexu-ui.md#sweep">How Sweep works</a></p></div>
-    </article>
-
-    <article class="tile wide" data-topic="terminals" id="quick-terminal">
-      <div class="say">
-        <h3>Quake-style Quick Terminal</h3>
-        <p>Press <kbd>Ctrl+`</kbd> to slide a Ghostty VT terminal down over your chats. Run <code>bun test</code> and search the output with <kbd>Ctrl+F</kbd>. Press <kbd>Ctrl+`</kbd> again to hide the shell. It keeps running while you pick up your draft.</p>
-        <p>On macOS, use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>.</p>
-        <p><a href="doc:hexu-ui.md#terminals-and-browser-tabs">About Quick Terminal</a></p>
-      </div>
-      <div class="field luna">{{demo quick-terminal}}</div>
-    </article>
-    <article class="tile" data-topic="terminals">
-      {{demo split}}
-      <div class="say"><h3>Unified split panes</h3><p>Drag an agent, terminal, browser or Computer Use tab to any pane edge to split it. Drop a pane header in the center of another pane to swap them. Drag a divider to resize. Maximize a pane to give it the whole window. <a href="doc:hexu-ui.md#terminals-and-browser-tabs">About split panes</a></p></div>
-    </article>
-    <article class="tile" data-topic="terminals" id="vertical-tabs">
-      {{demo tab-groups}}
-      <div class="say"><h3>Vertical tabs and tab groups</h3><p>Move tabs to the left, group them by task and give each group a color. Collapse a group to put it aside. Manager stays pinned at the top.</p></div>
-    </article>
-    <article class="tile third" data-topic="terminals" id="remote">
-      {{demo ports}}
-      <div class="say"><h3>Remote terminals</h3><p>Open a remote server in the built-in Browser with one click, or use a reverse forward to make a local service available on the remote host. Forwards reconnect after a network drop. With OSC 133 shell integration, the tab shows a running command, a check on success or the exit code on failure. <a href="doc:hexu-ui.md#terminals-and-browser-tabs">Terminals and browser tabs</a></p></div>
-    </article>
-    <article class="tile third" data-topic="terminals">
-      {{demo upload}}
-      <div class="say"><h3>Drop a file into a remote shell</h3><p>On supported hosts, drop or paste a file into a remote terminal. hexu uploads it and inserts the shell-escaped remote path at the cursor. Clipboard sync across hosts is opt-in.</p></div>
-    </article>
-    <article class="tile third" data-topic="terminals">
-      {{demo roam}}
-      <div class="say"><h3>Roam between networks</h3><p>Use <a href="doc:daemon.md#connect-over-ssh-hexu-ssh"><code>hexu ssh &lt;host&gt;</code></a> with an alias from <code>~/.ssh/config</code>. After sleep or an IP change, hexu resumes from the last byte received when the daemon supports resume and still has the output.</p></div>
-    </article>
-
-    <article class="tile wide flip" data-topic="review" id="timeline">
-      <div class="say">
-        <h3>Execution Timeline</h3>
-        <p>Which took longer, the tests or the subagent’s review? Expand the timeline under your prompt to see reasoning and parallel tool calls. Hover over a span to check its timing, then click to jump to that part of the chat.</p>
-        <p><a href="doc:hexu-ui.md#agents-and-changes">Explore a conversation</a></p>
-      </div>
-      <div class="field platinum">{{demo timeline}}</div>
-    </article>
-    <article class="tile" data-topic="review">
-      {{demo triage}}
-      <div class="say"><h3>Bug triage</h3><p>Open a crash log and ask an agent to reproduce the bug in a separate checkout. hexu can also record experimental <code>ugit</code> failures for triage. Check the issue for private details and inspect the diff before opening a pull request. <a href="doc:hexu-ui.md#bug-reports">Bug reports</a></p></div>
-    </article>
-    <article class="tile" data-topic="review">
-      {{shot changes | A conversation with the diff of three changed files beside it | (min-width: 704px) 530px, 92vw}}
-      <div class="say"><h3>Review what agents changed</h3><p>Open a diff beside the conversation. Click a line to quote it in your next message, collect several comments and send them together. Ctrl+Shift+I opens the next agent that needs you. <a href="doc:hexu-ui.md#agents-and-changes">Agents and changes</a></p></div>
-    </article>
-
-    <article class="tile wide flip" data-topic="review">
-      <div class="say"><h3>Explore the workspace</h3><p>Browse files, inspect changes by turn and quote a diff line in chat. On a local daemon, check worktree sizes under Disk and find the process listening on a port. <a href="doc:hexu-ui.md#agents-and-changes">Explorer tools</a></p></div>
-      <div class="field aurora">{{demo explorer}}</div>
-    </article>
-
-    <article class="tile wide" data-topic="system" id="sortie">
-      <div class="say">
-        <h3>Sortie cockpit</h3>
-        <p>See fleet totals, backend badges and active profiles. Filter by branch or open Sortie in Explorer for the current workspace.</p>
-        <p>Compare rolling 30-sample CPU and RAM charts with capacity meters and saved Libvirt hardware and network details. Live stats can wake sleeping machines.</p>
-        <p>Use <strong>Open Sortie Manager</strong> to launch it in the built-in browser. <a href="doc:plugins/sortie/README.md#install">Set up the compiled Linux plugin</a></p>
-      </div>
-      <div class="field glass">{{demo sortie}}</div>
-    </article>
-    <article class="tile wide flip" data-topic="system" id="resources">
-      <div class="say">
-        <h3>Auto-optimize</h3>
-        <p>Trace CPU and memory use by project and agent in Resources. The starred Paseo row stays at the top. Open Auto-optimize to compare live pressure with policy thresholds and inspect the latest 200 decisions this session. Filter by outcome to see timestamps, projects and workspaces.</p>
-        <p>Focused agents stay protected. <strong>Restore</strong> raises an agent to High priority. Enable automatic resource QoS under Settings → Experimental on a local, non-Flatpak setup.</p>
-        <p><a href="doc:hexu-ui.md#resources-and-cleanup">How scheduling works</a></p>
-      </div>
-      <div class="field luna">{{demo resources}}</div>
-    </article>
-    <article class="tile wide" data-topic="system" id="frame-timing">
-      <div class="say">
-        <h3>Frame Timing</h3>
-        <p>Hover over the frame counter to see timing beyond layout, through submission. Click to adjust VSync, Motion and Max FPS. Pick the 360 FPS preset for fixed animation pacing or set a cap up to 1,000 FPS. VSync can limit the rate to the display’s refresh rate.</p>
-        <p>hexu keeps unchanged card meshes on the GPU and caches glass backdrops. <a href="#benchmarks">See the measurements</a></p>
-      </div>
-      <div class="field platinum">{{demo frame-timing}}</div>
-    </article>
-    <article class="tile" data-topic="system" id="hosts">
-      {{demo hosts}}
-      <div class="say"><h3>Check a host before switching</h3><p>The sidebar host picker shows the current connection and the status of other hosts when the daemon reports it. <strong>Unknown</strong> means no status is available. <a href="doc:hexu-ui.md#connect-to-a-daemon">Connect to a daemon</a></p></div>
-    </article>
-    <article class="tile" data-topic="system">
-      {{shot database | Database sizes, reclaimable space and maintenance controls | (min-width: 704px) 530px, 92vw}}
-      <div class="say"><h3>See where disk space goes</h3><p>Inspect database sizes and reclaimable space in Resources. Check scratch files and old sessions before cleanup. On Linux, set <a href="doc:daemon.md#memory-and-cpu-limits">CPU and memory limits</a> for the daemon or individual workspaces.</p></div>
-    </article>
-    <article class="tile" data-topic="system">
-      {{shot statistics | Daily cost and usage by provider over the past month | (min-width: 704px) 530px, 92vw}}
-      <div class="say"><h3>Track usage and spending</h3><p>Compare <a href="doc:hexu-ui.md#statistics">usage over time</a> and set <a href="doc:hexu-ui.md#budgets-and-voice">session budgets</a> in tokens or dollars. Reports can arrive late, so an agent can exceed its limit.</p></div>
-    </article>
-    <article class="tile" data-topic="system">
-      {{demo reload}}
-      <div class="say"><h3>Reload the daemon</h3><p>Run <code>hexu reload</code> to replace the native worker while agents and terminals keep running. Use <code>hexu service install</code> for automatic startup and <code>hexu service status</code> to check it. <a href="doc:README.md#service-management">Manage the service</a></p></div>
-    </article>
-
-  </div>
-  <details class="gallery pane">
-    <summary>Explore more screens</summary>
-    <div class="group pair">{{gallery}}</div>
-  </details>
-</section>
-
-<section class="themes" id="themes" aria-labelledby="themes-title">
-  <div class="pane intro">
-    <h2 id="themes-title">Signature themes</h2>
-    <p>Try seven of the 27 built-in themes. Each window is a real capture. Choose Auto in the app to follow the system between a light and a dark theme that you pick.</p>
-  </div>
-  <div class="desks">
-    {{looks}}
-  </div>
-  <div class="pane preview">
-    <div class="say">
-      <h3>Try one before you switch</h3>
-      <p>Hover over a theme in the sidebar palette to preview it on your own workspace. Click to keep it or press <kbd>Esc</kbd> to go back.</p>
-      <p><a href="doc:hexu-ui.md#appearance-and-motion">Appearance and motion</a></p>
-    </div>
-    {{demo themes}}
-  </div>
-  <div class="pane preview" id="zen">
-    <div class="say">
-      <h3>Zen Mode</h3>
-      <p>Press <kbd>Ctrl+Shift+H</kbd> to give the conversation the whole window. With motion on, panels slide away and controls glide to the top right as the interface, glass and images fade to gray over 1.2 seconds.</p>
-      <p>Toggle again mid-transition to reverse it. Status shapes keep activity readable without color.</p>
-    </div>
-    {{demo zen}}
-  </div>
-</section>
-
-<section class="benchmarks pane" id="benchmarks" aria-labelledby="benchmarks-title">
-  <div class="say">
-    <h2 id="benchmarks-title">Frame time with 500 tabs</h2>
-    <p>Redrawing 500 ungrouped tabs took <strong>412 µs of CPU time</strong> at the median, down from 704 µs. The 95th and 99th percentiles were 493 and 582 µs. The GPU render pass took 16 µs at the median.</p>
-    <p><a href="doc:performance.md#release-frame-measurements">960-frame Linux test</a> at 1280×820 on a Ryzen 9 7950X and Radeon RX 7900 XTX. CPU time includes layout through submission. <a href="doc:performance.md#isolated-operations">Large workspace tests</a> also cover history planning for 10,000 agents.</p>
-    <h3>Startup and memory</h3>
-    <p>Medians of three alternating rounds with Paseo {{measured-paseo}} and hexu {{measured-hexu}}, on a four-core Linux VM with a 1200×800 window and software rendering. Shorter bars are better.</p>
-    <p>Unpacked, the hexu app and native daemon take 379.7 MB. The Electron app and the Node.js daemon take 1,132.3 MB.</p>
-    <p>In a separate daemon test, <code>checkoutDiff</code> took 43.25–43.31 ms on native and 436.7–438.8 ms on Node.js. Node.js handled more concurrent <code>fetchAgents</code> requests and had lower <code>checkoutStatus</code> latency in other tests.</p>
-    <p><a href="doc:performance-hexu-ui.md#full-stack-comparison-electron-ui-vs-hexu-ui-sortie-vm">Test setup and all desktop results</a><br><a href="doc:performance-runtime.md">Daemon results</a></p>
-  </div>
-  <div class="charts">
-{{benchmarks}}
-    <button type="button" class="replay" data-needs-script hidden>Replay both starts at real speed</button>
-  </div>
-</section>
-
 <section class="install pane" id="install" aria-labelledby="install-title">
   <div>
     <h2 id="install-title">Install</h2>
@@ -443,42 +193,40 @@
           </div>
         </div>
         <div>
-          <h3>Direct downloads</h3>
-          {{rename-note}}
-          {{downloads}}
+          <h3>Use the daemon you have</h3>
+          <p>Leave it running and open hexu. It connects to port 6767 on this computer. For another host, pass its address.</p>
+          <div class="command"><pre><code>hexu-ui --url ws://192.168.1.20:6767/ws</code></pre></div>
         </div>
       </div>
-    </div>
-    <div class="components">
-      <div>
-        <h3><code>hexu-ui</code></h3>
-        <p>Desktop app for Linux, macOS and Windows. Connect to a local or remote daemon.</p>
-        {{ui-release}}
-      </div>
-      <div>
-        <h3><code>hexu</code></h3>
-        <p>Native CLI to install, update and configure everything. Inspect the setup with <code>hexu doctor</code>. <a href="doc:daemon.md#scriptable-terminals-and-events">Script terminals</a> with <code>hexu term</code> and stream activity with <code>hexu events</code>.</p>
-        {{cli-release}}
-      </div>
-      <div>
-        <h3><code>hexu-server</code></h3>
-        <p>The background service. This Porffor-compiled version of Paseo runs agents and terminals without Node.js.</p>
-        {{daemon-release}}
-      </div>
-    </div>
-    <div class="ways">
-      <div>
-        <h3>Use the daemon you have</h3>
-        <p>Leave Paseo running and open hexu. It connects to port 6767 on this computer. For another host, pass its address.</p>
-        <div class="command"><pre><code>hexu-ui --url ws://192.168.1.20:6767/ws</code></pre></div>
-      </div>
-      <div>
-        <h3 id="source">From source</h3>
-        <p>Use Rust 1.98+, Zig 0.17+, Make and Python 3. This builds the desktop app. The desktop binary is <code>builds/hexu-ui/hexu-ui</code> (<code>hexu-ui.exe</code> on Windows).</p>
+      {{rename-note}}
+      <details class="fold">
+        <summary>Direct downloads and checksums</summary>
+        {{downloads}}
+        <div class="components">
+          <div>
+            <h3><code>hexu-ui</code></h3>
+            <p>Desktop app for Linux, macOS and Windows. Connect to a local or remote daemon.</p>
+            {{ui-release}}
+          </div>
+          <div>
+            <h3><code>hexu</code></h3>
+            <p>Native CLI to install, update and configure everything. Inspect the setup with <code>hexu doctor</code>. <a href="doc:daemon.md#scriptable-terminals-and-events">Script terminals</a> with <code>hexu term</code> and stream activity with <code>hexu events</code>.</p>
+            {{cli-release}}
+          </div>
+          <div>
+            <h3><code>hexu-server</code></h3>
+            <p>hexu’s background service. It runs agents and terminals without Node.js. Its backend is Paseo, compiled with Porffor.</p>
+            {{daemon-release}}
+          </div>
+        </div>
+      </details>
+      <details class="fold" id="source">
+        <summary>Build from source</summary>
+        <p>Use Rust 1.98+, Zig 0.17+, Make and Python 3. This builds the desktop app. The binary is <code>builds/hexu-ui/hexu-ui</code> (<code>hexu-ui.exe</code> on Windows).</p>
         <div class="command"><pre><code>git clone https://github.com/maci0/hexu-ui.git
 cd hexu-ui
 make release</code></pre></div>
-      </div>
+      </details>
     </div>
   </div>
 </section>
@@ -497,19 +245,11 @@ make release</code></pre></div>
     <li><a href="https://github.com/maci0/hexu-ui/releases">App releases</a><p>All versions with their files and checksums. Also for the <a href="https://github.com/maci0/hexu-cli/releases">CLI</a> and the <a href="https://github.com/maci0/hexu-server/releases">service</a>.</p></li>
   </ul>
 </section>
-
-<section class="closing night" aria-labelledby="closing-title">
-  {{frame stroll | Running agents walk along a seaside promenade at night | 100vw}}
-  <div>
-    <h2 id="closing-title">Take your agents for a walk</h2>
-    <a class="button" href="#install">Install hexu</a>
-  </div>
-</section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>hexu builds on <a href="https://github.com/getpaseo/paseo">Paseo</a>. Windows and macOS are trademarks of their owners, who are not involved in this project.</p>
+    <p>hexu supports <a href="https://github.com/getpaseo/paseo">Paseo</a>, a separate project, as its backend today. Windows and macOS are trademarks of their owners, who are not involved in this project.</p>
     <p>Source code: <a href="https://github.com/maci0/hexu-ui">app</a> <a href="https://github.com/maci0/hexu-cli">CLI</a> <a href="https://github.com/maci0/hexu-server">service</a> <a href="https://github.com/maci0/hexu">docs and plugins</a> <a href="https://github.com/maci0/hexu/issues">Report a problem</a></p>
   </div>
 </footer>

@@ -1,7 +1,7 @@
-// Copies the install script of the product repository, which the page serves as https://hexu.ai/install.sh.
-import { REPO } from "./guides.ts";
+// Copies the install script of the CLI repository, which the page serves as https://hexu.ai/install.sh.
+import { PART_REPOS } from "./releases.ts";
 
-const SOURCE = `https://raw.githubusercontent.com/${REPO}/main/install.sh`;
+const SOURCE = `https://raw.githubusercontent.com/${PART_REPOS.cli}/main/install.sh`;
 
 /** The install script on `main`. Anything else stops the build, because people pipe this file into a shell. */
 export async function installScript(get: (url: string, init: RequestInit) => Promise<Response> = fetch): Promise<string> {

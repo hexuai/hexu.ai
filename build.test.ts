@@ -5,6 +5,8 @@ import {
   benchmarks,
   demo,
   downloads,
+  fromFolder,
+  movedSections,
   race,
   renameNote,
   renderLooks,
@@ -22,6 +24,7 @@ import { latestReleases, selectLatestReleases, selectPartReleases, type Release,
 import { tour } from "./tour.ts";
 
 const page = readFileSync(join(import.meta.dir, "index.html"), "utf8");
+const features = readFileSync(join(import.meta.dir, "features.html"), "utf8");
 
 test("every tour stop has a valid duration and every screenshot and guide heading exists", () => {
   validateTour(tour);
@@ -59,7 +62,7 @@ test("screenshots have enough resolution for the full-window tour", async () => 
 });
 
 test("MicroVM Isolation links the showcase and tour to the smolvm setup guide", () => {
-  const html = page;
+  const html = features;
   const guide = "agent-microvms.md#keep-a-smolvm-machine";
   const card = html.match(/<article [^>]*id="microvm"[^>]*>[\s\S]*?<\/article>/)?.[0];
   const chapter = tour.find(chapter => chapter.label === "MicroVM Isolation");
@@ -70,7 +73,7 @@ test("MicroVM Isolation links the showcase and tour to the smolvm setup guide", 
 });
 
 test("the showcase and tour share HD video and poster pairs", async () => {
-  const html = page;
+  const html = features;
   const cards = [...html.matchAll(/\{\{demo ([\w-]+)\}\}/g)].map(match => match[1]);
   const clips = tour.flatMap(chapter => chapter.steps.flatMap(step => "demo" in step ? [step.demo] : []));
   const names = Object.keys(demos).sort();
@@ -105,14 +108,52 @@ test("the showcase and tour share HD video and poster pairs", async () => {
   }
 });
 
-test("every featured recording opens its chapter on a video", () => {
-  const html = page;
-  const links = [...html.matchAll(/href="#tour\/([\w-]+)"/g)].map(match => match[1]);
-  expect(links).toEqual(["themes", "hive", "sortie", "resources", "native-speed"]);
-  const recordings = links.map(slug => tour.find(chapter => chapter.slug === slug)?.steps[0]);
-  expect(recordings.map(step => step && "demo" in step && step.demo)).toEqual([
-    "themes", "spydr-timeline", "sortie", "resources", "frame-timing",
-  ]);
+test("the home page shows six features and leaves the rest to the features page", () => {
+  expect(page.match(/<article class="tile/g)?.length).toBe(6);
+  expect(features.match(/<article class="tile/g)!.length).toBeGreaterThan(30);
+  for (const part of ["{{gallery}}", "{{visual-ask}}", "{{benchmarks}}"]) {
+    expect(page).not.toContain(part);
+    expect(features).toContain(part);
+  }
+});
+
+test("the pages name Paseo only as a backend, for migration and in measurements", () => {
+  const words = (html: string) => html.replace(/TurboPaseo/g, "").replace(/<[^>]+>/g, " ").match(/\bPaseo\b/g)?.length ?? 0;
+  // Install: already running it, the backend of hexud. Documentation: moving from it. Footer: the credit.
+  expect(words(page)).toBe(4);
+  // The backend of hexud, the measured version and the footer.
+  expect(words(features)).toBe(3);
+  expect(words(renderTour())).toBe(0);
+});
+
+test("every link within and between the two pages has a target", () => {
+  const ids = (html: string) => new Set([...(html + renderTour()).matchAll(/ id="([\w-]+)"/g)].map(match => match[1]));
+  const check = (from: string, prefix: string, to: string) => {
+    const links = [...from.matchAll(new RegExp(`href="${prefix}#([\\w-]+)"`, "g"))].map(match => match[1]);
+    expect(links.length, prefix).toBeGreaterThan(0);
+    for (const link of links) expect(ids(to).has(link), `${prefix}#${link}`).toBe(true);
+  };
+  const home = page.replace("{{tour}}", renderTour);
+  check(home, "", page);
+  check(home, "features/", features);
+  check(features, "", features);
+  check(features, "../", page);
+});
+
+test("old addresses of the home page lead to the features page", () => {
+  const moved = movedSections(page, features);
+  for (const id of ["features", "manager", "visual-ask", "hive", "microvm", "quick-terminal", "vertical-tabs", "remote", "timeline",
+    "sortie", "resources", "frame-timing", "hosts", "past-chat", "local-dictation", "organize-tabs", "zen", "parts", "benchmarks"]) {
+    expect(moved).toContain(id);
+  }
+  for (const id of ["main", "tour", "themes", "install", "downloads", "source", "docs"]) expect(moved).not.toContain(id);
+});
+
+test("a page in a folder finds the files at the root", () => {
+  expect(fromFolder('<img src="images/a-640.webp" srcset="images/a-640.webp 640w, images/a-1000.webp 1000w">'))
+    .toBe('<img src="../images/a-640.webp" srcset="../images/a-640.webp 640w, ../images/a-1000.webp 1000w">');
+  expect(fromFolder('<video poster="demos/a.webp" data-src="demos/a.webm">')).toBe('<video poster="../demos/a.webp" data-src="../demos/a.webm">');
+  for (const same of ['href="#hive"', 'href="../#install"', 'href="https://hexu.ai/assets/card.png"']) expect(fromFolder(same)).toBe(same);
 });
 
 test("the tour has 63 stops on one stage and no recording loads by itself", () => {
@@ -131,7 +172,7 @@ test("the tour has 63 stops on one stage and no recording loads by itself", () =
 });
 
 test("Visual Ask highlights all 7 interactive widgets with Liquid Glass, Dark, Light, and reduced motion", () => {
-  const html = page;
+  const html = features;
   const css = readFileSync(join(import.meta.dir, "assets/style.css"), "utf8");
   expect(html).toContain('id="visual-ask"');
   expect(html).toContain("{{visual-ask}}");
@@ -154,9 +195,10 @@ test("Visual Ask highlights all 7 interactive widgets with Liquid Glass, Dark, L
   expect(chapter?.guide).toBe("plugins/visual-ask/README.md#supported-widgets");
 });
 
-test("the page names one number of themes", () => {
-  const counts = [...page.matchAll(/(\d+)(?: built-in)? themes/g)].map(match => match[1]);
-  expect(counts).toEqual(["27", "27"]);
+test("the pages name one number of themes", () => {
+  const counts = [...(page + features).matchAll(/(\d+)(?: built-in)? themes/g)].map(match => match[1]);
+  expect(counts.length).toBeGreaterThan(0);
+  expect(new Set(counts)).toEqual(new Set(["27"]));
 });
 
 test("each theme has a real screenshot, its documented launch option and a place on the page", () => {
@@ -176,12 +218,12 @@ test("each theme has a real screenshot, its documented launch option and a place
 });
 
 test("the filter covers every feature, and controls that need a script start hidden", () => {
-  const html = page;
+  const html = features;
   const topics = [...html.matchAll(/<button type="button" data-topic="(\w*)"/g)].map(match => match[1]);
   const tiles = [...html.matchAll(/<article class="tile[^"]*" data-topic="(\w+)"/g)].map(match => match[1]);
   expect(tiles.length).toBe(html.match(/<article class="tile/g)?.length ?? 0);
   expect(new Set(tiles)).toEqual(new Set(topics.filter(Boolean)));
-  for (const [tag] of html.matchAll(/<[^>]*data-needs-script[^>]*>/g)) expect(tag).toEndWith(" hidden>");
+  for (const [tag] of (page + html).matchAll(/<[^>]*data-needs-script[^>]*>/g)) expect(tag).toEndWith(" hidden>");
   expect(demo("manager")).toMatch(/<input type="range"[^>]* disabled hidden>/);
 });
 
@@ -230,7 +272,7 @@ test("the OS selector defaults to Linux and keeps the shell installer on macOS",
   expect(html).toContain("hexu term");
   expect(html).toContain("hexu events");
   expect(html).toContain("<h3><code>hexu-server</code></h3>");
-  expect(html).toContain("Porffor-compiled version of Paseo");
+  expect(html).toContain("Its backend is Paseo, compiled with Porffor.");
 });
 
 test("platform hints detect desktop systems and leave the default alone when unknown", () => {
@@ -394,14 +436,14 @@ test("the page still builds after the daemon files were removed from every relea
   expect(selectLatestReleases([...list, older])?.daemon.tag_name).toBe("v0.23.2-tp-10");
 });
 
-test("only a shell script from the hexu repository is served as install.sh", async () => {
+test("only a shell script from the CLI repository is served as install.sh", async () => {
   const script = "#!/bin/sh\nset -eu\n";
   let asked = "";
   expect(await installScript(async (url) => { asked = url; return new Response(script); })).toBe(script);
-  expect(asked).toBe("https://raw.githubusercontent.com/maci0/hexu/main/install.sh");
+  expect(asked).toBe("https://raw.githubusercontent.com/maci0/hexu-cli/main/install.sh");
   await expect(installScript(async () => new Response("", { status: 404 }))).rejects.toThrow("404");
   await expect(installScript(async () => new Response("<!doctype html>"))).rejects.toThrow("not a shell script");
-  expect(page).not.toContain("raw.githubusercontent.com");
+  expect(page + features).not.toContain("raw.githubusercontent.com");
 });
 
 test("an address outside the repository is refused", () => {
@@ -413,7 +455,7 @@ test("an address outside the repository is refused", () => {
 test("a guide or heading that is not listed fails", () => {
   expect(docUrl("README.md#quickstart")).toBe("https://github.com/maci0/hexu/blob/main/README.md#quickstart");
   expect(docUrl("docs/README.md")).toEndWith("/blob/main/docs/README.md");
-  for (const [, target] of page.matchAll(/"doc:([^"]+)"/g)) expect(docUrl(target)).toStartWith("https://github.com/maci0/hexu/");
+  for (const [, target] of (page + features).matchAll(/"doc:([^"]+)"/g)) expect(docUrl(target)).toStartWith("https://github.com/maci0/hexu/");
   expect(() => docUrl("hexu-ui.md#no-such-heading")).toThrow("no heading");
   expect(() => docUrl("no-such-guide.md")).toThrow("has no no-such-guide.md");
 });
@@ -427,9 +469,10 @@ test("the page carries the hexu name, address and icons", () => {
     const file = Bun.file(join(import.meta.dir, path.startsWith("assets/") ? path : `public/${path}`));
     expect(file.size, path).toBeGreaterThan(0);
   }
+  expect(features).toContain('<link rel="canonical" href="https://hexu.ai/features/">');
   // Only the notes about the recordings and the older files may name the old brand.
-  const sources = ["index.html", "scenes.ts", "tour.ts", "src/guides.ts", "public/architecture/index.html"].map(name => readFileSync(join(import.meta.dir, name), "utf8"));
-  const text = sources.join("\n").replace("predate the rename from TurboPaseo", "");
+  const sources = ["index.html", "features.html", "scenes.ts", "tour.ts", "src/guides.ts", "public/architecture/index.html"].map(name => readFileSync(join(import.meta.dir, name), "utf8"));
+  const text = sources.join("\n").replaceAll("predate the rename from TurboPaseo", "");
   expect(text).not.toMatch(/turbopaseo|tpui|paseo-tp|\btp\b/i);
   expect(text).not.toContain("\u2014");
 });

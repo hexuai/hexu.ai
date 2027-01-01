@@ -157,7 +157,7 @@ export function renderTour(): string {
     else if ("demo" in step) content = demo(step.demo, true);
     else if ("visualAsk" in step) content = renderVisualAsk(true);
     else content = `<div class="numbers">${benchmarks(true)}
-        <p>Linux VM medians. Shorter is better. <a href="#benchmarks">Test setup</a></p>
+        <p>Linux VM medians. Shorter is better. <a href="features/#benchmarks">Test setup</a></p>
         <p>In a separate <a href="doc:performance-hexu-ui.md#1-whole-frame-latency-retained-gpu-panels-paners">Linux frame test</a>, median UI CPU time was under 1 ms at load 9 to 13.</p></div>`;
     const flag = step.theme ? `<code>hexu-ui --theme ${escapeHtml(step.theme)}</code>` : "";
     const kind = "shot" in step || "demo" in step ? "capture" : "visualAsk" in step ? "visual-ask" : "chart";
@@ -264,10 +264,24 @@ export function downloads({ daemon, ui, cliReleases }: Releases): string {
   return columns.join("");
 }
 
+const ids = (html: string) => [...html.matchAll(/ id="([\w-]+)"/g)].map((match) => match[1]);
+
+/** The sections that the home page no longer has. assets/moved.js forwards their old addresses. */
+export function movedSections(home: string, features: string): string[] {
+  const stay = new Set(ids(home));
+  return ids(features).filter((id) => !stay.has(id) && !id.endsWith("-title"));
+}
+
+/** Points the files of a page in a folder of its own to the root of the site. */
+export function fromFolder(html: string): string {
+  return html.replace(/\b(href|src|srcset|poster|data-src)="([^"]*)"/g, (_, name: string, value: string) =>
+    `${name}="${value.replace(/(^|, )(?=(?:assets|images|demos)\/|favicon\.ico|apple-touch-icon\.png)/g, "$1../")}"`);
+}
+
 /** Gives the old command names while the files on offer are from before the rename. */
 export function renameNote({ daemon, ui, cliReleases }: Releases): string {
   if ([daemon, ui, ...cliReleases.slice(0, 1)].every(isRenamed)) return "";
-  return "<p>These files are from before the rename to hexu. In them, <code>hexu-ui</code> is called <code>tpui</code>, <code>hexu</code> is <code>tp</code> and <code>hexu-server</code> is <code>paseo-tp</code>. The macOS app is called TurboPaseo.</p>";
+  return "<p>The downloads are from before the rename to hexu. In them, <code>hexu-ui</code> is called <code>tpui</code>, <code>hexu</code> is <code>tp</code> and <code>hexu-server</code> is <code>paseo-tp</code>. The macOS app is called TurboPaseo.</p>";
 }
 
 /** The hero: the same window in several themes, each cut to its own strip. The first picture names the window. */
@@ -412,36 +426,46 @@ export async function build(releases: Releases, installer: string): Promise<void
 
   const ready = (stack: number) => `${Math.round(METRICS[0].values[stack]).toLocaleString("en-US")} ms`;
 
-  let html = readFileSync(join(ROOT, "index.html"), "utf8");
-  html = html
-    .replace("{{tour}}", renderTour)
-    .replace("{{visual-ask}}", () => renderVisualAsk())
-    .replace("{{gallery}}", renderGallery)
-    .replace("{{slices}}", renderSlices)
-    .replace("{{race}}", () => race(FIRST_FRAME))
-    .replaceAll("{{first-frame}}", `${Math.round(FIRST_FRAME)} ms`)
-    .replace("{{looks}}", renderLooks);
-  html = await replaceAsync(html, /\{\{(shot|frame|hero) ([^|}]+)\|([^|}]+)\|([^|}]+)\}\}/g,
-    (kind, name, alt, sizes) => shot(name, alt, sizes, kind === "shot", kind === "hero"));
-  html = await replaceAsync(html, /\{\{poster ([^}]+)\}\}/g, async name => (await picture(name)).full);
-  html = await replaceAsync(html, /\{\{demo ([^}]+)\}\}/g, name => demo(name));
-  html = await replaceAsync(html, /"doc:([^"]+)"/g, (target) => `"${docUrl(target)}"`);
-  html = html
-    .replace("{{fullscreen-icon}}", fullscreenIcon)
-    .replace("{{benchmarks}}", () => benchmarks())
-    .replaceAll("{{ready-electron}}", ready(0))
-    .replaceAll("{{ready-hexu}}", ready(2))
-    .replace("{{downloads}}", () => downloads(releases))
-    .replace("{{rename-note}}", () => renameNote(releases))
-    .replace("{{windows-download}}", () => windowsDownload(releases))
-    .replace("{{ui-release}}", () => releaseLinks(ui))
-    .replace("{{cli-release}}", () => releaseLinks(cliReleases[0] ?? daemon))
-    .replace("{{daemon-release}}", () => releaseLinks(daemon))
-    .replaceAll("{{measured-paseo}}", MEASURED.paseo)
-    .replaceAll("{{measured-hexu}}", MEASURED.hexu);
-  const left = html.match(/\{\{[^}]*\}\}|"doc:[^"]*"/);
-  if (left) throw new Error(`index.html has an unknown placeholder: ${left[0]}`);
-  writeFileSync(join(OUT, "index.html"), html);
+  const source = (name: string) => readFileSync(join(ROOT, name), "utf8");
+  const home = source("index.html");
+  const features = source("features.html");
+
+  async function render(html: string): Promise<string> {
+    html = html
+      .replace("{{moved}}", () => movedSections(home, features).join(" "))
+      .replace("{{tour}}", renderTour)
+      .replace("{{visual-ask}}", () => renderVisualAsk())
+      .replace("{{gallery}}", renderGallery)
+      .replace("{{slices}}", renderSlices)
+      .replace("{{race}}", () => race(FIRST_FRAME))
+      .replaceAll("{{first-frame}}", `${Math.round(FIRST_FRAME)} ms`)
+      .replace("{{looks}}", renderLooks);
+    html = await replaceAsync(html, /\{\{(shot|frame|hero) ([^|}]+)\|([^|}]+)\|([^|}]+)\}\}/g,
+      (kind, name, alt, sizes) => shot(name, alt, sizes, kind === "shot", kind === "hero"));
+    html = await replaceAsync(html, /\{\{poster ([^}]+)\}\}/g, async name => (await picture(name)).full);
+    html = await replaceAsync(html, /\{\{demo ([^}]+)\}\}/g, name => demo(name));
+    html = await replaceAsync(html, /"doc:([^"]+)"/g, (target) => `"${docUrl(target)}"`);
+    html = html
+      .replace("{{fullscreen-icon}}", fullscreenIcon)
+      .replace("{{benchmarks}}", () => benchmarks())
+      .replaceAll("{{ready-electron}}", ready(0))
+      .replaceAll("{{ready-hexu}}", ready(2))
+      .replace("{{downloads}}", () => downloads(releases))
+      .replace("{{rename-note}}", () => renameNote(releases))
+      .replace("{{windows-download}}", () => windowsDownload(releases))
+      .replace("{{ui-release}}", () => releaseLinks(ui))
+      .replace("{{cli-release}}", () => releaseLinks(cliReleases[0] ?? daemon))
+      .replace("{{daemon-release}}", () => releaseLinks(daemon))
+      .replaceAll("{{measured-paseo}}", MEASURED.paseo)
+      .replaceAll("{{measured-hexu}}", MEASURED.hexu);
+    const left = html.match(/\{\{[^}]*\}\}|"doc:[^"]*"/);
+    if (left) throw new Error(`A page has an unknown placeholder: ${left[0]}`);
+    return html;
+  }
+
+  writeFileSync(join(OUT, "index.html"), await render(home));
+  mkdirSync(join(OUT, "features"));
+  writeFileSync(join(OUT, "features/index.html"), fromFolder(await render(features)));
 }
 
 if (import.meta.main) {

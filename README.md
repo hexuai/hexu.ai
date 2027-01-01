@@ -12,16 +12,17 @@ bun build.ts        # writes dist/
 bun build.ts serve  # http://127.0.0.1:8080/, set PORT for another port
 ```
 
-The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub limits your requests. It also copies `install.sh` from `main` of the hexu repository to <https://hexu.ai/install.sh>.
+The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub limits your requests. It also copies `install.sh` from `main` of `maci0/hexu-cli` to <https://hexu.ai/install.sh>.
 
 ## Change something
 
 | To change | Edit |
 | --- | --- |
-| Text and sections | `index.html` |
+| Home page | `index.html`. Keep it short: it is a pitch, and everything else belongs on the features page. |
+| [Features page](https://hexu.ai/features/) | `features.html`. Old addresses such as `/#hive` lead to sections that moved there. |
 | Recordings, themes and Visual Ask cards | `scenes.ts`, `demos/`, `images/` |
 | Tour chapters | `tour.ts` |
-| Quoted measurements | `src/benchmarks.ts` and the numbers in `index.html` |
+| Quoted measurements | `src/benchmarks.ts` and the numbers in `index.html` and `features.html` |
 | Links to guides | `src/guides.ts`. Each path and heading has to exist in the hexu repository. |
 | Download names and release tags | `src/releases.ts` and `DOWNLOADS` in `build.ts` |
 | [Architecture atlas](https://hexu.ai/architecture/) | `public/architecture/`, a copy of `docs/research/daemon-atlas/` in the hexu repository |
