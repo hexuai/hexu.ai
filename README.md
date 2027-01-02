@@ -1,65 +1,88 @@
 # hexu.ai
 
-The website of [hexu](https://github.com/hexuai/hexu), a fast home for all your coding agents. GitHub Pages serves it at <https://hexu.ai>.
+## Summary
 
-## Build
+Use this repository to maintain, test, locally preview, and deploy the official website for [hexu](https://github.com/hexuai/hexu), served via GitHub Pages at <https://hexu.ai>. The site publishes the landing page, feature tour, interactive plugin directory synced from `hexuai/hexu-plugins`, cross-platform release download links aggregated from GitHub releases, the installer script mirrored at <https://hexu.ai/install.sh>, and the architecture atlas.
 
-Install [Bun](https://bun.sh) 1.4.5 or newer. There are no packages to install.
+## Table of Contents
+
+- [Quickstart and local preview](#quickstart-and-local-preview)
+- [Site structure and editing map](#site-structure-and-editing-map)
+- [Live data sources](#live-data-sources)
+- [Recordings and demos](#recordings-and-demos)
+- [Deployment and CSP](#deployment-and-csp)
+
+## Quickstart and local preview
+
+Requires [Bun](https://bun.sh) 1.4.5 or newer (CI pins Bun 1.4.5). Zero third-party npm packages are required.
 
 ```sh
-bun test
-bun run build       # runs bun build.ts and writes dist/
-bun build.ts serve  # http://127.0.0.1:8080/, set PORT for another port
+bun test              # run build and template tests (uses offline plugin snapshot)
+bun run build         # run bun build.ts and write static output to dist/
+bun build.ts serve    # preview dist/ at http://127.0.0.1:8080/ (override with PORT)
 ```
 
-The build reads the list of releases from GitHub. Set `GITHUB_TOKEN` if GitHub limits your requests. It also copies `install.sh` from `main` of `hexuai/hexu-cli` to <https://hexu.ai/install.sh>.
+`bun run build` fetches published releases from GitHub, the live registry from `hexuai/hexu-plugins`, and `install.sh` from `hexuai/hexu-cli`. Set `GITHUB_TOKEN` in your environment if GitHub rate-limits unauthenticated API requests.
 
-## Change something
+## Site structure and editing map
 
-| To change | Edit |
+| To change | Files to edit |
 | --- | --- |
-| Home page | `index.html`. Keep it short: it is a pitch, and everything else belongs on the features page. |
-| [Features page](https://hexu.ai/features/) | `features.html`. Old addresses such as `/#hive` lead to sections that moved there. |
-| [Plugins page](https://hexu.ai/plugins/) | `plugins.html` and `assets/plugins.js`. Cards come from [hexu-plugins](https://github.com/hexuai/hexu-plugins) at build time and again in the browser. `src/plugins-snapshot.json` is the copy for tests and offline builds. |
-| Recordings, themes and Visual Ask cards | `scenes.ts`, `demos/`, `images/` |
-| Tour chapters | `tour.ts` |
-| Quoted measurements | `src/benchmarks.ts` and the numbers in `index.html` and `features.html` |
-| Links to guides | `src/guides.ts`. Each path and heading has to exist in the hexu repository. |
-| Download names and release tags | `src/releases.ts` and `DOWNLOADS` in `build.ts` |
-| [Architecture atlas](https://hexu.ai/architecture/) | `public/architecture/`. Check routes and component paths against the product repositories. Use Print all after changing a route and save the result as `architecture.pdf`. |
-| Logo and font | The brand repository, `hexuai/hexu-brand`. Run `bun run sync site PATH` there, which also writes `brand-source.json`. Then remake `public/favicon.ico`, `public/apple-touch-icon.png` and `assets/card.png` (from `brand/card.html`) |
+| Home page | `index.html` (keep concise; detailed feature walk-throughs belong on `features.html`) |
+| [Features page](https://hexu.ai/features/) | `features.html` (legacy home anchors such as `/#hive` map into sections here) |
+| [Plugins directory](https://hexu.ai/plugins/) | `plugins.html`, `assets/plugins.js`, and `src/plugins.ts` (`src/plugins-snapshot.json` provides the offline/test snapshot) |
+| Recordings, themes, and Visual Ask cards | `scenes.ts`, `demos/`, and `images/` |
+| Interactive tour chapters | `tour.ts` |
+| Quoted performance measurements | `src/benchmarks.ts` plus corresponding figures in `index.html` and `features.html` |
+| Documentation links (`"doc:..."` placeholders) | `src/guides.ts` (every referenced path and heading must exist in `hexuai/hexu`) |
+| Download layout and release matching | `src/releases.ts` and `DOWNLOADS` in `build.ts` |
+| [Architecture atlas](https://hexu.ai/architecture/) | `public/architecture/` (verify routes and component paths against product repos; export updated PDF to `public/architecture/architecture.pdf`) |
+| Brand logo and font | Update in `hexuai/hexu-brand`, then run `bun run sync site /path/to/hexu.ai` there (which updates `brand-source.json`), and regenerate `public/favicon.ico`, `public/apple-touch-icon.png`, and `assets/card.png` from `brand/card.html` |
 
-## Recordings
+## Live data sources
 
-Each video is `demos/NAME.webm` with its poster, `demos/NAME.webp`. Film the real app, built from the current `hexu-ui`, with an empty `HEXU_HOME` and invented projects, people and machines. Show one thing per video.
+`build.ts` assembles static pages into `dist/` from four upstream sources:
 
-- Size: 1152 × 752 points at twice the density, so 2304 × 1504 pixels. A video has to stay under 3 MB.
-- Theme: the app's dark theme, unless the scene is about another one.
-- Encoding: VP9 without sound, and a lossless WebP picture from a moment that explains the scene.
+1. **Plugin registry (`hexuai/hexu-plugins`):** Fetches `https://hexuai.github.io/hexu-plugins` at build time (`src/plugins.ts`) to pre-render cards and filters into `dist/plugins/index.html`, and refreshes in the browser via `assets/plugins.js`. `bun test` and offline builds use `src/plugins-snapshot.json`.
+2. **GitHub releases (`src/releases.ts`):** Queries each product repository independently (ignoring drafts, prereleases, and checksum-only releases) and selects the newest matching release assets:
+
+   | Artifact | Repository | Release tag pattern |
+   | --- | --- | --- |
+   | Desktop app | `hexuai/hexu-ui` | `hexu-ui-v*` |
+   | AppImage, Flatpak, and DMG packages | `hexuai/hexu` | `hexu-packages-v*` (falls back to `hexu-ui-v*` when absent) |
+   | CLI | `hexuai/hexu-cli` | `hexu-v*` |
+   | Windows installer (`hexu-installer-windows-x64.exe`) | `hexuai/hexu` | `hexu-installer-v*` or `hexu-packages-v*` (falls back to CLI releases when absent) |
+   | Background service | `hexuai/hexu-server` | `hexu-server-v*` |
+
+   Missing platform files omit their download link rather than linking to a 404.
+3. **Install script (`src/install.ts`):** Copies `install.sh` from `main` of `hexuai/hexu-cli` to `dist/install.sh` (validated in CI with `sh -n dist/install.sh`).
+4. **Brand assets (`brand-source.json`):** Tracks the synced `hexuai/hexu-brand` commit SHA and SHA-256 digests for `assets/hexu.svg`, `assets/archivo.woff2`, and `assets/archivo-OFL.txt`.
+
+## Recordings and demos
+
+Store each demo as `demos/NAME.webm` paired with a lossless poster `demos/NAME.webp`. Capture the real `hexu-ui` app with an empty `HEXU_HOME` and invented projects, people, and hosts. Focus each clip on one capability:
+
+- **Dimensions and budget:** 1152 x 752 points at 2x scale (`2304 x 1504` pixels), under 3 MB per video.
+- **Theme:** Use the app's dark theme unless demonstrating another theme.
+- **Encoding:** Silent VP9 WebM plus lossless WebP poster:
 
 ```sh
 ffmpeg -i film.mkv -vf format=yuv420p -c:v libvpx-vp9 -b:v 0 -crf 21 -row-mt 1 -an demos/NAME.webm
 ffmpeg -ss SECOND -i film.mkv -frames:v 1 -c:v libwebp -lossless 1 demos/NAME.webp
 ```
 
-Describe the scene in `scenes.ts`, add `{{demo NAME}}` to `features.html` and set the clip length in `tour.ts`. Keep existing stop slugs so saved tour links still work.
+Register the clip in `scenes.ts`, place `{{demo NAME}}` in `features.html`, and configure its duration in `tour.ts` while preserving existing stop slugs. Verify reduced-motion poster rendering, full-loop playback, and legible text across window titles, chat, menus, and terminals.
 
-Check the poster with reduced motion enabled. Play the recording through the loop and check the text in the window title, chat, menus and terminal.
+## Deployment and CSP
 
-## Downloads
+Every push to `main` runs [.github/workflows/pages.yml](.github/workflows/pages.yml), which executes `bun test`, runs `bun build.ts` with `GITHUB_TOKEN`, verifies required outputs (`dist/CNAME`, HTML pages, `install.sh`, fingerprinted assets, and `architecture.pdf`), and deploys `dist/` to GitHub Pages.
 
-| Part | Repository | Tags |
-| --- | --- | --- |
-| Desktop app | `hexuai/hexu-ui` | `hexu-ui-v*` |
-| AppImage, Flatpak and DMG | `hexuai/hexu` | `hexu-packages-v*` |
-| CLI | `hexuai/hexu-cli` | `hexu-v*` |
-| Windows installer | `hexuai/hexu` | `hexu-installer-v*` |
-| Background service | `hexuai/hexu-server` | `hexu-server-v*` |
+- **Scheduled refreshes:** The workflow runs every 6 hours (`17 */6 * * *`) to pick up new releases and `install.sh` updates. GitHub pauses scheduled workflows after 60 days without commits; re-enable under **Actions** if paused.
+- **Manual trigger:** Publish a new release or `install.sh` immediately with:
 
-The build reads each repository separately and ignores drafts, prereleases and releases with only checksums. Each platform gets its newest published CLI. The Windows installer comes from the newest published desktop or legacy installer release in `hexuai/hexu` that carries the executable. If neither has it, the site checks the CLI releases. An AppImage, Flatpak or DMG that no package release has comes from the desktop app's releases. Missing files have no download link.
+  ```sh
+  gh workflow run pages.yml -R hexuai/hexu.ai
+  ```
 
-## Publish
-
-A push to `main` runs the [Website](.github/workflows/pages.yml) workflow, which tests, builds and deploys. It also runs every six hours to pick up new releases and changes to `install.sh`. Each file address ends with a fingerprint of the file, so browsers load changed files at once. To publish a release or a new `install.sh` at once, run `gh workflow run pages.yml -R hexuai/hexu.ai`. GitHub turns the schedule off after 60 days without a commit. Turn it on again under Actions.
-
-Cloudflare adds its visitor counter to every page. The Content Security Policy of each page has to allow `https://static.cloudflareinsights.com` under `script-src` and `'self'` under `connect-src`.
+- **Asset fingerprinting:** `build.ts` appends content-hash query strings (`?v=...`) to stylesheets, scripts, and fonts so browsers load updated assets immediately.
+- **Cloudflare analytics CSP:** Cloudflare injects its beacon script on every page, so each page's Content Security Policy must allow `https://static.cloudflareinsights.com` under `script-src` and `'self'` under `connect-src`.
