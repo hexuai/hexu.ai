@@ -380,8 +380,7 @@ import { fullscreen, load, playback } from "./demo.js";
       linkActive = false;
       return;
     }
-    // The standalone Sortie chapter replaces the old Computer Use still.
-    const [, chapterSlug, stopSlug] = (raw === "tour/computer-use/sortie-vm-stats" ? "tour/sortie" : raw).split("/");
+    const [, chapterSlug, stopSlug] = raw.split("/");
     let targetChapter = pills.findIndex(pill => pill.dataset.slug === chapterSlug);
     if (targetChapter < 0 && chapterSlug && !stopSlug) {
       targetChapter = pills.findIndex(pill => pill.dataset.slug.includes(chapterSlug));

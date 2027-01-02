@@ -80,9 +80,230 @@
         }
       ],
       "submittedAt": "2027-01-01T12:55:00Z",
-      "reviewedAt": "",
+      "reviewedAt": "2027-01-01T13:58:00Z",
       "updatedAt": "2027-01-01T12:55:00Z",
       "publishedAt": "2027-01-01T12:55:00Z",
+      "scorecardSummary": {
+        "review": {
+          "status": "passed",
+          "score": 4,
+          "noteCount": 0
+        }
+      }
+    },
+    {
+      "id": "maci0/devtools",
+      "name": "DevTools",
+      "description": "Opt-in local debugging and persistent Python and Bun evaluation.",
+      "license": "MIT",
+      "categories": [
+        "developer-tools"
+      ],
+      "requirements": {
+        "paseo": ">=0.23.3"
+      },
+      "author": {
+        "github": "maci0",
+        "name": "Marcel W. Wysocki"
+      },
+      "repository": {
+        "url": "https://github.com/maci0/hexu-plugin-devtools",
+        "commit": "b6bd7d6f8291552c7c8c65d4e4692ec069bc372b"
+      },
+      "artifact": {
+        "kind": "git",
+        "remote": "https://github.com/maci0/hexu-plugin-devtools",
+        "commit": "b6bd7d6f8291552c7c8c65d4e4692ec069bc372b",
+        "contentSha256": "a84b805b921a0e89234b1ce5c7e296a1c315b7a7338010748da9e03c00297545"
+      },
+      "runtime": "ts",
+      "permissions": [
+        "process",
+        "dynamic-code",
+        "settings",
+        "filesystem",
+        "network"
+      ],
+      "media": [
+        "https://hexuai.github.io/hexu-plugins/media/maci0/devtools/devtools.png"
+      ],
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/maci0/hexu-plugin-devtools/tree/b6bd7d6f8291552c7c8c65d4e4692ec069bc372b",
+          "icon": "code"
+        }
+      ],
+      "submittedAt": "2027-01-02T03:50:00Z",
+      "reviewedAt": "",
+      "updatedAt": "2027-01-02T03:50:00Z",
+      "publishedAt": "2027-01-02T03:50:00Z",
+      "scorecardSummary": {
+        "review": {
+          "status": "unreviewed",
+          "score": 1,
+          "noteCount": 0
+        }
+      }
+    },
+    {
+      "id": "maci0/feynman",
+      "name": "Feynman",
+      "description": "Research agent workflows, literature search, citation provenance, and evidence-first review for Hexu and Paseo.",
+      "license": "MIT",
+      "categories": [
+        "productivity",
+        "integrations"
+      ],
+      "requirements": {
+        "paseo": ">=0.16.1"
+      },
+      "author": {
+        "github": "maci0",
+        "name": "Marcel W. Wysocki"
+      },
+      "repository": {
+        "url": "https://github.com/maci0/hexu-plugin-feynman",
+        "commit": "f3b7147353fa88e2e16e989e3ea1acd46f3984fd"
+      },
+      "artifact": {
+        "kind": "git",
+        "remote": "https://github.com/maci0/hexu-plugin-feynman",
+        "commit": "f3b7147353fa88e2e16e989e3ea1acd46f3984fd",
+        "contentSha256": "fc9117cde6cf684fb49777dd3b1dead9e8b911552945259074d16d8a9931e689"
+      },
+      "runtime": "wasm",
+      "permissions": [
+        "wasm",
+        "commands",
+        "settings",
+        "agents",
+        "network",
+        "filesystem"
+      ],
+      "media": [
+        "https://hexuai.github.io/hexu-plugins/media/maci0/feynman/screenshot-feynman.png"
+      ],
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/maci0/hexu-plugin-feynman/tree/f3b7147353fa88e2e16e989e3ea1acd46f3984fd",
+          "icon": "code"
+        }
+      ],
+      "submittedAt": "2027-01-02T04:20:00Z",
+      "reviewedAt": "",
+      "updatedAt": "2027-01-02T04:20:00Z",
+      "publishedAt": "2027-01-02T04:20:00Z",
+      "scorecardSummary": {
+        "review": {
+          "status": "unreviewed",
+          "score": 1,
+          "noteCount": 0
+        }
+      }
+    },
+    {
+      "id": "maci0/loop",
+      "name": "Loop",
+      "description": "Repeat a prompt or slash command across agent turns with pause, resume, stop, status, stop patterns, and runaway protection.",
+      "license": "MIT",
+      "categories": [
+        "automation",
+        "productivity"
+      ],
+      "requirements": {
+        "paseo": ">=0.23.3"
+      },
+      "author": {
+        "github": "maci0",
+        "name": "Marcel W. Wysocki"
+      },
+      "repository": {
+        "url": "https://github.com/maci0/hexu-plugin-loop",
+        "commit": "5164cd4d03108cc21143a5117863c2962c3e7e41"
+      },
+      "artifact": {
+        "kind": "git",
+        "remote": "https://github.com/maci0/hexu-plugin-loop",
+        "commit": "5164cd4d03108cc21143a5117863c2962c3e7e41",
+        "contentSha256": "19038da2e062f113a1e727f646d90bbdf4245b301690c6e4d85bc4e45b21fe49"
+      },
+      "runtime": "wasm",
+      "permissions": [
+        "wasm",
+        "agents",
+        "commands",
+        "filesystem"
+      ],
+      "media": [
+        "https://hexuai.github.io/hexu-plugins/media/maci0/loop/screenshot-loop.png"
+      ],
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/maci0/hexu-plugin-loop/tree/5164cd4d03108cc21143a5117863c2962c3e7e41",
+          "icon": "code"
+        }
+      ],
+      "submittedAt": "2027-01-02T04:18:14Z",
+      "reviewedAt": "",
+      "updatedAt": "2027-01-02T04:18:14Z",
+      "publishedAt": "2027-01-02T04:18:14Z",
+      "scorecardSummary": {
+        "review": {
+          "status": "unreviewed",
+          "score": 1,
+          "noteCount": 0
+        }
+      }
+    },
+    {
+      "id": "maci0/loopback-llm",
+      "name": "Loopback LLM Proxy",
+      "description": "Opt-in loopback OpenAI-compatible /v1 LLM proxy with ordered fallback provider chain written in Zig WebAssembly.",
+      "license": "MIT",
+      "categories": [
+        "accounts",
+        "developer-tools"
+      ],
+      "requirements": {
+        "paseo": ">=0.23.3"
+      },
+      "author": {
+        "github": "maci0",
+        "name": "Marcel W. Wysocki"
+      },
+      "repository": {
+        "url": "https://github.com/maci0/hexu-plugin-loopback-llm",
+        "commit": "125e8eb4ca69b69452aec368dfaa16ae88f4af80"
+      },
+      "artifact": {
+        "kind": "git",
+        "remote": "https://github.com/maci0/hexu-plugin-loopback-llm",
+        "commit": "125e8eb4ca69b69452aec368dfaa16ae88f4af80",
+        "contentSha256": "b9e24d1738620d9555422d452531b49bb5e3e9b1a21d8e0c57f97ab898df1c6d"
+      },
+      "runtime": "wasm",
+      "permissions": [
+        "wasm",
+        "network",
+        "settings"
+      ],
+      "media": [
+        "https://hexuai.github.io/hexu-plugins/media/maci0/loopback-llm/screenshot-proxy.png"
+      ],
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/maci0/hexu-plugin-loopback-llm/tree/125e8eb4ca69b69452aec368dfaa16ae88f4af80",
+          "icon": "code"
+        }
+      ],
+      "submittedAt": "2027-01-02T03:59:00Z",
+      "reviewedAt": "",
+      "updatedAt": "2027-01-02T03:59:00Z",
+      "publishedAt": "2027-01-02T03:59:00Z",
       "scorecardSummary": {
         "review": {
           "status": "unreviewed",
@@ -94,7 +315,7 @@
     {
       "id": "maci0/subscriptions",
       "name": "Subscriptions",
-      "description": "Manage subscriptions, track usage and switch accounts in Paseo.",
+      "description": "Manage subscriptions, track usage and switch accounts in Hexu.",
       "license": "MIT",
       "categories": [
         "accounts",
@@ -106,17 +327,17 @@
       },
       "author": {
         "github": "maci0",
-        "name": "Kapybara"
+        "name": "Marcel W. Wysocki"
       },
       "repository": {
         "url": "https://github.com/maci0/paseo-subscriptions",
-        "commit": "4c13110db949115c63bcd7692ccfe92cf379d3bd"
+        "commit": "732efaae784ba2b12876338c8dbfc4e6b8512a1c"
       },
       "artifact": {
         "kind": "git",
         "remote": "https://github.com/maci0/paseo-subscriptions",
-        "commit": "4c13110db949115c63bcd7692ccfe92cf379d3bd",
-        "contentSha256": "0792672d4a62588f94e9e2b397181b493fb4751f94fe38f60bb4b4da495c2485"
+        "commit": "732efaae784ba2b12876338c8dbfc4e6b8512a1c",
+        "contentSha256": "ab4f426c19a63c8f636a3682918f21758a5d47a1c4f7a15834d0b5b0f3143b73"
       },
       "runtime": "ts",
       "permissions": [
@@ -138,18 +359,18 @@
       "links": [
         {
           "label": "Source",
-          "url": "https://github.com/maci0/paseo-subscriptions/tree/4c13110db949115c63bcd7692ccfe92cf379d3bd",
+          "url": "https://github.com/maci0/paseo-subscriptions/tree/732efaae784ba2b12876338c8dbfc4e6b8512a1c",
           "icon": "code"
         }
       ],
       "submittedAt": "2027-01-01T12:55:00Z",
-      "reviewedAt": "",
-      "updatedAt": "2027-01-01T12:55:00Z",
-      "publishedAt": "2027-01-01T12:55:00Z",
+      "reviewedAt": "2027-01-01T15:47:00Z",
+      "updatedAt": "2027-01-01T15:12:00Z",
+      "publishedAt": "2027-01-01T15:12:00Z",
       "scorecardSummary": {
         "review": {
-          "status": "unreviewed",
-          "score": 1,
+          "status": "passed",
+          "score": 4,
           "noteCount": 0
         }
       }
@@ -200,18 +421,18 @@
         }
       ],
       "submittedAt": "2027-01-01T12:55:00Z",
-      "reviewedAt": "",
+      "reviewedAt": "2027-01-01T13:58:00Z",
       "updatedAt": "2027-01-01T12:55:00Z",
       "publishedAt": "2027-01-01T12:55:00Z",
       "scorecardSummary": {
         "review": {
-          "status": "unreviewed",
-          "score": 1,
+          "status": "passed",
+          "score": 4,
           "noteCount": 0
         }
       }
     }
   ],
   "featured": [],
-  "generatedAt": "2027-01-01T13:14:29.064Z"
+  "generatedAt": "2027-01-02T04:51:15.292Z"
 }

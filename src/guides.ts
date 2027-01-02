@@ -81,13 +81,6 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
       "supported-widgets",
     ],
   },
-  "plugins/sortie/README.md": {
-    path: "plugins/sortie/README.md",
-    headings: [
-      "install",
-      "live-stats",
-    ],
-  },
   "hexu-ui.md": {
     path: "docs/guides/hexu-ui.md",
     headings: [

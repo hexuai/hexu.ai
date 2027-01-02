@@ -113,16 +113,6 @@ export const tour: Chapter[] = [
     ],
   },
   {
-    label: "Sortie",
-    slug: "sortie",
-    title: "Watch your machines",
-    summary: "Compare CPU and RAM across the fleet. Check a machine’s backend and active profile. Inspect saved hardware and network details for Libvirt machines. Open Sortie Manager in the built-in browser for the full dashboard.",
-    guide: "plugins/sortie/README.md#live-stats",
-    steps: [
-      { label: "Fleet and machine details", slug: "fleet", seconds: 14, demo: "sortie" },
-    ],
-  },
-  {
     label: "Chat",
     slug: "chat",
     title: "See where the time went",
@@ -151,7 +141,7 @@ export const tour: Chapter[] = [
     label: "Agents",
     slug: "agents",
     title: "Run a team of agents",
-    summary: "Watch the team in Sortie, Guild Hall or UNIX 3D. Split the work or let a judge compare two answers. Each author keeps a distinct pixel portrait on the Workspace Board.",
+    summary: "Watch the team in the operations room, Guild Hall or UNIX 3D. Split the work or let a judge compare two answers. Each author keeps a distinct pixel portrait on the Workspace Board.",
     guide: "hexu-ui.md#workspace-board",
     steps: [
       { label: "Agent Graph", slug: "agent-graph", seconds: 18, demo: "graph" },
