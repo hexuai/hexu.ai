@@ -1709,22 +1709,6 @@ figcaption { margin-top: .75rem }
   }
 }
 
-/* The page ends on the promenade of Stroll. */
-.closing {
-  position: relative;
-  display: grid;
-  align-items: start;
-  height: clamp(26rem, 62vw, 56rem);
-  overflow: hidden;
-  border-radius: var(--round);
-  background: #0a1122;
-}
-/* The extra height crops the caption at the top of the capture. */
-.closing img { position: absolute; bottom: 0; width: 100%; height: 122%; object-fit: cover; object-position: 50% 100% }
-.closing div { position: relative; display: grid; justify-items: center; gap: 1.4rem; padding: var(--pad); text-align: center }
-.closing::after { content: ""; position: absolute; inset: 0 0 45%; background: linear-gradient(#0b0d2cf2 35%, #0b0d2c00) }
-.closing div { z-index: 1 }
-
 footer {
   padding-block: 1.5rem 2.5rem;
   color: var(--quiet);

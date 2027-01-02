@@ -163,7 +163,7 @@ test("every link within and between the two pages has a target", () => {
 test("old addresses of the home page lead to the features page", () => {
   const moved = movedSections(page, features);
   for (const id of ["features", "manager", "visual-ask", "hive", "microvm", "quick-terminal", "vertical-tabs", "remote", "timeline", "suspend",
-    "sortie", "resources", "frame-timing", "hosts", "past-chat", "local-dictation", "organize-tabs", "zen", "parts", "benchmarks"]) {
+    "resources", "frame-timing", "hosts", "past-chat", "local-dictation", "organize-tabs", "zen", "parts", "benchmarks"]) {
     expect(moved).toContain(id);
   }
   for (const id of ["main", "tour", "themes", "install", "downloads", "source", "docs"]) expect(moved).not.toContain(id);
@@ -199,10 +199,10 @@ test("a changed file gets a new address", () => {
   }
 });
 
-test("the tour has 69 stops on one stage and no recording loads by itself", () => {
+test("the tour has 67 stops on one stage and no recording loads by itself", () => {
   const html = renderTour();
   const steps = tour.flatMap(chapter => chapter.steps);
-  expect(steps.length).toBe(69);
+  expect(steps.length).toBe(67);
   expect(html).toContain(`Stop <b>1</b> of ${steps.length}`);
   expect(html.match(/data-seconds="/g)?.length).toBe(steps.length);
   expect(html.match(/class="stage"/g)?.length).toBe(1);
