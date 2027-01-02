@@ -556,7 +556,7 @@ test("the page carries the hexu name, address and icons", () => {
     expect(file.size, path).toBeGreaterThan(0);
   }
   expect(features).toContain('<link rel="canonical" href="https://hexu.ai/features/">');
-  const sources = ["index.html", "features.html", "scenes.ts", "tour.ts", "src/guides.ts", "public/architecture/index.html", "public/architecture/hosts.html"].map(name => readFileSync(join(import.meta.dir, name), "utf8"));
+  const sources = ["index.html", "features.html", "scenes.ts", "tour.ts", "src/guides.ts"].map(name => readFileSync(join(import.meta.dir, name), "utf8"));
   const text = sources.join("\n");
   for (const [, owner, repo] of text.matchAll(/github\.com\/(maci0|hexuai)\/([\w.-]+)/g)) {
     const own = owner === "hexuai" ? ["hexu", "hexu-cli", "hexu-ui", "hexu-server"] : ["win2kcss"];
@@ -820,4 +820,11 @@ test("release manifest lists exact files of the newest published stable releases
     cli: entry("hexu-v1.1.19", "1.1.19", ["hexu-darwin-arm64"]),
     server: entry("hexu-server-v1.0.7", "1.0.7", ["hexu-server-linux-x64"]),
   });
+});
+
+test("public pages exclude internal diagrams and exports", () => {
+  expect(readdirSync(join(import.meta.dir, "public"))).not.toContain("architecture");
+  for (const page of ["index.html", "features.html", "plugins.html"]) {
+    expect(readFileSync(join(import.meta.dir, page), "utf8")).not.toMatch(/href="[^"]*architecture\//);
+  }
 });

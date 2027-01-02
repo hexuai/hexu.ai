@@ -2,7 +2,7 @@
 
 ## Summary
 
-Use this repository to maintain, test, locally preview, and deploy the official website for [hexu](https://github.com/hexuai/hexu), served via GitHub Pages at <https://hexu.ai>. The site publishes the landing page, feature tour, interactive plugin directory synced from `hexuai/hexu-plugins`, cross-platform release download links aggregated from GitHub releases, the installer script mirrored at <https://hexu.ai/install.sh>, and the architecture atlas.
+Use this repository to maintain, test, locally preview, and deploy the official website for [hexu](https://github.com/hexuai/hexu), served via GitHub Pages at <https://hexu.ai>. The site publishes the landing page, feature tour, interactive plugin directory synced from `hexuai/hexu-plugins`, cross-platform release download links aggregated from GitHub releases, and the installer script mirrored at <https://hexu.ai/install.sh>.
 
 ## Table of Contents
 
@@ -38,7 +38,6 @@ The build publishes [releases.json](https://hexu.ai/releases.json) for update cl
 | Quoted performance measurements | `src/benchmarks.ts` plus corresponding figures in `index.html` and `features.html` |
 | Documentation links (`"doc:..."` placeholders) | `src/guides.ts` (every referenced path and heading must exist in `hexuai/hexu`) |
 | Download layout and release matching | `src/releases.ts` and `DOWNLOADS` in `build.ts` |
-| [Architecture atlas](https://hexu.ai/architecture/) | `public/architecture/` (verify routes and component paths against product repos; export updated PDF to `public/architecture/architecture.pdf`) |
 | Brand logo and font | Update in `hexuai/hexu-brand`, then run `bun run sync site /path/to/hexu.ai` there (which updates `brand-source.json`), and regenerate `public/favicon.ico`, `public/apple-touch-icon.png`, and `assets/card.png` from `brand/card.html` |
 
 ## Live data sources
