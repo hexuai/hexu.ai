@@ -140,6 +140,9 @@ button {
 :focus-visible {
   outline: 3px solid var(--link);
   outline-offset: 3px;
+}
+
+:where(:focus-visible) {
   border-radius: 2px;
 }
 
@@ -193,7 +196,12 @@ main {
   left: -100vw;
   z-index: 3;
   padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
   background: var(--raised);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px #0a112233;
+  color: var(--ink);
+  font-weight: 580;
+  text-decoration: none;
 }
 
 .skip:focus {
@@ -245,6 +253,12 @@ main {
   text-decoration: none;
 }
 
+:where(.top nav) a[aria-current="page"] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
 .top nav .button { padding: .3rem .95rem }
 
 .button {
@@ -259,7 +273,7 @@ main {
   font-weight: 560;
   text-decoration: none;
 }
-.night .button { color: var(--navy) }
+.night .button:not(.second) { color: var(--navy) }
 .top nav .button { color: var(--page) }
 .button[hidden] { display: none }
 
@@ -291,7 +305,12 @@ main {
   color: var(--ink);
 }
 .second svg { width: 1rem; fill: currentColor }
-.pitch .command { background: var(--raised); color: var(--ink) }
+.pitch .command {
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+.hero .command button { min-width: 3.75rem; padding-inline: 0.75rem }
 
 @property --c1 { syntax: "<percentage>"; inherits: true; initial-value: 33% }
 @property --c2 { syntax: "<percentage>"; inherits: true; initial-value: 67% }
@@ -334,15 +353,20 @@ main {
 .slice button {
   position: absolute;
   left: calc(var(--from) + 1rem);
-  bottom: .4rem;
-  height: 1.95rem;
+  bottom: .8rem;
+  height: 2.1rem;
   padding: 0 .8rem;
   border: 0;
-  border-radius: .3rem;
-  color: inherit;
+  border-radius: 2rem;
+  background: #ffffff8c;
+  box-shadow: inset 0 0 0 1px #ffffff8c, 0 6px 20px #0a112233;
+  color: #121b2c;
   font-size: .9rem;
   white-space: nowrap;
+  transition: background-color .2s var(--ease);
 }
+.slice button:hover { background: #ffffffcc }
+.slice button[aria-pressed="true"] { background: #ffffffeb; font-weight: 600 }
 .slice button span:last-child { display: none }
 .slice button:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px }
 
@@ -355,8 +379,9 @@ main {
 .slice.dark { background: var(--navy) }
 /* No amber here: the pane below has it. */
 .slice.light { background: #d3dae7 }
-.slice button { bottom: .8rem; height: 2.1rem; border-radius: 2rem; background: #ffffff8c; box-shadow: inset 0 0 0 1px #ffffff8c, 0 6px 20px #0a112233; color: #121b2c }
 .slice.dark button { background: #0a112299; box-shadow: inset 0 0 0 1px #ffffff38; color: #fff }
+.slice.dark button:hover { background: #0a1122d9 }
+.slice.dark button[aria-pressed="true"] { background: #0a1122f2 }
 
 .cut {
   position: absolute;
@@ -585,7 +610,10 @@ main {
 }
 
 @media (prefers-color-scheme: dark) {
-  .command { background: #050a16 }
+  :where(.command) {
+    background: #050a16;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
 }
 
 :where(.command) pre {
@@ -614,6 +642,14 @@ main {
 :where(.command) button:focus-visible {
   outline-color: var(--amber);
   outline-offset: -4px;
+}
+
+.pitch .command button:focus-visible {
+  outline-color: var(--ink);
+}
+
+:is(.win2k, .macos9, .winxp) .command button:focus-visible {
+  outline-color: #0d1425;
 }
 
 :where(.parts h3) + p,
@@ -737,6 +773,10 @@ main {
     overflow-x: auto;
     scrollbar-width: none;
   }
+  .browse .filter {
+    flex: 0 0 calc(100% + 2 * var(--pad));
+    width: calc(100% + 2 * var(--pad));
+  }
   .filter button { flex: none }
 }
 
@@ -829,6 +869,10 @@ figcaption { margin-top: .75rem }
 :where(.look .command) button { min-width: 4.4rem; padding-inline: .7rem }
 .look .shot img { width: 100%; box-shadow: 0 2.2rem 4rem -1.6rem #0009 }
 .look .dialog { max-width: 30rem }
+
+:is(.look.light, .look.liquid-glass, .look.macos9, .look.winxp, .look.win2k) { --link: #0d1425 }
+:is(.look.dark, .look.vista-aero) { --link: #edf1fa }
+.vista-aero .body :focus-visible { outline-color: #0d1425 }
 
 .light { background: radial-gradient(70% 90% at 70% 10%, #fff, transparent 75%), linear-gradient(160deg, #e6e8ec, #cfd4dd) }
 .dark { background: radial-gradient(70% 90% at 70% 0%, #2b2d2f, transparent 75%), #0d0e0e }
@@ -971,6 +1015,8 @@ figcaption { margin-top: .75rem }
 }
 .liquid-glass h3 { margin-bottom: 0.75rem }
 .liquid-glass .command { border-radius: 2rem; background: #16213acc; box-shadow: inset 0 0 0 1px #ffffff40 }
+.liquid-glass .command pre { padding-inline: 1.15rem .75rem }
+.liquid-glass .command button { padding-inline: 1rem }
 
 .winxp {
   background:
@@ -1129,7 +1175,7 @@ figcaption { margin-top: .75rem }
   bottom: 1.1rem;
   left: 50%;
   translate: -50%;
-  width: min(97vw, 79.2rem);
+  width: min(calc(100% - 1.5rem), 79.2rem);
   padding: .45rem;
   border-radius: 1.9rem;
   background: #ffffff66;
@@ -1156,6 +1202,7 @@ figcaption { margin-top: .75rem }
   .look { align-items: start; padding-bottom: 15.5rem }
   .look .dialog { max-width: none }
   .taskbar { grid-template-columns: repeat(2, 1fr); padding: .5rem }
+  .desks:has([value="liquid-glass"]:checked) .taskbar { bottom: .5rem; width: calc(100% - 1rem); border-radius: 1.25rem }
   .taskbar label:first-of-type { grid-column: 1 / -1 }
   .taskbar label { padding: .3rem .6rem; font-size: .92rem }
 }
@@ -1239,8 +1286,10 @@ figcaption { margin-top: .75rem }
   border: 0;
   border-radius: 3rem;
   background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
   color: inherit;
 }
+.amber .replay { box-shadow: none }
 .replay[hidden] { display: none }
 .replay:hover { background: var(--line) }
 
@@ -1305,10 +1354,10 @@ figcaption { margin-top: .75rem }
   :is(.hero, .ways) .command pre {
     flex: auto;
     overflow-wrap: normal;
-    padding-inline: 0.65rem;
+    padding: 0.8rem 0.65rem 0.35rem;
     font-size: 0.85rem;
   }
-  :is(.hero, .ways) .command button { align-self: end; min-height: 2.75rem }
+  :is(.hero, .ways) .command button { align-self: end; min-height: 2.35rem; padding-block: 0.35rem }
 }
 
 .hero .command pre {
@@ -1459,18 +1508,26 @@ figcaption { margin-top: .75rem }
 
 .va-themes button {
   padding: 0.45rem 0.95rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--va-card-border);
   border-radius: 999px;
-  background: var(--raised);
-  color: var(--ink);
+  background: var(--va-card-bg);
+  color: var(--va-card-ink);
   font-size: 0.92rem;
   font-weight: 540;
 }
 
+.va-themes button:hover {
+  background: color-mix(in srgb, var(--va-card-ink) 12%, var(--va-card-bg));
+}
+
 .va-themes [aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--page);
-  border-color: var(--ink);
+  background: var(--va-card-ink);
+  color: var(--va-btn-active-ink);
+  border-color: var(--va-card-ink);
+}
+
+.va-themes [aria-pressed="true"]:hover {
+  background: var(--va-card-ink);
 }
 
 .va-showcase {
@@ -1479,13 +1536,25 @@ figcaption { margin-top: .75rem }
   border: 1px solid var(--line);
 }
 
+.va-showcase :focus-visible {
+  outline-color: var(--va-accent);
+}
+
+.va-showcase input[type="range"] {
+  accent-color: var(--va-accent);
+}
+
 .va-theme-glass {
+  color-scheme: light;
   --va-card-bg: rgb(255 255 255 / 0.56);
   --va-card-border: rgb(255 255 255 / 0.65);
+  --va-wire-muted: rgb(13 20 37 / 0.16);
   --va-card-ink: #0d1425;
   --va-card-quiet: #3d4a66;
+  --va-btn-active-ink: #ffffff;
   --va-surface: rgb(255 255 255 / 0.68);
-  --va-accent: #1d74f5;
+  --va-accent: #1565d8;
+  --va-accent-ink: #ffffff;
   background:
     radial-gradient(40% 60% at 15% 20%, rgb(255 255 255 / 0.9), transparent 72%),
     radial-gradient(45% 80% at 85% 85%, rgb(148 175 242 / 0.85), transparent 74%),
@@ -1494,23 +1563,31 @@ figcaption { margin-top: .75rem }
 }
 
 .va-theme-dark {
+  color-scheme: dark;
   --va-card-bg: #111b31;
   --va-card-border: #2a3654;
+  --va-wire-muted: #2a3654;
   --va-card-ink: #edf1fa;
   --va-card-quiet: #a3afc8;
+  --va-btn-active-ink: #070d1c;
   --va-surface: #0a1122;
   --va-accent: #38bdf8;
+  --va-accent-ink: #070d1c;
   background: #070d1c;
   color: var(--va-card-ink);
 }
 
 .va-theme-light {
+  color-scheme: light;
   --va-card-bg: #ffffff;
   --va-card-border: #d3dae7;
+  --va-wire-muted: #d3dae7;
   --va-card-ink: #0d1425;
   --va-card-quiet: #55607a;
+  --va-btn-active-ink: #ffffff;
   --va-surface: #f4f6fa;
   --va-accent: #0f62fe;
+  --va-accent-ink: #ffffff;
   background: #edf0f6;
   color: var(--va-card-ink);
 }
@@ -1522,7 +1599,7 @@ figcaption { margin-top: .75rem }
 }
 
 .va-grid-compact {
-  grid-template-columns: repeat(auto-fit, minmax(min(13.5rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr));
   gap: 0.65rem;
 }
 
@@ -1534,6 +1611,7 @@ figcaption { margin-top: .75rem }
   border-radius: 0.9rem;
   background: var(--va-card-bg);
   border: 1px solid var(--va-card-border);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   color: var(--va-card-ink);
 }
@@ -1551,7 +1629,7 @@ figcaption { margin-top: .75rem }
   height: 1.7rem;
   border-radius: 999px;
   background: var(--va-accent);
-  color: #ffffff;
+  color: var(--va-accent-ink, #ffffff);
   font: 650 0.84rem/1 var(--mono);
   flex: none;
 }
@@ -1579,17 +1657,18 @@ figcaption { margin-top: .75rem }
   height: auto;
 }
 
-.va-surface { fill: var(--va-surface); stroke: var(--va-card-border); stroke-width: 1 }
-.va-muted-bar { fill: var(--va-card-border) }
-.va-card-bar { fill: var(--va-card-bg); stroke: var(--va-card-border); stroke-width: 1 }
+.va-surface { fill: var(--va-surface); stroke: var(--va-wire-muted, var(--va-card-border)); stroke-width: 1 }
+.va-muted-bar { fill: var(--va-wire-muted, var(--va-card-border)) }
+.va-card-bar { fill: var(--va-card-bg); stroke: var(--va-wire-muted, var(--va-card-border)); stroke-width: 1 }
 .va-accent-box { fill: color-mix(in srgb, var(--va-accent) 18%, transparent); stroke: var(--va-accent); stroke-width: 1.5 }
 .va-accent-fill { fill: color-mix(in srgb, var(--va-accent) 16%, var(--va-surface)); stroke: var(--va-accent); stroke-width: 1 }
-.va-stroke-coral { fill: none; stroke: #ff4d4f; stroke-width: 2.2; stroke-linecap: round }
-.va-pin { fill: #ff4d4f }
+.va-stroke-coral { fill: none; stroke: #d92d20; stroke-width: 2.2; stroke-linecap: round }
+.va-pin { fill: #d92d20 }
 .va-pin-text { fill: #ffffff; font: 700 11px var(--mono) }
-.va-grid-line { stroke: var(--va-card-border); stroke-width: 1 }
+.va-grid-line { stroke: var(--va-wire-muted, var(--va-card-border)); stroke-width: 1 }
 .va-cross { stroke: var(--va-accent); stroke-width: 1; stroke-dasharray: 3 3 }
 .va-pad-svg, [data-va-motion] .va-puck { touch-action: none; cursor: grab }
+.va-pad-svg:active, [data-va-motion] .va-puck:active { cursor: grabbing }
 .va-puck:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
 .va-puck { fill: var(--va-accent); stroke: #ffffff; stroke-width: 1.5 }
 .va-divider { stroke: var(--va-accent); stroke-width: 2 }
@@ -1610,7 +1689,7 @@ figcaption { margin-top: .75rem }
 .va-nudger-stage {
   display: grid;
   place-items: center;
-  min-height: 5.5rem;
+  min-height: 6.75rem;
   padding: 0.5rem;
   border-radius: 0.5rem;
   background: var(--va-surface);
@@ -1620,8 +1699,8 @@ figcaption { margin-top: .75rem }
 .va-nudger-card {
   display: grid;
   gap: 0.15rem;
-  padding: 14px;
-  border-radius: 10px;
+  padding: 18px;
+  border-radius: 12px;
   border: 1.5px solid var(--va-accent);
   background: var(--va-card-bg);
   font-size: 0.82rem;
@@ -1644,7 +1723,11 @@ figcaption { margin-top: .75rem }
   background: var(--va-surface);
   color: var(--va-card-quiet);
   font: 500 0.76rem/1.35 var(--mono);
-  overflow-x: auto;
+  overflow-wrap: anywhere;
+}
+
+.va-json {
+  margin-top: auto;
 }
 
 .va-mini-board {
@@ -1732,7 +1815,7 @@ footer {
 .directory { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1rem }
 .directory .lead, #submit-title + .lead { color: var(--quiet) }
 #submit-title ~ p { margin-top: 1rem }
-#submit-title ~ p a + a { margin-left: 1rem }
+#submit-title ~ p:last-of-type { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem }
 .browse { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; width: 100% }
 .browse[hidden] { display: none }
 .browse .filter { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible }
@@ -1746,7 +1829,9 @@ footer {
   color: var(--ink);
   font: inherit;
 }
+.browse input:hover { border-color: var(--quiet) }
 .plugins { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr)); align-items: start; gap: var(--gap) }
+.plugins[hidden] { display: none }
 .plugin { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--round); background: var(--pane) }
 .plugin[hidden], .plugins .copy[hidden] { display: none }
 .plugin > .shot { margin: clamp(1rem, 2.4vw, 1.5rem) clamp(1rem, 2.4vw, 1.5rem) 0 }
@@ -1761,14 +1846,18 @@ footer {
 .permissions li { font-family: var(--mono); font-size: .8rem }
 .permissions .risk { background: var(--amber); color: var(--navy); box-shadow: none; font-weight: 600 }
 .plugin details { width: 100% }
-.plugin summary { cursor: pointer; padding-block: .35rem }
+.plugin summary { cursor: pointer; padding-block: .35rem; font-weight: 580 }
+.plugin summary:hover { text-decoration: underline; text-underline-offset: .18em }
+.empty-results { color: var(--quiet) }
+.empty-results[hidden] { display: none }
 .plugin details > * + * { margin-top: .75rem }
 .plugin .overview { white-space: pre-line }
 .plugin .command pre { font-size: .8rem }
 .plugin .pin { font-size: .85rem }
-.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap) }
-.gallery img { width: 100%; border-radius: .5rem }
-button.copy:not(.command button) { border: 0; border-radius: 3rem; padding: .15rem .65rem; background: var(--raised); color: var(--ink); font-size: .85rem }
+.plugin .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap) }
+.plugin .gallery img { width: 100%; border-radius: .5rem }
+button.copy:not(.command button) { border: 0; border-radius: 3rem; padding: .15rem .65rem; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: .85rem }
+button.copy:not(.command button):hover { background: var(--line) }
 
 /* After every other rule for links */
 a:hover {

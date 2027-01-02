@@ -3,235 +3,480 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#03060d" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="description"
+      content="How hexu connects to a host: local gateway, remote backend listeners, direct Paseo connections, mobile relay, and the future Backend trait."
+    />
+    <link rel="icon" href="../favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="../assets/hexu.svg" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin />
     <title>hexu · Hosts and daemons</title>
     <style>
-      * {
+      @font-face {
+        font-family: Archivo;
+        src: url("../assets/archivo.woff2") format("woff2");
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: light dark;
+        --page: #ffffff;
+        --pane: #edf0f6;
+        --ground: #ffffff;
+        --raised: #ffffff;
+        --ink: #0d1425;
+        --quiet: #55607a;
+        --line: #d3dae7;
+        --bar: #a3aec2;
+        --bar-native: #f07800;
+        --navy: #0a1122;
+        --amber: #ffb41f;
+        --sans: Archivo, system-ui, sans-serif;
+        --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+        --round: 16px;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --hover: #e3e8f2;
+
+        --svg-text: #0d1425;
+        --svg-detail: #55607a;
+        --svg-panel-fill: #edf0f6;
+        --svg-panel-stroke: #b9c4d9;
+        --svg-service-fill: #fff7eb;
+        --svg-service-stroke: #f07800;
+        --svg-foreign-fill: #f4f6fa;
+        --svg-foreign-stroke: #8c98b3;
+        --svg-future-fill: #ffffff;
+        --svg-future-stroke: #8c98b3;
+        --svg-link: #55607a;
+      }
+      @media screen and (prefers-color-scheme: dark) {
+        :root {
+          --page: #03060d;
+          --pane: #0d1527;
+          --ground: #070c18;
+          --raised: #18223c;
+          --ink: #edf1fa;
+          --quiet: #a3afc8;
+          --line: #2a3654;
+          --bar: #5d6b89;
+          --bar-native: #ff9422;
+          --hover: #1e2b4a;
+
+          --svg-text: #edf1fa;
+          --svg-detail: #a3afc8;
+          --svg-panel-fill: #131d35;
+          --svg-panel-stroke: #39486b;
+          --svg-service-fill: #241b12;
+          --svg-service-stroke: #ff9422;
+          --svg-foreign-fill: #161f36;
+          --svg-foreign-stroke: #5d6b89;
+          --svg-future-fill: #0d1527;
+          --svg-future-stroke: #5d6b89;
+          --svg-link: #a3afc8;
+        }
+      }
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
+      }
+      html {
+        background: var(--page);
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
       }
       body {
         margin: 0;
-        background: #f7f7f2;
-        color: #132b33;
-        font:
-          16px/1.48 "DejaVu Sans",
-          sans-serif;
+        background: var(--page);
+        color: var(--ink);
+        font: 400 1rem/1.5 var(--sans);
       }
-      main {
-        max-width: 1300px;
-        padding: 35px 44px;
-        margin: auto;
+      :focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
       }
-      header,
-      nav {
+      .skip {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 100;
+        padding: 10px 16px;
+        background: var(--ink);
+        color: var(--page);
+        border-radius: 0 0 10px 0;
+        text-decoration: none;
+        font-weight: 560;
+      }
+      .skip:focus {
+        left: 0;
+      }
+      .topbar {
         display: flex;
-        gap: 18px;
         align-items: center;
-        justify-content: space-between;
         flex-wrap: wrap;
+        gap: 12px 16px;
+        padding: 12px clamp(16px, 3vw, 40px);
+        background: var(--navy);
+        color: #edf1fa;
+        border-bottom: 1px solid #1b253d;
       }
-      header > span {
-        font:
-          600 12px/1.5 "DejaVu Sans Mono",
-          monospace;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-      }
-      header > span {
-        color: #4c6469;
+      .topbar :focus-visible {
+        outline-color: var(--amber);
       }
       .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
         text-decoration: none;
-        font-size: 27px;
-        letter-spacing: -1.6px;
-        color: #056854;
+        color: #edf1fa;
+        font-size: 1.1875rem;
+        font-weight: 600;
+        font-stretch: 110%;
+        letter-spacing: -0.02em;
+        border-radius: 8px;
+        padding: 2px 4px;
+        margin: -2px -4px;
+      }
+      .brand:hover {
+        color: #ffffff;
+      }
+      .brand img {
+        width: 28px;
+        height: 28px;
+        flex: none;
+        display: block;
+      }
+      .subtitle {
+        color: #a3afc8;
+        font-size: 0.9375rem;
+        border-left: 1px solid #2a3654;
+        padding-left: 16px;
+      }
+      .top-nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+        flex-wrap: wrap;
+      }
+      .top-nav a,
+      .top-nav button {
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 560;
+        line-height: 1.3;
+        padding: 7px 14px;
+        border-radius: 999px;
+        text-decoration: none;
+        color: #edf1fa;
+        cursor: pointer;
+        border: 0;
+        background: transparent;
+        transition:
+          background-color 140ms var(--ease),
+          color 140ms var(--ease),
+          border-color 140ms var(--ease);
+      }
+      .top-nav a:hover {
+        background: #18223c;
+        color: #ffffff;
+      }
+      .top-nav a[aria-current="page"] {
+        background: #18223c;
+        color: #ffffff;
+        box-shadow: inset 0 0 0 1px #364569;
+      }
+      .top-nav button {
+        border: 1px solid #364569;
+      }
+      .top-nav button:hover {
+        background: #edf1fa;
+        color: var(--navy);
+        border-color: #edf1fa;
+      }
+      main {
+        max-width: 1320px;
+        padding: 32px clamp(16px, 3vw, 44px) 48px;
+        margin: auto;
+      }
+      .meta {
+        font-size: 0.875rem;
+        font-weight: 560;
+        color: var(--quiet);
       }
       h1 {
-        font-size: clamp(28px, 3vw, 39px);
-        letter-spacing: -1.4px;
-        margin: 14px 0 4px;
-        line-height: 1.15;
+        font-size: clamp(1.95rem, 3vw, 2.95rem);
+        font-weight: 560;
+        font-stretch: 112%;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+        margin: 8px 0 12px;
+        text-wrap: balance;
       }
       p {
         margin: 0;
       }
+      main > p {
+        color: var(--quiet);
+        max-width: 64ch;
+        font-size: 1.0625rem;
+      }
       code {
-        font:
-          94% "DejaVu Sans Mono",
-          monospace;
+        font: 0.9em var(--mono);
+        color: var(--ink);
       }
-      nav {
-        margin: 24px 0 15px;
-        gap: 12px;
+      .filters {
+        margin: 22px 0 16px;
       }
-      nav > div {
+      .filters > div {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 5px;
+        gap: 6px;
       }
-      button {
+      .route-btn,
+      .footer-btn {
         font: inherit;
-        font-size: 14px;
+        font-size: 0.875rem;
+        font-weight: 520;
         cursor: pointer;
-        border: 1px solid #b7c6c4;
-        background: transparent;
-        border-radius: 6px;
-        color: inherit;
-        padding: 8px 12px;
+        border: 1px solid var(--line);
+        background: var(--raised);
+        border-radius: 999px;
+        color: var(--ink);
+        padding: 8px 15px;
+        transition:
+          background-color 140ms var(--ease),
+          border-color 140ms var(--ease),
+          color 140ms var(--ease);
       }
-      button:hover {
-        background: #e1eae6;
+      .route-btn:hover,
+      .footer-btn:hover {
+        background: var(--hover);
+        border-color: var(--quiet);
       }
-      button[aria-pressed="true"] {
-        background: #16363b;
-        color: white;
-        border-color: #16363b;
-      }
-      button:focus-visible {
-        outline: 3px solid #548ac6;
-        outline-offset: 2px;
+      .route-btn[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--page);
+        border-color: var(--ink);
       }
       figure {
         margin: 0;
-        border: 1px solid #c9d6d2;
-        border-radius: 12px;
-        background: #fff;
+        border-radius: var(--round);
+        background: var(--pane);
         overflow: hidden;
       }
       .diagram {
         overflow-x: auto;
+        background: var(--ground);
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        border-radius: var(--round) var(--round) 0 0;
       }
-      svg {
+      .diagram:focus-visible {
+        outline-offset: -2px;
+      }
+      svg.chart {
         width: 100%;
         display: block;
         min-width: 870px;
       }
-      svg text {
-        fill: #15353d;
+      svg.chart text {
+        fill: var(--svg-text);
+        font-family: var(--sans);
         font-size: 15.5px;
         text-anchor: middle;
       }
-      svg .label {
-        font-weight: bold;
-        font-size: 18.5px;
+      svg.chart .label {
+        font-weight: 580;
+        font-size: 18px;
       }
-      svg .detail {
-        fill: #435b62;
-        font-size: 14.5px;
+      svg.chart .detail {
+        fill: var(--svg-detail);
+        font-size: 14px;
       }
-      svg .panel {
-        fill: #f3f6f6;
-        stroke: #bbcbc9;
+      svg.chart .panel {
+        fill: var(--svg-panel-fill);
+        stroke: var(--svg-panel-stroke);
+        stroke-width: 1.5;
       }
-      svg .service {
-        fill: #e2f4ee;
-        stroke: #308471;
+      svg.chart .service {
+        fill: var(--svg-service-fill);
+        stroke: var(--svg-service-stroke);
+        stroke-width: 2;
       }
-      svg .foreign {
-        fill: #f2eefb;
-        stroke: #9e8bbd;
+      svg.chart .foreign {
+        fill: var(--svg-foreign-fill);
+        stroke: var(--svg-foreign-stroke);
+        stroke-width: 1.5;
       }
-      svg .future {
-        fill: #fafbf9;
-        stroke: #859c9a;
+      svg.chart .future {
+        fill: var(--svg-future-fill);
+        stroke: var(--svg-future-stroke);
+        stroke-width: 1.5;
         stroke-dasharray: 5 4;
       }
-      svg .link {
+      svg.chart .link {
         fill: none;
-        stroke: currentColor;
-        color: #456a71;
+        stroke: var(--svg-link);
         stroke-width: 2;
         marker-end: url(#arrow);
       }
-      svg .both {
+      #arrow path {
+        fill: var(--svg-link);
+      }
+      svg.chart .both {
         marker-start: url(#arrow);
       }
-      svg .alt {
+      svg.chart .alt {
         stroke-dasharray: 5 4;
       }
+      svg.chart g[data-path] {
+        transition: opacity 180ms var(--ease);
+      }
       .off {
-        opacity: 0.22;
+        opacity: 0.2;
       }
       figcaption {
         display: flex;
+        align-items: baseline;
         gap: 18px;
-        border-top: 1px solid #dae3df;
-        padding: 18px 23px;
-        min-height: 87px;
-        background: #f2f6f4;
+        border: 1px solid var(--line);
+        border-radius: 0 0 var(--round) var(--round);
+        padding: 18px 24px;
+        min-height: 78px;
+        background: var(--pane);
       }
       figcaption b {
-        min-width: 152px;
-        color: #136652;
+        min-width: 160px;
+        font-weight: 580;
+        color: var(--ink);
       }
-      section {
+      figcaption span {
+        color: var(--quiet);
+        max-width: 64ch;
+      }
+      section.notes {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 40px;
-        margin-top: 24px;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      section.notes > div {
+        background: var(--pane);
+        border-radius: var(--round);
+        padding: 22px 24px;
       }
       h2 {
-        margin: 0 0 5px;
-        font-size: 18px;
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+        font-weight: 580;
+        font-stretch: 106%;
+        letter-spacing: -0.015em;
+        line-height: 1.25;
       }
-      section p,
-      footer {
-        font-size: 14px;
-        color: #324d55;
+      section.notes p {
+        font-size: 0.9375rem;
+        color: var(--quiet);
+        max-width: 60ch;
       }
       footer {
-        border-top: 1px solid #c9d6d2;
-        margin-top: 22px;
-        padding: 14px 0 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 18px;
+        border-top: 1px solid var(--line);
+        margin-top: 24px;
+        padding: 18px 0 0;
+        font-size: 0.9375rem;
+        color: var(--quiet);
+      }
+      footer a {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        border-radius: 4px;
+      }
+      footer a:hover {
+        opacity: 0.78;
       }
       .hint {
         display: none;
       }
       @media (max-width: 920px) {
         main {
-          padding: 20px;
+          padding: 24px 16px 36px;
         }
         .hint {
           display: block;
-          font-size: 13px;
-          color: #476469;
-          margin: 8px 0;
+          font-size: 0.8125rem;
+          color: var(--quiet);
+          margin: 0 0 8px;
         }
-        section {
+        section.notes {
           grid-template-columns: 1fr;
-          gap: 16px;
         }
         figcaption {
           display: block;
+          padding: 16px 18px;
+          min-height: 0;
         }
         figcaption b {
           display: block;
-          margin-bottom: 5px;
-        }
-        button {
-          padding: 8px;
-        }
-        header {
-          gap: 6px;
+          margin-bottom: 4px;
         }
         .diagram {
           scrollbar-width: thin;
         }
       }
-      footer button {
-        margin-right: 1em;
+      @media (max-width: 760px) {
+        .subtitle {
+          display: none;
+        }
       }
-      footer a {
-        color: #056854;
-        margin-right: 1em;
+      @media (max-width: 440px) {
+        .topbar {
+          gap: 8px;
+          padding: 10px 14px;
+        }
+        .top-nav a,
+        .top-nav button {
+          padding: 6px 10px;
+          font-size: 0.8125rem;
+        }
+        .route-btn {
+          padding: 7px 12px;
+          font-size: 0.8125rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
       }
       @page {
         size: 1320px 1030px;
         margin: 0;
       }
       @media print {
+        * {
+          print-color-adjust: exact;
+        }
         .off {
           opacity: 1;
+        }
+        .skip,
+        .topbar,
+        .filters,
+        .hint,
+        footer {
+          display: none;
         }
         body {
           background: white;
@@ -239,15 +484,10 @@
         main {
           padding: 26px 45px;
         }
-        nav,
-        .hint,
-        footer {
-          display: none;
-        }
         figure {
           margin-top: 16px;
         }
-        svg {
+        svg.chart {
           max-width: 1120px;
           margin: auto;
         }
@@ -255,60 +495,57 @@
           min-height: 0;
           padding: 12px 18px;
         }
-        section {
+        section.notes {
           grid-template-columns: 1fr 1fr;
           margin-top: 16px;
         }
       }
-      @media screen and (prefers-color-scheme: dark) {
-        :root { color-scheme: dark }
-        body { background: #101f21; color: #e1eeed }
-        header > span, section p, footer, .hint { color: #abc3c0 }
-        .brand, figcaption b, footer a { color: #7fe2c4 }
-        button, figure { border-color: #587e75 }
-        button:hover { background: #23423d }
-        button[aria-pressed="true"] { background: #7fe2c4; color: #102f30; border-color: #7fe2c4 }
-        figure { background: #152a2a }
-        figcaption { background: #1d3535; border-color: #385551 }
-        svg text { fill: #e1eeed }
-        svg .detail { fill: #b8d0cc }
-        svg .panel { fill: #1d3535; stroke: #587e75 }
-        svg .service { fill: #21463e; stroke: #75c7ae }
-        svg .foreign { fill: #382f49; stroke: #b6a0cc }
-        svg .future { fill: #263737; stroke: #859c9a }
-        svg .link { color: #a3c6c6 }
-        #arrow path { fill: #a3c6c6 }
-      }
     </style>
   </head>
   <body>
-    <main>
-      <header>
-        <a class="brand" href="index.html" aria-label="Back to architecture atlas">hexu</a>
-        <span>Architecture atlas / Hexu 1.0 design</span>
-      </header>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+      <a class="brand" href="../">
+        <img src="../assets/hexu.svg" alt="" width="28" height="28" />
+        <span>hexu</span>
+      </a>
+      <span class="subtitle">Architecture atlas</span>
+      <nav class="top-nav" aria-label="Atlas pages">
+        <a href="index.html">Atlas</a>
+        <a href="hosts.html" aria-current="page">Hosts</a>
+        <button type="button" id="top-print-btn">Print diagram</button>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="meta">Hosts and daemons / hexu 1.0 design</div>
       <h1>How hexu connects to a host</h1>
       <p>
         The Tokio gateway forwards loopback TCP traffic. The Paseo backend handles pairing, admission, end-to-end
         encryption and relay. External, Unix socket and named-pipe listeners stay with the backend in 1.0.
       </p>
-      <nav aria-label="Explore the diagram">
+      <div class="filters" role="group" aria-label="Filter connection paths">
         <div id="routes">
-          <button aria-pressed="true" data-route="all">All paths</button>
-          <button data-route="local">Local service</button>
-          <button data-route="host">Remote service</button>
-          <button data-route="direct">Direct Paseo</button>
-          <button data-route="relay">Phone and relay</button>
-          <button data-route="other">Future backend</button>
+          <button type="button" class="route-btn" aria-pressed="true" data-route="all">All paths</button>
+          <button type="button" class="route-btn" aria-pressed="false" data-route="local">Local service</button>
+          <button type="button" class="route-btn" aria-pressed="false" data-route="host">Remote service</button>
+          <button type="button" class="route-btn" aria-pressed="false" data-route="direct">Direct Paseo</button>
+          <button type="button" class="route-btn" aria-pressed="false" data-route="relay">Phone and relay</button>
+          <button type="button" class="route-btn" aria-pressed="false" data-route="other">Future backend</button>
         </div>
-      </nav>
+      </div>
       <p class="hint">Scroll the diagram sideways to follow a path.</p>
       <figure>
         <div class="diagram" role="region" tabindex="0" aria-label="Host routing diagram">
-          <svg viewBox="0 0 1200 585" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
-            <title id="title">Hexu 1.0 gateway and backend process boundaries</title>
+          <svg
+            class="chart"
+            viewBox="0 0 1200 585"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-labelledby="title desc"
+          >
+            <title id="title">hexu 1.0 gateway and backend process boundaries</title>
             <desc id="desc">
-              Hexu UI and the CLI connect to the loopback gateway or a backend-managed external listener. The gateway
+              hexu-ui and the CLI connect to the loopback gateway or a backend-managed external listener. The gateway
               forwards both ways on a private loopback connection to its sibling hexu-paseo backend. A future backend
               could implement the same trait. Compatible clients can reach a separately managed stock Paseo daemon
               directly or through its paired relay.
@@ -323,39 +560,39 @@
                 markerHeight="5.5"
                 orient="auto-start-reverse"
               >
-                <path d="M0 0L10 5L0 10Z" fill="currentColor" />
+                <path d="M0 0L10 5L0 10Z" />
               </marker>
             </defs>
             <g data-path="local host direct other">
-              <rect x="26" y="127" width="216" height="84" rx="9" class="panel" />
+              <rect x="26" y="127" width="216" height="84" rx="10" class="panel" />
               <text x="134" y="160" class="label">hexu-ui · hexu</text>
               <text x="134" y="186" class="detail">App and CLI</text>
             </g>
             <g data-path="host">
               <path class="link" d="M134 127V57H756" />
               <text x="429" y="43" class="detail">Configured external TCP listener</text>
-              <rect x="758" y="16" width="416" height="82" rx="9" class="panel" />
+              <rect x="758" y="16" width="416" height="82" rx="10" class="panel" />
               <text x="966" y="49" class="label">Remote hexu-paseo</text>
               <text x="966" y="75" class="detail">Backend-owned listener on the selected host</text>
             </g>
             <g data-path="local other">
               <path class="link" d="M242 169H344" />
               <text x="292" y="156" class="detail">Client link</text>
-              <rect x="346" y="127" width="267" height="84" rx="9" class="service" />
+              <rect x="346" y="127" width="267" height="84" rx="10" class="service" />
               <text x="479" y="160" class="label">Local hexu-server</text>
               <text x="479" y="186" class="detail">Tokio · 127.0.0.1:6767 by default</text>
             </g>
             <g data-path="local">
               <path class="link both" d="M618 169H753" />
               <text x="685" y="155" class="detail">Private link</text>
-              <rect x="758" y="127" width="416" height="84" rx="9" class="panel" />
+              <rect x="758" y="127" width="416" height="84" rx="10" class="panel" />
               <text x="966" y="160" class="label">hexu-paseo</text>
               <text x="966" y="186" class="detail">Active Backend · PaseoBackend</text>
             </g>
             <g data-path="other">
               <path class="link alt" d="M613 190H685V283H756" />
               <text x="627" y="271" class="detail">Backend trait</text>
-              <rect x="758" y="242" width="416" height="82" rx="9" class="future" />
+              <rect x="758" y="242" width="416" height="82" rx="10" class="future" />
               <text x="966" y="275" class="label">Future backend</text>
               <text x="966" y="301" class="detail">Extension point · one active backend</text>
             </g>
@@ -364,16 +601,16 @@
               <text x="372" y="375" class="detail">Direct connection to a compatible server</text>
             </g>
             <g data-path="direct relay">
-              <rect x="758" y="361" width="416" height="87" rx="9" class="foreign" />
+              <rect x="758" y="361" width="416" height="87" rx="10" class="foreign" />
               <text x="966" y="396" class="label">Stock Paseo</text>
               <text x="966" y="422" class="detail">Address and lifecycle managed independently</text>
             </g>
             <g data-path="relay">
-              <rect x="26" y="485" width="216" height="84" rx="9" class="panel" />
+              <rect x="26" y="485" width="216" height="84" rx="10" class="panel" />
               <text x="134" y="518" class="label">Paseo mobile</text>
               <text x="134" y="544" class="detail">Compatible phone app</text>
               <path class="link" d="M242 527H344" />
-              <rect x="346" y="485" width="267" height="84" rx="9" class="foreign" />
+              <rect x="346" y="485" width="267" height="84" rx="10" class="foreign" />
               <text x="479" y="518" class="label">Paseo relay</text>
               <text x="479" y="544" class="detail">Paired Paseo route</text>
               <path class="link" d="M613 527H685V434H756" />
@@ -387,7 +624,7 @@
           <span id="explanation">A managed service runs one active backend. The address selects the connection path.</span>
         </figcaption>
       </figure>
-      <section>
+      <section class="notes">
         <div>
           <h2>Start a managed service</h2>
           <p>
@@ -405,9 +642,10 @@
         </div>
       </section>
       <footer>
-        <button type="button" onclick="window.print()">Print diagram</button>
+        <button type="button" class="footer-btn" id="footer-print-btn">Print diagram</button>
         <a href="https://github.com/hexuai/hexu-server/blob/main/docs/architecture.md">Server architecture</a>
         <a href="index.html#next">1.1+ plan</a>
+        <a href="index.html">All diagrams</a>
       </footer>
     </main>
     <script>
@@ -438,21 +676,39 @@
         ],
       };
       const diagram = document.querySelector(".diagram");
-      document.querySelectorAll("[data-route]").forEach((button) => {
-        button.onclick = () => {
-          const route = button.dataset.route;
-          document.querySelectorAll("[data-route]").forEach((item) => {
-            item.setAttribute("aria-pressed", String(item === button));
-          });
-          document.querySelectorAll("[data-path]").forEach((group) => {
-            group.classList.toggle("off", route !== "all" && !group.dataset.path.split(" ").includes(route));
-          });
-          const [title, explanation] = paths[route];
-          document.getElementById("caption").textContent = title;
-          document.getElementById("explanation").textContent = explanation;
-          diagram.scrollLeft = 0;
-        };
+      const buttons = [...document.querySelectorAll("[data-route]")];
+      const groups = [...document.querySelectorAll("[data-path]")];
+
+      function selectRoute(route, updateHash = true) {
+        const key = Object.prototype.hasOwnProperty.call(paths, route) ? route : "all";
+        buttons.forEach((item) => {
+          item.setAttribute("aria-pressed", String(item.dataset.route === key));
+        });
+        groups.forEach((group) => {
+          group.classList.toggle("off", key !== "all" && !group.dataset.path.split(" ").includes(key));
+        });
+        const [title, explanation] = paths[key];
+        document.getElementById("caption").textContent = title;
+        document.getElementById("explanation").textContent = explanation;
+        diagram.scrollLeft = 0;
+        if (updateHash) {
+          const nextHash = key === "all" ? "" : "#" + key;
+          if (location.hash !== nextHash) {
+            history.replaceState(null, "", nextHash || location.pathname + location.search);
+          }
+        }
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => selectRoute(button.dataset.route, true));
       });
+      document.getElementById("top-print-btn").addEventListener("click", () => window.print());
+      document.getElementById("footer-print-btn").addEventListener("click", () => window.print());
+
+      window.addEventListener("hashchange", () => selectRoute(location.hash.slice(1), false));
+      if (location.hash) {
+        selectRoute(location.hash.slice(1), false);
+      }
     </script>
   </body>
 </html>
