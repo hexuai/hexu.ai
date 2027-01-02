@@ -105,7 +105,6 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
       "setup-wizard",
       "skills",
       "statistics",
-      "stroll",
       "subscriptions",
       "sweep",
       "terminals-and-browser-tabs",

@@ -18,7 +18,6 @@ export const demos = {
   sweep: "Keep one idle workspace, snooze another and read the archive confirmation",
   schedules: "Inspect a recurring schedule and a heartbeat that returns to an existing agent",
   explorer: "Expand the source and test folders beside a checkout conversation",
-  stroll: "Running agents walk the promenade while idle agents rest by the water",
   graph: "Follow agent activity through the operations room, Guild Hall and the UNIX 3D landscape",
   freeze: "Open the pause menu beside Multi-send, freeze and resume a chat, then suspend it to disk and resume again",
   sidebar: "Expand tool categories in the sidebar and open Tools & categories in Settings",

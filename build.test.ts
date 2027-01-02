@@ -199,10 +199,10 @@ test("a changed file gets a new address", () => {
   }
 });
 
-test("the tour has 68 stops on one stage and no recording loads by itself", () => {
+test("the tour has 67 stops on one stage and no recording loads by itself", () => {
   const html = renderTour();
   const steps = tour.flatMap(chapter => chapter.steps);
-  expect(steps.length).toBe(68);
+  expect(steps.length).toBe(67);
   expect(html).toContain(`Stop <b>1</b> of ${steps.length}`);
   expect(html.match(/data-seconds="/g)?.length).toBe(steps.length);
   expect(html.match(/class="stage"/g)?.length).toBe(1);

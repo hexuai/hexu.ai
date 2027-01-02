@@ -148,7 +148,6 @@ export const tour: Chapter[] = [
       { label: "Agent Arena", slug: "agent-arena", seconds: 16, demo: "arena" },
       { label: "Hive", slug: "hive", seconds: 19.5, demo: "spydr" },
       { label: "Workspace Board", slug: "workspace-board", seconds: 10.5, demo: "board" },
-      { label: "Stroll", slug: "stroll", seconds: 7, demo: "stroll" },
     ],
   },
   {
