@@ -24,6 +24,8 @@ bun build.ts serve    # preview dist/ at http://127.0.0.1:8080/ (override with P
 
 `bun run build` fetches published releases from GitHub, the live registry from `hexuai/hexu-plugins`, and `install.sh` from `hexuai/hexu-cli`. Set `GITHUB_TOKEN` in your environment if GitHub rate-limits unauthenticated API requests.
 
+The build publishes [releases.json](https://hexu.ai/releases.json) for update clients. It lists the latest stable release on each track and the exact asset names attached to that release. A track with no published release is `null`. Older fallback files remain available through the download page.
+
 ## Site structure and editing map
 
 | To change | Files to edit |

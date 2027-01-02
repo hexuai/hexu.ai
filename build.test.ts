@@ -25,7 +25,7 @@ import { detectSystem, macChip } from "./assets/install.js";
 import { demos, looks, slices, visualAskWidgets } from "./scenes.ts";
 import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
-import { latestReleases, type Release, type Releases } from "./src/releases.ts";
+import { latestReleases, releaseManifest, type Release, type Releases } from "./src/releases.ts";
 import { latestRegistry, snapshot } from "./src/plugins.ts";
 import { installCommand, installUrl, matches, readRegistry, renderCards, renderFilters, signature } from "./assets/plugins.js";
 import { tour } from "./tour.ts";
@@ -296,12 +296,13 @@ test("bad tour references and empty stops fail before publishing", () => {
 const releaseWithTag = (
   tag_name: string,
   names: string[],
-  opts: { draft?: boolean; prerelease?: boolean; repo?: string } = {},
+  opts: Pick<Release, "draft" | "prerelease" | "published_at"> & { repo?: string } = {},
 ): Release => ({
   repo: opts.repo ?? "hexuai/hexu",
   tag_name,
   draft: opts.draft,
   prerelease: opts.prerelease,
+  published_at: opts.published_at,
   assets: names.map((name) => ({
     name,
     size: 5_000_000,
@@ -695,6 +696,16 @@ test("bundled plugins offer their settings and reserve the CLI command for separ
 test("the plugin page is built with its cards, fingerprints and registry access", async () => {
   const none = (repo: string): Release => ({ repo, tag_name: "", assets: [] });
   await build({ ui: none("hexuai/hexu-ui"), daemon: none("hexuai/hexu-server"), cliReleases: [] }, "#!/bin/sh\n", readRegistry(index(listing)));
+  const json = readFileSync(join(import.meta.dir, "dist/releases.json"), "utf8");
+  expect(Buffer.byteLength(json)).toBeLessThan(4096);
+  expect(JSON.parse(json)).toEqual({
+    schema: "hexu.releases@1",
+    generatedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+    packages: null,
+    ui: null,
+    cli: null,
+    server: null,
+  });
   const html = readFileSync(join(import.meta.dir, "dist/plugins/index.html"), "utf8");
   expect(html).toContain('href="hexu://plugin/install/studio/build-tool"');
   expect(html).toMatch(/src="\.\.\/assets\/plugins\.js\?v=\w+"/);
@@ -779,4 +790,34 @@ test("desktop packages fall back per file while raw downloads stay on the UI rel
   }
   expect(newer).toContain("hexu-ui-v1.2.0/hexu-ui-macos.dmg");
   expect(after).toContain('hexuai/hexu-ui/releases/download/hexu-ui-v1.2.0/hexu-ui-linux-x64"');
+});
+
+test("release manifest lists exact files of the newest published stable releases", async () => {
+  const date = "2027-01-02T07:45:00Z";
+  const metadata = { published_at: date };
+  const installers = ["hexu-installer-linux-x64", "hexu-installer-windows-x64.exe", "hexu-ui-macos.dmg"];
+  const releases = await latestReleases(answer({
+    hexu: [
+      releaseWithTag("hexu-packages-v1.1.24", installers, { draft: true }),
+      releaseWithTag("hexu-packages-v1.1.23", installers, { prerelease: true }),
+      releaseWithTag("hexu-packages-v1.1.22", [...installers, "SHA256SUMS", "hexu-ui-macos.dmg.sha256"], metadata),
+    ],
+    "hexu-ui": [releaseWithTag("hexu-ui-v1.1.21-2", ["hexu-ui-linux-x64", "hexu-ui-linux-x64-licenses.txt"], metadata)],
+    "hexu-cli": [releaseWithTag("hexu-v1.1.19", ["hexu-darwin-arm64"], metadata)],
+    "hexu-server": [
+      releaseWithTag("hexu-server-v1.0.7", ["hexu-server-linux-x64"], metadata),
+      releaseWithTag("hexu-server-v1.0.5", ["hexu-server-darwin-arm64"], metadata),
+    ],
+  }));
+  const entry = (tag: string, version: string, assets: string[]) => ({
+    tag, version, publishedAt: date, prerelease: false, assets,
+  });
+  expect(releaseManifest(releases, date)).toEqual({
+    schema: "hexu.releases@1",
+    generatedAt: date,
+    packages: entry("hexu-packages-v1.1.22", "1.1.22", installers),
+    ui: entry("hexu-ui-v1.1.21-2", "1.1.21-2", ["hexu-ui-linux-x64"]),
+    cli: entry("hexu-v1.1.19", "1.1.19", ["hexu-darwin-arm64"]),
+    server: entry("hexu-server-v1.0.7", "1.0.7", ["hexu-server-linux-x64"]),
+  });
 });
