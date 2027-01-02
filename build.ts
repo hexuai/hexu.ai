@@ -213,8 +213,8 @@ const DOWNLOADS = [
       ["hexu-ui-macos.dmg", "Desktop app for Apple silicon and Intel"],
       ["hexu-darwin-arm64", "CLI · Apple silicon"],
       ["hexu-darwin-x64", "CLI · Intel"],
-      ["hexu-server-darwin-arm64", "Background service · Apple silicon"],
-      ["hexu-server-darwin-x64", "Background service · Intel"],
+      ["hexu-server-darwin-arm64", "Background service · Apple silicon", "macOS on Apple silicon"],
+      ["hexu-server-darwin-x64", "Background service · Intel", "macOS on Intel"],
     ],
     note: "Requires macOS 13 or newer. The app is not notarized. If the first launch fails, allow it in System Settings > Privacy & Security.",
   },
@@ -362,18 +362,21 @@ export function addImportFingerprints(script: string, fingerprint: (path: string
   return script.replace(/(?<=^import .* from "\.\/)[\w-]+\.js(?=";$)/gm, (file) => `${file}?v=${fingerprint(`assets/${file}`)}`);
 }
 
-/** Says which parts cannot be installed yet, and on which systems. */
-export function unpublishedNote({ daemon, ui, earlier = [] }: Releases): string {
-  const without = Object.entries({ Linux: "linux", macOS: "darwin", Windows: "windows" }).filter(([, name]) =>
-    ![daemon, ...earlier].some(({ assets }) => assets.some((asset) => asset.name.startsWith(`hexu-server-${name}-`)))).map(([system]) => system);
+/** Describes missing downloads without assuming what is already installed. */
+export function unpublishedNote({ daemon, ui, earlier = [], packages = [] }: Releases): string {
+  const available = new Set([daemon, ...earlier].flatMap(({ assets }) => assets.map(({ name }) => name)));
+  const without = DOWNLOADS.flatMap(({ title, files }) => {
+    const services = files.filter(([file]) => file.startsWith("hexu-server-"));
+    const missing = services.filter(([file]) => !available.has(file));
+    return missing.length === services.length ? [title] : missing.map(([, , platform]) => platform ?? title);
+  });
   const service = `background service${isPublished(daemon) ? ` for ${without.join(" and ")}` : ""}`;
-  const missing = [isPublished(ui) ? "" : "desktop app", without.length ? service : ""].filter(Boolean);
+  const hasApp = isPublished(ui) || packages.some(isPublished);
+  const missing = [hasApp ? "" : "desktop app", without.length ? service : ""].filter(Boolean);
   if (!missing.length) return "";
-  // On macOS, install.sh adds the CLI and the app first and then fails on the service.
-  const mac = without.includes("macOS") ? " On a Mac, the command then ends with an error about the daemon, but the app is installed." : "";
-  const until = isPublished(ui) ? `Until then, the installers${isPublished(daemon) ? " there" : ""} add the app and the CLI, for use with <a href="#connect">a daemon you already have</a>.${mac}`
-    : 'Until then, the installers only add the CLI. You can <a href="#source">build the app from source</a>.';
-  return `<p class="notice"><strong>The ${missing.join(" and the ")} ${missing.length > 1 ? "are" : "is"} not published yet.</strong> ${until}</p>`;
+  const next = hasApp ? 'You can <a href="#connect">connect the desktop app to a daemon you already have</a>.'
+    : 'You can <a href="#source">build the desktop app from source</a>.';
+  return `<p class="notice"><strong>The ${missing.join(" and the ")} ${missing.length > 1 ? "are" : "is"} not published yet.</strong> ${next}</p>`;
 }
 
 /** The hero: the same window in several themes, each cut to its own strip. The first picture names the window. */
