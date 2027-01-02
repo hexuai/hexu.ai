@@ -704,6 +704,57 @@ test("the plugin page is built with its cards, fingerprints and registry access"
   expect(readFileSync(join(import.meta.dir, "dist/index.html"), "utf8")).toContain('href="plugins/"');
 }, 120_000);
 
+const windowsUi = [releaseWithTag("hexu-ui-v1.1.22", ["hexu-ui-windows-x64.exe"], { repo: "hexuai/hexu-ui" })];
+
+test("the unified desktop release supplies all four downloads and checksums", async () => {
+  const files = [
+    "hexu-installer-windows-x64.exe",
+    "hexu-ui-linux-x64.AppImage",
+    "hexu-ui-linux-x64.flatpak",
+    "hexu-ui-macos.dmg",
+  ];
+  const assets = files.flatMap(file => [file, file + ".sha256"]);
+  const tag = "hexu-packages-v1.1.22";
+  const installerFiles = assets.slice(0, 2);
+  const releases = await latestReleases(answer({ "hexu-ui": windowsUi, hexu: [
+    releaseWithTag("hexu-packages-v1.1.23", assets, { draft: true }),
+    releaseWithTag("hexu-packages-v1.1.24", assets, { prerelease: true }),
+    releaseWithTag("hexu-installer-v1.0.7", installerFiles),
+    releaseWithTag(tag, [...assets, "SHA256SUMS"]),
+  ] }));
+  const root = `https://github.com/hexuai/hexu/releases/download/${tag}`;
+  const html = downloads(releases);
+  for (const asset of assets) expect(html).toContain(`href="${root}/${asset}"`);
+  for (const asset of installerFiles) expect(windowsDownload(releases)).toContain(`href="${root}/${asset}"`);
+  expect(html).not.toContain("hexu-installer-v1.0.7");
+});
+
+test("Windows keeps using the legacy installer until a desktop release carries the executable", async () => {
+  const exe = "hexu-installer-windows-x64.exe";
+  const legacy = releaseWithTag("hexu-installer-v1.0.7", [exe, exe + ".sha256"]);
+  const packages = releaseWithTag("hexu-packages-v1.1.21", [
+    "hexu-ui-linux-x64.AppImage", "hexu-ui-linux-x64.flatpak", "hexu-ui-macos.dmg", exe + ".sha256",
+  ]);
+  const releases = await latestReleases(answer({ "hexu-ui": windowsUi, hexu: [packages, legacy] }));
+  for (const html of [windowsDownload(releases), downloads(releases)]) {
+    for (const { browser_download_url } of legacy.assets) {
+      expect(html).toContain(`href="${browser_download_url}"`);
+    }
+    expect(html).not.toContain(`hexu-packages-v1.1.21/${exe}`);
+  }
+});
+
+test("the newest publication carrying the installer wins across tag families", async () => {
+  const exe = "hexu-installer-windows-x64.exe";
+  const legacy = { ...releaseWithTag("hexu-installer-v1.0.7", [exe]), published_at: "2026-12-30T00:00:00Z" };
+  const unified = { ...releaseWithTag("hexu-packages-v1.1.22", [exe]), published_at: "2026-12-31T00:00:00Z" };
+  for (const [old, recent] of [[legacy, unified], [unified, legacy]]) {
+    const newest = { ...recent, published_at: "2027-01-01T00:00:00Z" };
+    const releases = await latestReleases(answer({ "hexu-ui": windowsUi, hexu: [old, newest] }));
+    expect(windowsDownload(releases)).toContain(`href="${recent.assets[0].browser_download_url}"`);
+  }
+});
+
 test("desktop packages fall back per file while raw downloads stay on the UI release", async () => {
   const files = ["hexu-ui-linux-x64.AppImage", "hexu-ui-linux-x64.flatpak", "hexu-ui-macos.dmg"];
   const assets = files.flatMap(file => [file, file + ".sha256"]);

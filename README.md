@@ -56,7 +56,7 @@ Check the poster with reduced motion enabled. Play the recording through the loo
 | Windows installer | `hexuai/hexu` | `hexu-installer-v*` |
 | Background service | `hexuai/hexu-server` | `hexu-server-v*` |
 
-The build reads each repository separately and ignores drafts, prereleases and releases with only checksums. Each platform gets its newest published CLI. If the installer has no release, the site checks the CLI releases for it. An AppImage, Flatpak or DMG that no package release has comes from the desktop app's releases. Missing files have no download link.
+The build reads each repository separately and ignores drafts, prereleases and releases with only checksums. Each platform gets its newest published CLI. The Windows installer comes from the newest published desktop or legacy installer release in `hexuai/hexu` that carries the executable. If neither has it, the site checks the CLI releases. An AppImage, Flatpak or DMG that no package release has comes from the desktop app's releases. Missing files have no download link.
 
 ## Publish
 
