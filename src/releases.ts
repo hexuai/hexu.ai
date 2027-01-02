@@ -13,6 +13,7 @@ export type Release = {
   tag_name: string;
   draft?: boolean;
   prerelease?: boolean;
+  published_at?: string;
   assets: { name: string; size: number; browser_download_url: string }[];
 };
 
@@ -29,7 +30,7 @@ const tracks = {
   ui: ["hexu-ui", /^hexu-ui-(linux|macos|windows)/],
   cli: ["hexu", /^hexu-(linux|darwin|windows)/],
   daemon: ["hexu-server", /^hexu-server-(linux|darwin|windows)/],
-  installer: ["hexu-installer", /^hexu-installer-windows-x64\.exe$/],
+  installer: ["(?:hexu-installer|hexu-packages)", /^hexu-installer-windows-x64\.exe$/],
 } as const;
 
 export function newestFirst(a: Release, b: Release) {
@@ -71,12 +72,18 @@ export async function latestReleases(get: Fetch = fetch, token = process.env.GIT
   ]);
   const ui = list("ui", apps);
   const daemon = list("daemon", servers);
+  // The legacy installer and desktop release tags have independent version sequences.
+  const installers = list("installer", distribution);
+  installers.sort((a, b) => {
+    const published = (b.published_at ?? "").localeCompare(a.published_at ?? "");
+    return published || newestFirst(a, b);
+  });
   return {
     packages: list("packages", distribution),
     ui: ui[0] ?? unpublished(PART_REPOS.ui),
     daemon: daemon[0] ?? unpublished(PART_REPOS.daemon),
     earlier: [...ui.slice(1), ...daemon.slice(1)],
     cliReleases: list("cli", tools),
-    installerRelease: list("installer", distribution)[0],
+    installerRelease: installers[0],
   };
 }

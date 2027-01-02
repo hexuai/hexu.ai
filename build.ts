@@ -267,7 +267,7 @@ function windowsButton(release: Release, asset: NonNullable<ReturnType<typeof do
 /** The Windows download button and setup instructions for the available file. */
 export function windowsDownload(releases: Releases): string {
   const { ui } = releases;
-  // The installer gets the app from its release.
+  // Setup resolves the app independently from the installer download.
   if (!isPublished(ui)) return "";
   const source = windowsInstallerRelease(releases);
   const installer = source && downloadAsset(source, WINDOWS_INSTALLER);
