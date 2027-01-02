@@ -21,6 +21,7 @@ export type Release = {
 export type Releases = { daemon: Release; ui: Release; earlier?: Release[]; cliReleases: Release[]; packages?: Release[]; installerRelease?: Release };
 
 export const unpublished = (repo: string): Release => ({ repo, tag_name: "", assets: [] });
+export const versionOf = ({ tag_name }: Release) => tag_name.replace(/^.*-v(?=\d)/, "");
 export const isPublished = ({ tag_name }: Release): boolean => tag_name !== "";
 
 export const desktopPackage = /^hexu-ui-(linux-x64\.(AppImage|flatpak)|macos\.dmg)$/;
@@ -85,5 +86,29 @@ export async function latestReleases(get: Fetch = fetch, token = process.env.GIT
     earlier: [...ui.slice(1), ...daemon.slice(1)],
     cliReleases: list("cli", tools),
     installerRelease: installers[0],
+  };
+}
+
+/** Publishes only the assets attached to each selected stable release. */
+export function releaseManifest(releases: Releases, generatedAt = new Date().toISOString()) {
+  const entry = (release?: Release) => {
+    if (!release || !isPublished(release) || release.draft || release.prerelease) return null;
+    return {
+      tag: release.tag_name,
+      version: versionOf(release),
+      publishedAt: release.published_at ?? null,
+      prerelease: false,
+      assets: release.assets
+        .map(({ name }) => name)
+        .filter(name => name !== "SHA256SUMS" && !name.endsWith(".sha256") && !name.endsWith(".txt")),
+    };
+  };
+  return {
+    schema: "hexu.releases@1",
+    generatedAt,
+    packages: entry(releases.packages?.[0]),
+    ui: entry(releases.ui),
+    cli: entry(releases.cliReleases[0]),
+    server: entry(releases.daemon),
   };
 }

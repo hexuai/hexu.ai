@@ -9,7 +9,7 @@ import { docUrl } from "./src/guides.ts";
 import { installScript } from "./src/install.ts";
 import { latestRegistry, snapshot, type Registry } from "./src/plugins.ts";
 import { renderCards, renderFilters, signature } from "./assets/plugins.js";
-import { desktopPackage, isPublished, latestReleases, newestFirst, PART_REPOS, unpublished, WINDOWS_INSTALLER, type Release, type Releases } from "./src/releases.ts";
+import { desktopPackage, isPublished, latestReleases, newestFirst, releaseManifest, PART_REPOS, unpublished, versionOf, WINDOWS_INSTALLER, type Release, type Releases } from "./src/releases.ts";
 import { demos, looks, pauses, slices, vibe, visualAskWidgets, type Demo, type Pause } from "./scenes.ts";
 import { tour, type Chapter } from "./tour.ts";
 
@@ -246,8 +246,6 @@ function downloadAsset(release: Release, ...names: string[]) {
 function releaseWith(file: string, releases: Release[]): Release {
   return releases.find((release) => release.assets.some(({ name }) => name === file)) ?? releases[0]!;
 }
-
-const versionOf = ({ tag_name }: Release) => tag_name.replace(/^.*-v(?=\d)/, "");
 
 function releaseLinks(release: Release, label?: string) {
   if (!isPublished(release)) return `<small>Not published yet · <a href="https://github.com/${release.repo}">Source</a></small>`;
@@ -518,6 +516,7 @@ export async function build(releases: Releases, installer: string, registry: Reg
   cpSync(join(ROOT, "public"), OUT, { recursive: true });
   writeFileSync(join(OUT, "CNAME"), `${DOMAIN}\n`);
   writeFileSync(join(OUT, "install.sh"), installer);
+  writeFileSync(join(OUT, "releases.json"), JSON.stringify(releaseManifest(releases)));
 
   const fingerprints = new Map<string, string>();
   const fingerprint = (path: string) => {
