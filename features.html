@@ -349,7 +349,7 @@
   <div class="say">
     <h2 id="benchmarks-title">500 tabs, still smooth</h2>
     <p>Redrawing 500 ungrouped tabs took <strong>412 µs of CPU time</strong> at the median, down from 704 µs. The 95th and 99th percentiles were 493 and 582 µs. The GPU render pass took 16 µs at the median.</p>
-    <p><a href="doc:performance.md#release-frame-measurements">960-frame Linux test</a> at 1280×820 on a Ryzen 9 7950X and Radeon RX 7900 XTX. CPU time includes layout through submission. <a href="doc:performance.md#isolated-operations">Large workspace tests</a> also cover history planning for 10,000 agents.</p>
+    <p><a href="doc:performance-hexu-ui.md#release-frame-measurements">960-frame Linux test</a> at 1280×820 on a Ryzen 9 7950X and Radeon RX 7900 XTX. CPU time includes layout through submission. <a href="doc:performance-hexu-ui.md#large-workspace-operations">Large workspace tests</a> also cover history planning for 10,000 agents.</p>
     <h3>Startup and memory</h3>
     <p>The app connects to the daemon in the background. In a slower Linux VM, it is ready and connected in {{ready-hexu}}, and the Electron app in {{ready-electron}}.</p>
     <p>Medians of three alternating rounds with the Electron app of Paseo {{measured-paseo}} and hexu {{measured-hexu}}, on a four-core Linux VM with a 1200×800 window and software rendering. Shorter bars are better.</p>

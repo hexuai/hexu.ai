@@ -54,14 +54,13 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
       "1-whole-frame-latency-retained-gpu-panels-paners",
       "cold-start",
       "full-stack-comparison-electron-ui-vs-hexu-ui-sortie-vm",
+      "large-workspace-operations",
+      "release-frame-measurements",
     ],
   },
   "performance.md": {
     path: "docs/performance/performance.md",
-    headings: [
-      "isolated-operations",
-      "release-frame-measurements",
-    ],
+    headings: [],
   },
   "plugins/agent-freeze/README.md": {
     path: "plugins/agent-freeze/README.md",
