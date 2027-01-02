@@ -52,16 +52,15 @@ const GUIDES: Record<string, { path: string; headings: string[] }> = {
     path: "docs/performance/performance-hexu-ui.md",
     headings: [
       "1-whole-frame-latency-retained-gpu-panels-paners",
+      "cold-start",
       "full-stack-comparison-electron-ui-vs-hexu-ui-sortie-vm",
+      "large-workspace-operations",
+      "release-frame-measurements",
     ],
   },
   "performance.md": {
     path: "docs/performance/performance.md",
-    headings: [
-      "isolated-operations",
-      "release-frame-measurements",
-      "hexu-ui-cold-start",
-    ],
+    headings: [],
   },
   "plugins/agent-freeze/README.md": {
     path: "plugins/agent-freeze/README.md",
