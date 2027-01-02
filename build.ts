@@ -420,7 +420,7 @@ export function renderVisualAsk(compact = false): string {
             <line x1="10" y1="60" x2="170" y2="60" class="va-grid-line"/>
             <line x1="120" y1="10" x2="120" y2="110" class="va-cross" data-va-cross-x/>
             <line x1="10" y1="36" x2="170" y2="36" class="va-cross" data-va-cross-y/>
-            <circle cx="120" cy="36" r="7" tabindex="0" aria-label="Move point with arrow keys" class="va-puck" data-va-puck/>
+            <circle cx="120" cy="36" r="7" tabindex="0" role="slider" aria-label="Move point with arrow keys" aria-valuemin="0" aria-valuemax="100" aria-valuenow="69" aria-valuetext="x 0.69, y 0.74" class="va-puck" data-va-puck/>
           </svg>
           <span class="va-readout" data-va-xy aria-live="polite">(0.69, 0.74)</span>
         </div>`;
@@ -458,8 +458,8 @@ export function renderVisualAsk(compact = false): string {
             <path d="M32 78 C67.2 27.6, 76 22, 208 22" class="va-wire" data-va-curve/>
             <line x1="32" y1="78" x2="67.2" y2="27.6" class="va-grid-line"/>
             <line x1="208" y1="22" x2="76" y2="22" class="va-grid-line"/>
-            <circle cx="67.2" cy="27.6" r="5" tabindex="0" aria-label="Start handle, use arrow keys" class="va-puck"/>
-            <circle cx="76" cy="22" r="5" tabindex="0" aria-label="End handle, use arrow keys" class="va-puck"/>
+            <circle cx="67.2" cy="27.6" r="6.5" tabindex="0" role="slider" aria-label="Start handle, use arrow keys" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" aria-valuetext="(0.2, 0.9)" class="va-puck"/>
+            <circle cx="76" cy="22" r="6.5" tabindex="0" role="slider" aria-label="End handle, use arrow keys" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" aria-valuetext="(0.25, 1)" class="va-puck"/>
           </svg>
           <div class="va-motion-track"><span class="va-motion-dot" data-va-dot></span></div>
         </div>`;

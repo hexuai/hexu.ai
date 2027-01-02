@@ -18,11 +18,13 @@
     const padInput = root.querySelector("[data-va-pad]");
     const card = root.querySelector("[data-va-card]");
     if (padInput instanceof HTMLInputElement && card instanceof HTMLElement) {
+      const sample = card.closest("article")?.querySelector(".va-json");
       const updatePad = () => {
         const px = Number(padInput.value) || 18;
         card.style.padding = `${px}px`;
         const span = card.querySelector("span");
         if (span) span.textContent = `${px}px pad · 12px r`;
+        if (sample) sample.textContent = JSON.stringify({width: 270, padding: px, cornerRadius: 12, accentTint: "#38BDF8"});
       };
       padInput.addEventListener("input", updatePad);
     }
@@ -70,6 +72,8 @@
         puck.setAttribute("cy", y);
         const nx = ((x - 10) / 160).toFixed(2);
         const ny = ((110 - y) / 100).toFixed(2);
+        puck.setAttribute("aria-valuenow", String(Math.round(Number(nx) * 100)));
+        puck.setAttribute("aria-valuetext", `x ${nx}, y ${ny}`);
         readout.textContent = `(${nx}, ${ny})`;
         sample.textContent = JSON.stringify({x: Number(nx), y: Number(ny)});
       });
@@ -92,6 +96,8 @@
         curve.setAttribute("d", `M32 78 C${points.join(" ")} 208 22`);
         const bezier = points.flatMap(([x, y]) => [(x - 32) / 176, (78 - y) / 56])
           .map(value => Number(value.toFixed(2)));
+        handle.setAttribute("aria-valuenow", String(Math.round(bezier[i * 2] * 100)));
+        handle.setAttribute("aria-valuetext", `(${bezier[i * 2]}, ${bezier[i * 2 + 1]})`);
         motion.style.setProperty("--easing", `cubic-bezier(${bezier})`);
         sample.textContent = JSON.stringify({bezier, durationMs: 2200});
       }));
@@ -106,8 +112,10 @@
       const divider = swipe.querySelector("[data-va-divider]");
       const knob = swipe.querySelector("[data-va-knob]");
       if (range instanceof HTMLInputElement && before && after && divider && knob) {
+        const sample = swipe.closest("article")?.querySelector(".va-json");
         range.addEventListener("input", () => {
-          const pct = Math.max(15, Math.min(85, Number(range.value) || 50)) / 100;
+          const raw = Math.max(15, Math.min(85, Number(range.value) || 50));
+          const pct = raw / 100;
           const splitX = 8 + pct * 224;
           before.setAttribute("width", (splitX - 8).toFixed(1));
           after.setAttribute("x", splitX.toFixed(1));
@@ -115,6 +123,7 @@
           divider.setAttribute("x1", splitX.toFixed(1));
           divider.setAttribute("x2", splitX.toFixed(1));
           knob.setAttribute("cx", splitX.toFixed(1));
+          if (sample) sample.textContent = JSON.stringify({selectedVariantId: raw > 50 ? "variant_a" : "variant_b", mode: "swipe", zoom: 1});
         });
       }
     }

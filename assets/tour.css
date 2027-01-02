@@ -40,6 +40,7 @@
   grid-area: rail;
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scrollbar-width: none;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
@@ -88,7 +89,7 @@
 .chapter p, .chapter > a { font-size: 1rem; line-height: 1.45 }
 .chapter p { margin: .6rem 0 .8rem; color: var(--quiet) }
 .steps { display: flex; flex-direction: column; gap: 2px; margin: 0 -.5rem .8rem }
-.step { position: relative; display: flex; align-items: center }
+.step { position: relative; display: flex; align-items: center; gap: .25rem }
 #tour .step > [data-seconds] {
   position: relative;
   flex: 1;
@@ -145,6 +146,7 @@
   white-space: nowrap;
   border-radius: .5rem;
   background: var(--raised);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .stage {
@@ -223,6 +225,7 @@ html:has(#tour.theater) { overflow: hidden }
   width: 100%;
   margin: 0;
   padding: 1rem clamp(1rem, 2.4vw, 2.25rem);
+  border-radius: 0;
   background:
     radial-gradient(50rem 30rem at 70% 50%, rgb(255 148 34 / .1), transparent 70%),
     radial-gradient(50rem 44rem at 0% 100%, rgb(40 92 170 / .25), transparent 70%),
@@ -262,12 +265,16 @@ html:has(#tour.theater) { overflow: hidden }
 }
 
 /* Too narrow for all chapters: the rail scrolls and follows the current one. */
-@media (max-width: 78rem) {
+@media (max-width: 90rem) {
   .chapters {
     grid-auto-columns: max-content;
-    margin-inline: -4vw;
-    padding: 0 4vw;
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
     scrollbar-width: none;
+  }
+  .theater .chapters {
+    margin-inline: calc(-1 * clamp(1rem, 2.4vw, 2.25rem));
+    padding-inline: clamp(1rem, 2.4vw, 2.25rem);
   }
   #tour .chapters button { min-width: 6.4rem; min-height: 2.75rem; font-stretch: 92%; padding-right: .5rem }
 }
@@ -289,6 +296,7 @@ html:has(#tour.theater) { overflow: hidden }
   #tour .transport [data-play] { width: 3.75rem; height: 3.75rem }
   .keys { display: none }
   #tour.theater { padding: .6rem 4vw calc(.6rem + env(safe-area-inset-bottom)) }
+  #tour.theater .chapters { margin-inline: -4vw; padding-inline: 4vw }
   .theater .player { container-type: normal; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 1rem }
   .theater .stage { width: 100% }
   .theater .chapter { padding: 0 }
@@ -296,6 +304,19 @@ html:has(#tour.theater) { overflow: hidden }
 }
 
 [data-scene="chart"] { background: var(--ground); color: var(--ink) }
+[data-scene="visual-ask"] {
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+}
+[data-scene="visual-ask"] .va-showcase {
+  width: 100%;
+  border: 0;
+}
 .numbers { width: 90%; font-size: 2.15cqw }
 .numbers p { margin: .2em 0 0; color: var(--quiet) }
 .numbers .waits { font-size: 1.15em }
