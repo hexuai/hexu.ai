@@ -383,13 +383,14 @@ test("the page says which parts are not published yet instead of linking to them
 
   const app = await latestReleases(answer({ "hexu-cli": cli, "hexu-ui": ui }));
   expect(unpublishedNote(app)).toContain("The background service is not published yet.");
-  expect(unpublishedNote(app)).toContain("the installers add the app and the CLI");
+  expect(unpublishedNote(app)).toContain("connect the desktop app to a daemon you already have");
+  expect(unpublishedNote(app)).not.toContain("ends with an error");
   expect(unpublishedNote(app)).toContain('href="#connect"');
   expect(windowsDownload(app)).toContain("hexu-installer-windows-x64.exe");
   expect(downloads(app)).toContain("hexu-ui-v1.2.0/hexu-ui-linux-x64");
 
-  expect(unpublishedNote(await latestReleases(answer({ "hexu-cli": cli, "hexu-ui": ui, "hexu-server": daemon })))).toContain("The background service for macOS and Windows is not published yet.");
-  const everywhere = [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64", "hexu-server-darwin-arm64", "hexu-server-windows-x64.exe"], { repo: "hexuai/hexu-server" })];
+  expect(unpublishedNote(await latestReleases(answer({ "hexu-cli": cli, "hexu-ui": ui, "hexu-server": daemon })))).toContain("The background service for macOS and Windows x64 is not published yet.");
+  const everywhere = [releaseWithTag("hexu-server-v1.0.0", ["hexu-server-linux-x64", "hexu-server-darwin-arm64", "hexu-server-darwin-x64", "hexu-server-windows-x64.exe"], { repo: "hexuai/hexu-server" })];
   expect(unpublishedNote(await latestReleases(answer({ "hexu-cli": cli, "hexu-ui": ui, "hexu-server": everywhere })))).toBe("");
   for (const id of ["source", "connect"]) expect(page).toContain(`id="${id}"`);
 });
@@ -430,7 +431,7 @@ test("a release that has only some files yet leaves the others on the release be
   const app = (version: string, ...files: string[]) => releaseWithTag(`hexu-ui-v${version}`, files, { repo: "hexuai/hexu-ui" });
   const found = await latestReleases(answer({
     "hexu-ui": [app("1.1.15", "hexu-ui-linux-x64"), app("1.1.14-2", "hexu-ui-linux-x64", "hexu-ui-macos.dmg", "hexu-ui-windows-x64.exe", "hexu-ui-windows-x64.exe.sha256"), app("1.1.13", "hexu-ui-macos.dmg")],
-    "hexu-server": [server("1.0.1", "hexu-server-linux-x64"), server("1.0.0", "hexu-server-linux-x64", "hexu-server-darwin-arm64", "SHA256SUMS")],
+    "hexu-server": [server("1.0.1", "hexu-server-linux-x64", "hexu-server-darwin-x64.sha256"), server("1.0.0", "hexu-server-linux-x64", "hexu-server-darwin-arm64", "SHA256SUMS")],
   }));
   const html = downloads(found);
   expect(html).toContain("hexu-ui-v1.1.15/hexu-ui-linux-x64");
@@ -448,8 +449,8 @@ test("a release that has only some files yet leaves the others on the release be
   expect(summaries).toContain('class="service-releases windows"><small>No service download for this platform</small>');
   expect(html).toContain("Background service · Intel<small>Unavailable in hexu-server-v1.0.1</small>");
   expect(windowsDownload(found)).toContain("hexu-ui-v1.1.14-2/hexu-ui-windows-x64.exe.sha256");
-  expect(unpublishedNote(found)).toContain("The background service for Windows is not published yet.</strong> Until then, the installers there add the app");
-  expect(unpublishedNote(found)).not.toContain("On a Mac");
+  expect(unpublishedNote(found)).toContain("The background service for macOS on Intel and Windows x64 is not published yet.</strong> You can");
+  expect(unpublishedNote(found)).not.toContain("macOS on Apple silicon");
 });
 
 test("Mac service downloads identify the release for each chip when releases differ", async () => {
